@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FitMarino</title>
-<meta name="description" content="Short, no-equipment cabin workouts and real health tips for seafarers, the FitMarino Virtual Walk Challenge 2027 with its weekly leaderboard, and a quick BMI calculator.">
+<meta name="description" content="Short, no-equipment cabin workouts and real health tips for seafarers, the FitMarino Virtual Walk Challenge 2027 with its weekly leaderboard, a quick BMI calculator, and FitMarino Pro, coming soon.">
 <meta property="og:title" content="FitMarino: Strong at sea. Healthy for home.">
 <meta property="og:description" content="Cabin workouts, health tips for life on board, and the January 2027 walk challenge for seafarers.">
 <meta property="og:type" content="website">
@@ -208,6 +208,24 @@ nav li a:hover{color:#fff}
 .small{font-size:14px;color:var(--soft);margin-top:18px}
 @media(max-width:760px){.app .wrap{grid-template-columns:1fr}.phone{width:min(70%,240px)}}
 
+/* pro */
+.pro{background:var(--navy);color:#fff}
+.pro .head p{color:#c9d4e8;margin-top:12px;max-width:56ch}
+.pro .badge{background:var(--orange);color:#fff}
+.pro h2{margin:14px 0 0}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px;max-width:900px}
+.plan{background:#13305c;border-radius:20px;padding:24px;border:2px solid transparent}
+.plan.hi{border-color:var(--orange)}
+.plan .pk{font-weight:600;color:#ffd9c2;font-size:15px}
+.plan .price{font:800 clamp(40px,6vw,54px)/1 "Barlow Condensed",sans-serif;margin-top:8px}
+.plan .per{color:#c9d4e8;font-size:15px;margin-top:6px}
+.plan ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.plan li{display:flex;gap:12px;align-items:flex-start}
+.plan li::before{content:"";flex:none;width:12px;height:12px;margin-top:7px;border-radius:50%;background:var(--orange)}
+.plan:not(.hi) li::before{background:#7f97bf}
+.pro .small{color:#c9d4e8;max-width:70ch}
+@media(max-width:700px){.plans{grid-template-columns:minmax(0,1fr)}}
+
 /* yanjee */
 .meet{background:var(--panel)}
 .meet .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center}
@@ -257,6 +275,7 @@ footer.band{padding-block:24px}
       <li><a href="#leaderboard">Leaderboard</a></li>
       <li><a href="#bmi">BMI</a></li>
       <li><a href="#app">App</a></li>
+      <li><a href="#pro">Pro</a></li>
       <li><a href="#follow">Follow</a></li>
     </ul>
   </div>
@@ -420,6 +439,31 @@ footer.band{padding-block:24px}
       </ul>
       <p class="small">The app is in testing now. This page will link to Google Play once it's ready.</p>
     </div>
+  </div>
+</section>
+
+<section class="pro band" id="pro">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge">Coming soon</span>
+      <h2>FitMarino Pro</h2>
+      <p>FitMarino Walk will be free to download and use. Pro will be a paid upgrade inside the app, for walkers who want more.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <p class="pk">Free</p>
+        <p class="price">&#8369;0</p>
+        <p class="per">Free for everyone</p>
+        <ul><li>Step counting</li><li>Distance in km</li><li>Daily history</li></ul>
+      </div>
+      <div class="plan hi">
+        <p class="pk">Pro, coming soon</p>
+        <p class="price">&#8369;99 a month</p>
+        <p class="per">or &#8369;799 a year. Planned price, may change before launch.</p>
+        <ul><li>Everything in Free</li><li>Live step count</li><li>Friends and leaderboards</li><li>Garmin watch sync</li><li>Entry into FitMarino challenges in the app</li></ul>
+      </div>
+    </div>
+    <p class="small">Pro isn't available yet, so there's nothing to buy or sign up for. The January 2027 Walk Challenge on Strava stays free.</p>
   </div>
 </section>
 
