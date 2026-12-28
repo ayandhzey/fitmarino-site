@@ -58,6 +58,9 @@ nav li a:hover{color:#fff}
 .dr .t small{display:block;font-size:15px;color:#fff1e6;margin-top:2px}
 .dr .btn{background:var(--deep);color:#fff;min-height:44px}
 .dr .btn:hover{background:#000}
+.dr .btn.w{background:#fff;color:var(--deep)}
+.dr .btn.w:hover{background:#fff1e6}
+.dr .go{display:flex;gap:10px;flex-wrap:wrap}
 
 /* hero */
 .hero{position:relative;background:var(--navy);color:#fff;overflow:hidden;padding-bottom:0}
@@ -249,6 +252,7 @@ nav li a:hover{color:#fff}
 .play img{width:clamp(110px,16vw,170px);height:auto}
 .play h2{margin-top:10px}
 .play p{color:var(--soft);margin:12px 0 22px;max-width:52ch}
+.play .pcard+.pcard{margin-top:20px}
 @media(max-width:560px){.play .pcard{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 
 /* follow */
@@ -304,7 +308,7 @@ footer.band{padding-block:24px}
   <div class="wrap">
     <img src="img/walking.webp" width="315" height="640" alt="">
     <div class="t"><b>New game: Yanjee's Deck Run</b><small>Run the ship's deck, jump the ropes and bollards, and beat your best.</small></div>
-    <a class="btn" href="deck-run/">Play now</a>
+    <div class="go"><a class="btn" href="deck-run/">Play now</a><a class="btn w" href="world/">Play FitMarino World</a></div>
   </div>
 </section>
 
@@ -513,6 +517,15 @@ footer.band{padding-block:24px}
         <h2>Yanjee's Deck Run</h2>
         <p>Help Yanjee run along the ship's deck. Tap to jump over ropes, bollards and hatches, and grab water and mangoes for extra metres. It plays right in your browser, on your phone or computer.</p>
         <a class="btn o" href="deck-run/">Play now</a>
+      </div>
+    </div>
+    <div class="pcard">
+      <img src="img/thumbs.webp" width="366" height="640" alt="Yanjee giving a thumbs up">
+      <div>
+        <span class="badge">New game</span>
+        <h2>FitMarino World</h2>
+        <p>Play Yanjee as crew or as an officer, and run, jump and climb across twelve ship decks, from morning to night, up to the bridge. Grab water and mangoes, hop on barrels and gulls, and watch out for steam vents and oil.</p>
+        <a class="btn o" href="world/">Play now</a>
       </div>
     </div>
   </div>
