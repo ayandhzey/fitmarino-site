@@ -52,6 +52,7 @@ h1 span{color:var(--or)}
 .who button{border:3px solid var(--ink);border-radius:16px;background:#f3f6fb;color:var(--nv);font-weight:800;font-size:17px;padding:4px 6px 6px;display:grid;justify-items:center;gap:0;min-height:44px}
 .who button[aria-pressed=true]{background:#fff1e6;border-color:var(--or);box-shadow:0 0 0 3px #ffd8bf}
 .who canvas{width:56px;height:70px}
+.who small{display:block;font-size:12px;font-weight:700;line-height:1.2;color:#4a5a72;margin-top:2px}
 .decks button{border:3px solid var(--ink);border-radius:12px;background:#e8f0fb;color:var(--nv);font-weight:800;font-size:14px;line-height:1.1;padding:5px 2px;min-height:46px}
 .decks button small{display:block;font-weight:600;font-size:11px;color:#4b4f63;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .decks button:disabled{opacity:.45;cursor:default}
@@ -123,14 +124,15 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <label class="nm" for="pname">Player name</label>
       <input id="pname" type="text" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name">
       <div class="who" role="group" aria-label="Play as">
-        <button type="button" id="asCrew" aria-pressed="true"><canvas width="112" height="140" aria-hidden="true"></canvas>Crew</button>
-        <button type="button" id="asOfficer" aria-pressed="false"><canvas width="112" height="140" aria-hidden="true"></canvas>Officer</button>
+        <button type="button" id="asCrew" aria-pressed="true"><canvas width="112" height="140" aria-hidden="true"></canvas>Crew<small>Fast on ladders, steady on oil</small></button>
+        <button type="button" id="asOfficer" aria-pressed="false"><canvas width="112" height="140" aria-hidden="true"></canvas>Officer<small>Spots vents and gulls early</small></button>
       </div>
       <div class="how">
         <div><b>Move</b> with the arrow buttons, or the arrow keys or A and D.</div>
         <div><b>Jump</b> with the orange button, Space or Up. Hold for a higher jump.</div>
         <div>Land on <b>barrels</b> and <b>gulls</b> to clear them. Steer clear of <b>steam vents</b>, and watch your footing on <b>oil</b>.</div>
         <div>Grab <b>water</b> and <b>mangoes</b>. A <b>life ring</b> saves you from one hit. Hold jump at a <b>ladder</b> to climb, and ride the <b>crane pallets</b>.</div>
+        <div><b>Crew</b> climb ladders twice as fast and keep their footing on oil. <b>Officers</b> see a warning sign before steam vents and gulls reach them.</div>
       </div>
       <button class="big" id="startBtn" type="button">Start at Deck 1</button>
       <div class="decks" id="decks"></div>
@@ -797,7 +799,8 @@ function drawVent(v) {
   c.strokeStyle = INK; c.lineWidth = 1.5; c.beginPath();
   for (let i = -9; i <= 9; i += 6) { c.moveTo(v.x + i, v.y - 4); c.lineTo(v.x + i, v.y); }
   c.stroke();
-  const a = ventActive(v), warn = ((clock + v.ph) % 3.2) > 2.7;
+  const a = ventActive(v), vt = (clock + v.ph) % 3.2, warn = vt > 2.7;
+  if (outfit === 'officer' && mode === 'run' && vt > 1.9) hazardSign(v.x, v.y - 34, 1);  // officer perk: sees the vent coming
   if (warn) { c.globalAlpha = 0.6; ell(v.x, v.y - 8, 6 + Math.random() * 3, 4, '#f2f4f7'); c.globalAlpha = 1; }
   if (a >= 0) {
     const grow = Math.min(1, a / 0.2), fade = a > 1.1 ? (1.3 - a) / 0.2 : 1;
@@ -1142,8 +1145,9 @@ function updatePlayer(dt) {
     else {
       p.x += (lad * T + 16 - p.x) * Math.min(1, dt * 14);
       const up = input.jump, dn = input.down;
-      p.vy = up ? -CLIMB_V : dn ? CLIMB_V : 0; p.vx = 0;
-      if (up || dn) p.ph += dt * 9;
+      const climbV = outfit === 'crew' ? CLIMB_V * 2 : CLIMB_V;  // crew perk: fast on ladders
+      p.vy = up ? -climbV : dn ? climbV : 0; p.vx = 0;
+      if (up || dn) p.ph += dt * (outfit === 'crew' ? 16 : 9);
       const res = moveY(p, p.vy * dt, false);
       if (res === 'land') { p.climb = false; p.ground = true; }
       // reached the top
@@ -1157,9 +1161,9 @@ function updatePlayer(dt) {
   p.onOil = p.ground && LV.oils.some(o => Math.abs(p.y - o.y) < 1 && p.x > o.x0 && p.x < o.x1);
   const target = dir * MAXV;
   let acc = p.ground ? (dir ? 1700 : 2200) : 1100;
-  if (p.onOil) acc = dir ? 320 : 70;
+  if (p.onOil && outfit !== 'crew') acc = dir ? 320 : 70;  // crew perk: steady footing on oil
   if (p.vx < target) p.vx = Math.min(target, p.vx + acc * dt); else if (p.vx > target) p.vx = Math.max(target, p.vx - acc * dt);
-  if (p.onOil && dir && Math.random() < dt * 8) parts.push({ x: p.x - p.face * 8, y: p.y - 2, vx: -p.face * 30, vy: -30, g: 100, life: 0.3, r: 2, col: '#2fb7c9' });
+  if (p.onOil && outfit !== 'crew' && dir && Math.random() < dt * 8) parts.push({ x: p.x - p.face * 8, y: p.y - 2, vx: -p.face * 30, vy: -30, g: 100, life: 0.3, r: 2, col: '#2fb7c9' });
   if (moveX(p, p.vx * dt)) p.vx = 0;
   // jump
   p.coyote = p.ground ? 0.09 : p.coyote - dt;
@@ -1348,6 +1352,7 @@ function render() {
   }
   c.globalAlpha = 1;
   c.restore();
+  if (outfit === 'officer' && mode === 'run') lookout(cx);
   if (banner && mode !== 'start') {
     c.globalAlpha = Math.min(1, banner.life * 2);
     pill(banner.text, VW / 2, Math.max(-OY + 80, 70), 19);
@@ -1359,6 +1364,20 @@ function render() {
     c.globalAlpha = 1;
   }
   c.textAlign = 'start';
+}
+// Officer perk: a warning sign over a hazard, and at the screen's right edge for hazards just ahead
+function hazardSign(x, y, a) {
+  c.save(); c.globalAlpha = a * (0.88 + 0.12 * Math.sin(clock * 10));
+  c.beginPath(); c.moveTo(x, y - 14); c.lineTo(x + 14, y + 10); c.lineTo(x - 14, y + 10); c.closePath();
+  c.fillStyle = '#ffcc1a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round'; c.stroke();
+  c.fillStyle = INK; c.fillRect(x - 2, y - 5, 4, 9); c.fillRect(x - 2, y + 5.5, 4, 3);
+  c.restore();
+}
+function lookout(cx) {
+  const edge = cx + VW, far = 340, xs = VW - 22;
+  const near = (x) => x > edge - 6 && x < edge + far;
+  for (const v of LV.vents) if (near(v.x)) hazardSign(xs, v.y - 34, 1 - (v.x - edge) / far * 0.3);
+  for (const e of LV.enemies) if (e.k === 'gull' && e.alive && !e.dead && near(e.x)) hazardSign(xs, e.y, 1 - (e.x - edge) / far * 0.3);
 }
 function nameTag(text, x, y) {
   c.font = '800 11px "Baloo 2", system-ui, sans-serif';
