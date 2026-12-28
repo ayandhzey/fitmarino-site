@@ -75,6 +75,7 @@ h1 span{color:var(--or)}
 .turn{display:none;margin-top:10px;font-size:14px;color:var(--nv);background:#fff7d6;border-radius:12px;padding:6px 10px}
 @media (orientation:portrait) and (pointer:coarse){.turn{display:block}}
 button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+.padnav .screen button:focus{outline:3px solid #ffd54a;outline-offset:3px}
 /* touch controls */
 .pad{position:absolute;bottom:0;left:0;right:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:none}
 .pad.on{display:flex}
@@ -88,7 +89,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
 </head>
 <body>
 <div id="wrap"><div id="game">
-  <canvas id="cv" aria-label="FitMarino World. Arrow keys or A and D to move, Space or Up to jump."></canvas>
+  <canvas id="cv" aria-label="FitMarino World. Arrow keys or A and D to move, Space or Up to jump. With a controller, the stick or d-pad moves and A jumps."></canvas>
 
   <div class="hud">
     <div class="grp">
@@ -132,12 +133,14 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
         <div><b>Jump</b> with the orange button, Space or Up. Hold for a higher jump.</div>
         <div>Land on <b>barrels</b> and <b>gulls</b> to clear them. Steer clear of <b>steam vents</b>, and watch your footing on <b>oil</b>.</div>
         <div>Grab <b>water</b> and <b>mangoes</b>. A <b>life ring</b> saves you from one hit. Hold jump at a <b>ladder</b> to climb, and ride the <b>crane pallets</b>.</div>
+        <div>Got a <b>controller</b>? Move with the stick or d-pad, jump with <b>A</b>, and pause with <b>Menu</b>. On this screen, pick with the d-pad and <b>A</b>.</div>
         <div><b>Crew</b> climb ladders twice as fast and keep their footing on oil. <b>Officers</b> see a warning sign before steam vents and gulls reach them.</div>
       </div>
       <button class="big" id="startBtn" type="button">Start at Deck 1</button>
       <div class="decks" id="decks"></div>
       <button class="big alt" id="recordsBtn" type="button">Records</button>
       <a class="home" href="../">Back to FitMarino</a>
+      <div class="turn" id="padNote" hidden>Controller connected. Press A to choose, or Menu to start.</div>
       <div class="turn">Turn your phone sideways for a wider view.</div>
     </div>
   </div>
@@ -955,12 +958,12 @@ const boot = d => { if (d) { best = Math.max(best, +d.best || 0); unlocked = cla
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
 window.claude?.hot?.snapshot?.(() => ({ best, unlocked }));
 
-const input = { left: false, right: false, jump: false, down: false, kL: false, kR: false, kJ: false, kD: false, tL: false, tR: false, tJ: false };
+const input = { left: false, right: false, jump: false, down: false, kL: false, kR: false, kJ: false, kD: false, tL: false, tR: false, tJ: false, gL: false, gR: false, gJ: false, gD: false };
 function syncInput() {
-  input.left = input.kL || input.tL; input.right = input.kR || input.tR;
-  const j = input.kJ || input.tJ;
+  input.left = input.kL || input.tL || input.gL; input.right = input.kR || input.tR || input.gR;
+  const j = input.kJ || input.tJ || input.gJ;
   if (j && !input.jump && p) p.buffer = 0.12;
-  input.jump = j; input.down = input.kD;
+  input.jump = j; input.down = input.kD || input.gD;
 }
 
 function newPlayer(x, y) {
@@ -1403,6 +1406,7 @@ function drawStar(x, y, r) {
 let last = performance.now();
 function frame(now) {
   let dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  pollPad(dt);
   if (mode !== 'pause') { const h = dt / 2; update(h); update(h); }
   render();
   requestAnimationFrame(frame);
@@ -1528,6 +1532,81 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) { input[k] = false; syncInput(); } });
 addEventListener('blur', () => { for (const k of ['kL', 'kR', 'kJ', 'kD', 'tL', 'tR', 'tJ']) input[k] = false; syncInput(); });
+
+// controller (Xbox and other standard gamepads, through the browser's Gamepad API)
+// in play: left stick or d-pad moves, A or d-pad up jumps and climbs, down climbs down, Menu pauses
+// on a screen: d-pad or stick moves between buttons, A presses, B goes back, Menu starts or resumes
+const GP = { prev: [], lock: false, navT: 0, navDir: 0, seen: false };
+function padDown(g, i) { const b = g.buttons[i]; return !!b && (b.pressed || b.value > 0.5); }
+function activePad() {
+  let pads = [];
+  try { pads = navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { return null; }
+  for (const g of pads || []) if (g && g.connected !== false && g.buttons && g.buttons.length) return g;
+  return null;
+}
+function screenButtons() {
+  const sc = [...document.querySelectorAll('.screen')].find(el => !el.hidden);
+  if (!sc) return null;
+  return [...sc.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled && b.offsetParent !== null);
+}
+function padNav(step) {
+  const list = screenButtons(); if (!list || !list.length) return;
+  let i = list.indexOf(document.activeElement);
+  i = i < 0 ? 0 : (i + step + list.length) % list.length;
+  list[i].focus({ preventScroll: false });
+}
+function padPick(list) {
+  if (document.activeElement && list.includes(document.activeElement)) return document.activeElement;
+  return list.find(b => /^(startBtn|resumeBtn|nextBtn|retryBtn|recBack)$/.test(b.id)) || list[0];
+}
+function setPadInput(l, r, j, d) {
+  if (input.gL !== l || input.gR !== r || input.gJ !== j || input.gD !== d) { input.gL = l; input.gR = r; input.gJ = j; input.gD = d; syncInput(); }
+}
+function pollPad(dt) {
+  const g = activePad();
+  if (!g) { if (GP.seen) { GP.seen = false; $('padNote').hidden = true; } setPadInput(false, false, false, false); return; }
+  if (!GP.seen) { GP.seen = true; $('padNote').hidden = false; }
+  const ax = g.axes[0] || 0, ay = g.axes[1] || 0, dz = 0.35;
+  const L = padDown(g, 14) || ax < -dz, R = padDown(g, 15) || ax > dz;
+  const U = padDown(g, 12) || ay < -0.6, D = padDown(g, 13) || ay > 0.6;
+  const A = padDown(g, 0), B = padDown(g, 1), M = padDown(g, 9);
+  const any = L || R || U || D || A || B || M || g.buttons.some((b, i) => i < 16 && b && b.pressed);
+  const edge = (i, now) => { const was = GP.prev[i]; GP.prev[i] = now; return now && !was; };
+  const eA = edge(0, A), eB = edge(1, B), eM = edge(9, M);
+  if (any) { document.body.classList.add('padnav'); if (!matchMedia('(pointer: coarse)').matches) showPad(false); }
+  // after a press on a screen, wait for every button to be let go so it doesn't also jump in play
+  if (GP.lock) { if (!A && !B && !M) GP.lock = false; else { setPadInput(L, R, false, D); return; } }
+  if (mode === 'run') {
+    if (eM) { setPadInput(false, false, false, false); pause(); GP.lock = true; return; }
+    setPadInput(L, R, A || U, D);
+    return;
+  }
+  setPadInput(false, false, false, false);
+  const list = screenButtons();
+  if (!list) return;  // no screen up (a short pause between screens)
+  if (eM) {
+    if (mode === 'pause') resume();
+    else if (mode === 'start') { audio(); startLevel(0, true); }
+    else padPick(list).click();
+    GP.lock = true; return;
+  }
+  if (eA) {
+    const btn = padPick(list);
+    if (btn.id === 'startBtn' || btn.closest('#decks')) audio();
+    btn.click(); GP.lock = true; return;
+  }
+  if (eB) {
+    if (mode === 'pause') resume();
+    else if (!$('recordsScreen').hidden) $('recBack').click();
+    GP.lock = true; return;
+  }
+  const dir = (L || U) ? -1 : (R || D) ? 1 : 0;
+  if (!dir) { GP.navDir = 0; GP.navT = 0; return; }
+  if (dir !== GP.navDir) { GP.navDir = dir; GP.navT = 0.38; padNav(dir); return; }
+  GP.navT -= dt; if (GP.navT <= 0) { GP.navT = 0.16; padNav(dir); }
+}
+addEventListener('gamepadconnected', () => { GP.seen = false; });
+addEventListener('pointerdown', () => document.body.classList.remove('padnav'), { capture: true });
 
 // touch: the arrow pair reads which side each finger is on, so sliding between them works
 const pad = $('pad'), dpad = $('dpad'), bL = $('bL'), bR = $('bR'), bJ = $('bJ');
