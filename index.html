@@ -60,7 +60,30 @@ nav li a:hover{color:#fff}
 .dr .btn:hover{background:#000}
 .dr .btn.w{background:#fff;color:var(--deep)}
 .dr .btn.w:hover{background:#fff1e6}
-.dr .go{display:flex;gap:10px;flex-wrap:wrap}
+.dr .go{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding-bottom:6px}
+.dr .go .btn{min-height:54px;padding:0 28px;font-size:19px;font-weight:800;letter-spacing:.02em;border:2px solid #000;background:linear-gradient(#1d3a6b,var(--deep));text-shadow:0 1px 0 rgba(0,0,0,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.35),0 5px 0 #000,0 9px 14px rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dr .go .btn:hover{background:linear-gradient(#24457d,#0d2347)}
+.dr .go .btn:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.35),0 1px 0 #000,0 3px 6px rgba(0,0,0,.25)}
+.dr .go .btn.w{font-size:17px;padding:0 22px;background:linear-gradient(#fff,#ffe9d9);color:var(--deep);text-shadow:none;border-color:var(--deep);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(10,29,61,.15),0 5px 0 var(--deep),0 9px 14px rgba(0,0,0,.22)}
+.dr .go .btn.w:hover{background:linear-gradient(#fff,#ffdcc4)}
+.dr .go .btn.w:active{box-shadow:inset 0 2px 0 #fff,0 1px 0 var(--deep),0 3px 6px rgba(0,0,0,.2)}
+.dr .go .btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-width:420px){.dr .go .btn{padding:0 22px;font-size:18px}.dr .go .btn.w{padding:0 16px;font-size:16px}}
+/* banner motion: transform and opacity only, so it stays light on phones */
+.dr{position:relative;overflow:hidden}
+.dr .wrap{position:relative}
+.dr::before{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-120%);animation:dr-sweep 7s ease-in-out infinite;pointer-events:none}
+.dr img{transform-origin:50% 100%;animation:dr-bob .45s ease-in-out infinite alternate}
+.dr .go .btn{position:relative;overflow:hidden;animation:dr-pulse 2.4s ease-in-out infinite}
+.dr .go .btn.w{animation-delay:1.2s}
+.dr .go .btn::after{content:"";position:absolute;top:-4px;bottom:-4px;left:0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-150%) skewX(-20deg);animation:dr-shine 3.2s ease-in-out infinite;pointer-events:none}
+.dr .go .btn.w::after{background:linear-gradient(100deg,transparent,rgba(242,107,29,.3),transparent);animation-delay:1.6s}
+.dr .go .btn:active{animation:none}
+@keyframes dr-bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+@keyframes dr-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes dr-shine{0%,55%{transform:translateX(-150%) skewX(-20deg)}85%,100%{transform:translateX(330%) skewX(-20deg)}}
+@keyframes dr-sweep{0%,60%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+@media(prefers-reduced-motion:reduce){.dr img,.dr .go .btn{animation:none}.dr::before,.dr .go .btn::after{display:none}}
 
 /* hero */
 .hero{position:relative;background:var(--navy);color:#fff;overflow:hidden;padding-bottom:0}
