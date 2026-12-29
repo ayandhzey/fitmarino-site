@@ -74,6 +74,9 @@ h1 span{color:var(--or)}
 .rec .meta{grid-column:2 / 4;color:#4b4f63;font-size:13px}
 .recs .none{padding:14px;color:#4b4f63;text-align:center}
 .clr{margin-top:10px;background:none;border:0;color:#a8322b;font-weight:700;font-size:15px;min-height:44px;text-decoration:underline}
+.note{font-size:13px;color:#4b4f63;text-align:left;margin:4px 0 0 !important;line-height:1.3}
+.lb{margin:10px 0 0 !important;font-size:15px !important;font-weight:700;color:var(--nv);background:#fff1e6;border-radius:12px;padding:8px 12px}
+.lb[hidden]{display:none}
 .turn{display:none;margin-top:10px;font-size:14px;color:var(--nv);background:#fff7d6;border-radius:12px;padding:6px 10px}
 @media (orientation:portrait) and (pointer:coarse){.turn{display:block}}
 button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
@@ -126,6 +129,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <p class="muted">Help Yanjee run, jump and climb across twelve decks, from morning to night, beat the boss on every deck, and reach the ship's bridge.</p>
       <label class="nm" for="pname">Player name</label>
       <input id="pname" type="text" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name">
+      <p class="note">Your name and best score show on the public FitMarino leaderboard. Leave it empty to keep your games on this phone only.</p>
       <div class="who" role="group" aria-label="Play as">
         <button type="button" id="asCrew" aria-pressed="true"><canvas width="112" height="140" aria-hidden="true"></canvas>Crew<small>Fast on ladders, steady on oil</small></button>
         <button type="button" id="asOfficer" aria-pressed="false"><canvas width="112" height="140" aria-hidden="true"></canvas>Officer<small>Spots vents and gulls early</small></button>
@@ -142,6 +146,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <button class="big" id="startBtn" type="button">Start at Deck 1</button>
       <div class="decks" id="decks"></div>
       <button class="big alt" id="recordsBtn" type="button">Records</button>
+      <button class="big alt" id="topBtn" type="button">Top players online</button>
       <a class="home" href="../">Back to FitMarino</a>
       <div class="turn" id="padNote" hidden>Controller connected. Press A to choose, or Menu to start.</div>
       <div class="turn">Turn your phone sideways for a wider view.</div>
@@ -154,6 +159,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <p class="muted" id="recSub">Every game played on this phone or computer.</p>
       <div class="recs" id="recList"></div>
       <button class="big alt" id="recBack" type="button">Back</button>
+      <button class="big alt" id="recTop" type="button">Top players online</button>
       <button class="clr" id="recClear" type="button">Clear records</button>
     </div>
   </div>
@@ -174,6 +180,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <div class="stats" id="clearStats"></div>
       <div class="score" id="clearScore">0</div>
       <div class="new" id="clearBest" hidden>New best!</div>
+      <p class="lb" id="lbClear" role="status" hidden></p>
       <div class="walk" id="clearWalk" hidden>Real kilometres count too. Join the FitMarino Virtual Walk Challenge on Strava, January 1 to 31, and walk yours on board.</div>
       <button class="big" id="nextBtn" type="button">Next deck</button>
     </div>
@@ -186,14 +193,17 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <div class="score" id="overScore">0</div>
       <div class="new" id="overBest" hidden>New best!</div>
       <p class="muted" id="overBestLine">Best 0</p>
+      <p class="lb" id="lbOver" role="status" hidden></p>
       <div class="walk">Real kilometres count too. Join the FitMarino Virtual Walk Challenge on Strava, January 1 to 31, and walk yours on board.</div>
       <button class="big" id="retryBtn" type="button">Try this deck again</button>
       <button class="big alt" id="homeBtn" type="button">Back to the start</button>
+      <button class="big alt" id="overTop" type="button">Top players online</button>
       <a class="home" href="../">Back to FitMarino</a>
     </div>
   </div>
 </div></div>
 
+<script src="../leaderboard/lb.js"></script>
 <script>
 {
 const cv = document.getElementById('cv'); let c = cv.getContext('2d');
@@ -1475,6 +1485,7 @@ function bossBar() {
 let mode = 'start', clock = 0, cam = 0, camY = 0, shake = 0;
 let p, parts = [], pops = [], banner = null, score = 0, levelStartScore = 0, lives = 3, itemsGot = 0, levelItems = 0, levelTime = 0;
 let respawn = null, dieT = 0, dieWhy = '', clearT = 0, stomps = 0;
+let lbRun = null, runTime = 0, runD0 = 1, runItems = 0, levelStartItems = 0;
 let best = 0, unlocked = 1;
 try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); best = +s.best || 0; unlocked = clamp(+s.unlocked || 1, 1, LEVELS.length); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ best, unlocked })); } catch (e) {} }
@@ -1496,8 +1507,8 @@ function newPlayer(x, y) {
 
 function startLevel(n, fresh) {
   lvIndex = n; LV = buildLevel(n);
-  if (fresh) { score = 0; lives = 3; itemsGot = 0; }
-  levelStartScore = score;
+  if (fresh) { score = 0; lives = 3; itemsGot = 0; runTime = 0; runD0 = n + 1; runItems = 0; lbStart(); }
+  levelStartScore = score; levelStartItems = runItems;
   levelItems = 0; levelTime = 0; stomps = 0;
   respawn = { x: 3 * T, y: 10 * T };
   p = newPlayer(respawn.x, respawn.y);
@@ -1601,7 +1612,7 @@ function afterDeath() {
     banner = { text: lives === 1 ? 'Last life! Careful now.' : 'Back on deck!', life: 1.6 };
   } else {
     mode = 'over';
-    recordGame(false);
+    recordGame(false); lbSend(false, 'lbOver');
     const isBest = score > best; if (isBest) { best = score; noteBest(); save(); }
     $('overWhy').textContent = (who() ? 'Good try, ' + who() + '. ' : '') + (dieWhy === 'sea' ? 'Yanjee went over the side one too many times.' : 'Yanjee took one bump too many.');
     $('overScore').textContent = score.toLocaleString('en-US');
@@ -1624,6 +1635,7 @@ function levelClear() {
   const isBest = score > best; if (isBest) { best = score; noteBest(); }
   save(); renderDecks();
   if (last) recordGame(true);
+  lbSend(last, 'lbClear');
   const tm = Math.floor(levelTime / 60) + ':' + String(Math.floor(levelTime % 60)).padStart(2, '0');
   $('clearTitle').textContent = last ? 'You made it to the bridge' + (who() ? ', ' + who() : '') + '!' : 'Deck ' + (lvIndex + 1) + ' cleared' + (who() ? ', ' + who() : '') + '!';
   $('clearWhy').textContent = last ? 'You beat the Iron Helm. Ring the bell, Yanjee. That was a proper workout.' : 'Up the stairs to Deck ' + (lvIndex + 2) + '.';
@@ -1755,7 +1767,7 @@ function updateEnemies(dt) {
 function update(dt) {
   clock += dt;
   if (mode === 'run') {
-    levelTime += dt;
+    levelTime += dt; runTime += dt;
     updateLifts(dt);
     if (p.lift && p.ground && !p.climb) {
       // ride the pallet, but step off onto deck or a container if it moves away underneath
@@ -1780,7 +1792,7 @@ function update(dt) {
           it.got = true;
           if (it.k === 'ring') { p.shield = true; sfx.ring(); sparkle(it.x, it.y, [OR, '#fff']); addScore(200, it.x, it.y - 14, '+200  Life ring!'); }
           else {
-            levelItems++; itemsGot++; sfx.item(); sparkle(it.x, it.y); addScore(10, it.x, it.y - 14);
+            levelItems++; itemsGot++; runItems++; sfx.item(); sparkle(it.x, it.y); addScore(10, it.x, it.y - 14);
             if (itemsGot % 40 === 0) { lives++; sfx.life(); pops.push({ x: p.x, y: p.y - 80, text: 'Extra life!', life: 1.4 }); hud(); }
           }
         }
@@ -1959,6 +1971,28 @@ const who = () => pname.trim();
 function noteBest() { bestName = who(); try { localStorage.setItem(KEY + '-bestname', bestName); } catch (e) {} }
 const bestLine = () => 'Best ' + best.toLocaleString('en-US') + (bestName ? ' by ' + bestName : '');
 
+// ---------- Shared leaderboard (only when a name is set) ----------
+const LB = window.FMLB && window.FMLB.enabled() ? window.FMLB : null;
+function lbStart() { lbRun = LB && who() && LB.nameOk(who()) ? LB.startRun('world') : null; }
+function lbSend(won, elId) {
+  const el = elId ? $(elId) : null;
+  const say = txt => { if (el) { el.textContent = txt; el.hidden = !txt; } };
+  if (!LB) return say('');
+  const nm = who();
+  if (!nm) return say('Add your name on the start screen to join the leaderboard.');
+  if (!LB.nameOk(nm)) return say('Use 2 to 16 letters or numbers in your name to join the leaderboard.');
+  if (score <= 0 || runTime < 5 || !lbRun) return say('');
+  say('Sending your score to the leaderboard...');
+  LB.submit(lbRun, nm, { s: score, gs: runTime, it: runItems, extra: { d0: runD0, d: lvIndex + 1, w: !!won, o: outfit === 'officer' ? 'officer' : 'crew' } }).then(r => {
+    if (r.state === 'sent') say(r.rank && r.rank <= 100 ? 'You are number ' + r.rank + ' on the FitMarino World leaderboard!' : 'Sent to the leaderboard. Keep going for the top 100!');
+    else if (r.state === 'kept') say('Your best on the leaderboard stays ' + r.best.toLocaleString('en-US') + (r.rank && r.rank <= 100 ? ', number ' + r.rank + '.' : '.'));
+    else if (r.state === 'offline') say('The leaderboard could not be reached, so this score stays on this phone.');
+    else say('');
+  });
+}
+const toTop = () => { location.href = '../leaderboard/#world'; };
+for (const id of ['topBtn', 'recTop', 'overTop']) $(id).addEventListener('click', toTop);
+
 // ---------- Records of every game, kept on this device ----------
 const RKEY = KEY + '-records';
 function loadRecs() { try { const a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -2043,9 +2077,9 @@ function resume() {
 
 $('startBtn').addEventListener('click', () => { audio(); startLevel(0, true); });
 $('resumeBtn').addEventListener('click', resume);
-$('quitBtn').addEventListener('click', () => { recordGame(false); toStart(); });
+$('quitBtn').addEventListener('click', () => { recordGame(false); lbSend(false, null); toStart(); });
 $('homeBtn').addEventListener('click', toStart);
-$('retryBtn').addEventListener('click', () => { score = levelStartScore; lives = 3; startLevel(lvIndex, false); });
+$('retryBtn').addEventListener('click', () => { score = levelStartScore; runItems = levelStartItems; lives = 3; startLevel(lvIndex, false); });
 $('nextBtn').addEventListener('click', () => { if (lvIndex === LEVELS.length - 1) startLevel(0, true); else startLevel(lvIndex + 1, false); });
 $('pause').addEventListener('click', pause);
 
