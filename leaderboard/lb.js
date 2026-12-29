@@ -1,5 +1,6 @@
 // FitMarino shared leaderboard (Firebase Firestore + anonymous sign-in, plain REST calls).
 // Used by Yanjee's Deck Run, FitMarino World, the Top players page and the check page.
+// Written for older phone browsers too (no ?. ?? or object spread).
 // Nothing is sent unless the player typed a name. Games work the same when this is offline.
 window.FM_FIREBASE = window.FM_FIREBASE || {
   apiKey: 'AIzaSyB-SZe92p_xdYPSQgNEzvLgn76DM5dYAvk',   // from Firebase > Project settings > Your apps > Web app config
@@ -24,7 +25,7 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
   try { auth = JSON.parse(ls.get(AUTH_KEY) || 'null'); } catch (e) { auth = null; }
 
   async function postJson(url, body, headers = {}) {
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    const r = await fetch(url, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers), body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error((j.error && (j.error.message || j.error.status)) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
     return j;
@@ -48,7 +49,7 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
     return auth;
   }
   function token() {
-    if (!authP) authP = signIn().finally(() => { authP = null; });
+    if (!authP) authP = signIn().then(a => { authP = null; return a; }, e => { authP = null; throw e; });
     return authP;
   }
 
@@ -70,7 +71,7 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
     if ('stringValue' in f) return f.stringValue;
     return null;
   }
-  const fields = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)]));
+  const fields = o => Object.keys(o).reduce((r, k) => { r[k] = enc(o[k]); return r; }, {});
   const unpack = d => { const o = { id: d.name.split('/').pop() }; for (const [k, v] of Object.entries(d.fields || {})) o[k] = dec(v); return o; };
   async function authHeaders(needAuth) {
     if (!needAuth) return {};
@@ -154,8 +155,8 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
         const prev = await getDoc(col, id).catch(() => null);
         run.best = prev ? prev.s : 0;
       }
-      if (data.s <= run.best) return { state: 'kept', best: run.best, rank: await countAbove(col, run.best).then(n => n + 1).catch(() => 0) };
-      const doc = { n: name, k, u: a.uid, s: data.s, r: run.id, st: { ts: run.st }, gs: +data.gs.toFixed(2), it: data.it | 0, h: false, c: false, v: 1, ...(data.extra || {}) };
+      if (data.s <= run.best) return { state: 'kept', best: run.best, rank: await rankOf(col, k).catch(() => 0) };
+      const doc = { n: name, k, u: a.uid, s: data.s, r: run.id, st: { ts: run.st }, gs: +data.gs.toFixed(2), it: data.it | 0, h: false, c: false, v: 1 }; Object.assign(doc, data.extra || {});
       const prev = run.best > 0;
       const w = { update: { name: docName(col, id), fields: fields(doc) }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] };
       if (prev) {
@@ -168,17 +169,86 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
       }
       await commit([w]);
       run.best = data.s;
-      const rank = await countAbove(col, data.s).then(n => n + 1).catch(() => 0);
+      const rank = await rankOf(col, k).catch(() => 0);
       return { state: 'sent', rank, best: data.s };
     } catch (e) {
       return { state: 'offline', err: String(e && e.message || e) };
     }
   }
 
+  // ---------- one name, one player ----------
+  // Before a game starts with a name, look for that name on the board from another phone.
+  const MINE_KEY = 'fm-lb-mine';   // names this phone said are its own with "It's me"
+  function mine() { try { const m = JSON.parse(ls.get(MINE_KEY) || '[]'); return Array.isArray(m) ? m : []; } catch (e) { return []; } }
+  function markMine(k) { const m = mine(); if (m.indexOf(k) < 0) { m.push(k); ls.set(MINE_KEY, JSON.stringify(m.slice(-20))); } }
+  // Resolves to 'ok', 'taken' (another phone has this name on the board) or 'unknown' (offline or slow). Never rejects.
+  function checkName(game, name) {
+    if (!enabled() || !nameOk(name) || !COL[game]) return Promise.resolve('ok');
+    const k = nameKey(name), me = auth && auth.uid;
+    if (mine().indexOf(k) >= 0) return Promise.resolve('ok');
+    const sq = { from: [{ collectionId: COL[game] }], where: { fieldFilter: { field: { fieldPath: 'k' }, op: 'EQUAL', value: { stringValue: k } } }, limit: 10 };
+    const ask = postJson(root() + ':runQuery?key=' + CFG.apiKey, { structuredQuery: sq })
+      .then(j => j.filter(x => x.document).map(x => unpack(x.document)).some(r => r.u !== me) ? 'taken' : 'ok')
+      .catch(() => 'unknown');
+    return Promise.race([ask, new Promise(r => setTimeout(() => r('unknown'), 3000))]);
+  }
+  // Start-screen guard. o = { game, name, input, anchor, go, allowItsMe }.
+  // Starts at once when there is no name to check; otherwise checks first and, if another phone
+  // has the name, shows a note above o.anchor with "Pick another" and (if allowed) "It's me".
+  const okThisVisit = {};
+  let gatePending = false, gateBox = null;
+  function nameGate(o) {
+    const name = cleanName(o.name);
+    if (!enabled() || !nameOk(name) || okThisVisit[o.game + ':' + nameKey(name)]) { hideGate(); return o.go(); }
+    if (gatePending) return;
+    gatePending = true;
+    checkName(o.game, name).then(r => {
+      gatePending = false;
+      if (r !== 'taken') { if (r === 'ok') okThisVisit[o.game + ':' + nameKey(name)] = true; hideGate(); return o.go(); }
+      showGate(o, name);
+    });
+  }
+  function hideGate() { if (gateBox) gateBox.hidden = true; }
+  function showGate(o, name) {
+    if (!gateBox) {
+      gateBox = document.createElement('div');
+      gateBox.className = 'taken'; gateBox.setAttribute('role', 'alert');
+      gateBox.innerHTML = '<p class="takenMsg"></p><button class="big" type="button" data-a="pick">Pick another</button>' +
+        '<button class="mine" type="button" data-a="mine">It\'s me</button>';
+      o.input.addEventListener('input', hideGate);
+    }
+    o.anchor.parentNode.insertBefore(gateBox, o.anchor);
+    const ex = (name.length > 14 ? name.slice(0, 14) : name) + (2 + Math.floor(Math.random() * 98));
+    gateBox.querySelector('.takenMsg').textContent = 'Someone on another phone already plays as "' + name + '". Please pick another name, for example ' + ex + ', so the leaderboard stays clear.';
+    const mineBtn = gateBox.querySelector('[data-a=mine]');
+    mineBtn.hidden = !o.allowItsMe;
+    gateBox.querySelector('[data-a=pick]').onclick = () => { hideGate(); o.input.focus(); try { o.input.select(); } catch (e) {} };
+    mineBtn.onclick = () => { markMine(nameKey(name)); okThisVisit[o.game + ':' + nameKey(name)] = true; hideGate(); o.go(); };
+    gateBox.hidden = false;
+    try { gateBox.scrollIntoView({ block: 'center' }); } catch (e) {}
+  }
+
   // ---------- reading the board ----------
+  // One line per name on the board (capital letters don't matter). Rows come highest score first,
+  // so the first shown row of each name is its best, from whichever phone. Nothing stored changes.
+  function bestPerName(rows) {
+    const seen = {}, out = [];
+    for (const r of rows) {
+      const k = r.k || nameKey(r.n);
+      if (r.h || seen[k]) continue;
+      seen[k] = true; out.push(r);
+    }
+    return out;
+  }
   async function top(game, n = 25) {
-    const rows = await query(COL[game], null, Math.min(100, n + 15));
-    return rows.filter(r => !r.h).slice(0, n);
+    const rows = await query(COL[game], null, 100);
+    return bestPerName(rows).slice(0, n);
+  }
+  // A name's place on the board above (0 when it is outside the top 100 rows or hidden).
+  async function rankOf(col, k) {
+    const rows = bestPerName(await query(col, null, 100));
+    for (let i = 0; i < rows.length; i++) if ((rows[i].k || nameKey(rows[i].n)) === k) return i + 1;
+    return 0;
   }
   async function topAll(game, n = 60) { return query(COL[game], null, Math.min(100, n)); }
   async function byDevice(game, uid) {
@@ -230,5 +300,5 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
     return out;
   }
 
-  window.FMLB = { enabled, startRun, submit, top, topAll, byDevice, setMarks, myCode, flags, nameOk, cleanName, nameKey, runDist };
+  window.FMLB = { checkName, nameGate, bestPerName, enabled, startRun, submit, top, topAll, byDevice, setMarks, myCode, flags, nameOk, cleanName, nameKey, runDist };
 })();

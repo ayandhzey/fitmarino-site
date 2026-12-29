@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;background:#0b1f40;overflow:hidden;overscroll-beh
 /* no pinch or double-tap zoom anywhere; menus can still scroll up and down */
 html,body,#wrap,#game,.hud,.screen,.recs,button,input{touch-action:pan-y}
 body{font:16px/1.4 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#wrap{position:fixed;inset:0;display:flex;justify-content:center;background:#0b1f40}
+#wrap{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;display:flex;justify-content:center;background:#0b1f40}
 #game{position:relative;width:100%;max-width:1280px;height:100%;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));pointer-events:none}
@@ -30,12 +30,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 button{font:inherit;cursor:pointer}
 .round{pointer-events:auto;width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);background:#fff;color:var(--nv);display:grid;place-items:center;padding:0}
 .round[hidden]{display:none}
-.screen{position:absolute;inset:0;display:grid;place-items:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));background:rgba(10,24,52,.5);overflow-y:auto}
+.screen{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:grid;place-items:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top));background:rgba(10,24,52,.5);overflow-y:auto}
 .screen[hidden]{display:none}
-.card{width:min(440px,100%);background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:24px;padding:16px 20px 20px;text-align:center;box-shadow:0 8px 0 var(--ink)}
+.card{width:100%;max-width:440px;width:min(440px,100%);background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:24px;padding:16px 20px 20px;text-align:center;box-shadow:0 8px 0 var(--ink)}
 .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--nv);font-size:18px}
 h1,h2{margin:4px 0 2px;line-height:1.05;color:var(--nv)}
-h1{font-size:clamp(32px,9vw,44px)}
+h1{font-size:38px;font-size:clamp(32px,9vw,44px)}
 h2{font-size:28px}
 h1 span{color:var(--or)}
 .card p{margin:8px 0;font-size:16px}
@@ -90,6 +90,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
 .tbtn.jump{width:88px;height:88px;background:rgba(242,107,29,.88);pointer-events:auto}
 .tbtn.jump.down{background:#ffb37f}
 .tbtn svg{pointer-events:none}
+.jserr{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fdecea;color:#8a1c12;font-size:15px;line-height:1.35;text-align:left}.jserr[hidden]{display:none}.taken{margin:12px 0 0;padding:12px;border:3px solid var(--ink);border-radius:14px;background:#fff4e8;text-align:left}.taken[hidden]{display:none}.taken p{margin:0 0 4px !important;font-size:15px;line-height:1.35;color:var(--ink)}.taken .big{margin-top:8px}.taken .mine{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--nv);font-weight:700;font-size:16px;text-decoration:underline}.taken .mine[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -143,6 +144,8 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
         <div>A <b>boss</b> guards the door at the end of every deck, each one tougher. <b>Land on its head</b> to knock off a bar of its health, dodge what it throws, and the door opens when it's beaten.</div>
         <div><b>Crew</b> climb ladders twice as fast and keep their footing on oil. <b>Officers</b> see a warning sign before steam vents, gulls and boss attacks reach them.</div>
       </div>
+      <p class="jserr" id="jsErr" role="alert" hidden></p>
+      <noscript><p class="jserr">The game needs JavaScript. In Chrome, open the menu, then Settings, Site settings, JavaScript, and allow it for fitmarino.com.</p></noscript>
       <button class="big" id="startBtn" type="button">Start at Deck 1</button>
       <div class="decks" id="decks"></div>
       <button class="big alt" id="recordsBtn" type="button">Records</button>
@@ -203,7 +206,22 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
   </div>
 </div></div>
 
-<script src="../leaderboard/lb.js"></script>
+<script>
+(function () {
+  var shown = false;
+  window.addEventListener('error', function (e) {
+    if (shown || window.fmGameReady) return;
+    var f = e && e.filename || '';
+    if (f && f.indexOf(location.host) < 0) return;
+    var el = document.getElementById('jsErr');
+    if (!el) return;
+    shown = true;
+    el.textContent = 'This browser could not start the game. Please update Chrome and Android System WebView in the Play Store, then open this page again. (' + (e && e.message || 'script error') + ')';
+    el.hidden = false;
+  });
+})();
+</script>
+<script src="../leaderboard/lb.js" defer></script>
 <script>
 {
 const cv = document.getElementById('cv'); let c = cv.getContext('2d');
@@ -1490,8 +1508,9 @@ let best = 0, unlocked = 1;
 try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); best = +s.best || 0; unlocked = clamp(+s.unlocked || 1, 1, LEVELS.length); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ best, unlocked })); } catch (e) {} }
 const boot = d => { if (d) { best = Math.max(best, +d.best || 0); unlocked = clamp(Math.max(unlocked, +d.unlocked || 1), 1, LEVELS.length); } renderDecks(); };
-window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? null);
-window.claude?.hot?.snapshot?.(() => ({ best, unlocked }));
+const fmHot = window.claude && window.claude.hot;
+fmHot && fmHot.ready ? fmHot.ready(boot) : boot(fmHot && fmHot.data != null ? fmHot.data : null);
+if (fmHot && fmHot.snapshot != null) fmHot.snapshot(() => ({ best, unlocked }));
 
 const input = { left: false, right: false, jump: false, down: false, kL: false, kR: false, kJ: false, kD: false, tL: false, tR: false, tJ: false, gL: false, gR: false, gJ: false, gD: false };
 function syncInput() {
@@ -1505,7 +1524,14 @@ function newPlayer(x, y) {
   return { x, y, vx: 0, vy: 0, w: 20, h: 50, ground: false, face: 1, climb: false, coyote: 0, buffer: 0, inv: 0, shield: false, ph: 0, rot: 0, prevY: y, onOil: false, dropT: 0, lift: null };
 }
 
+// A new game from the start screen first checks the name (see lb.js nameGate).
+const ALLOW_ITS_ME = true;   // false hides the "It's me" button on that note
 function startLevel(n, fresh) {
+  const LB = getLB();
+  if (fresh && mode === 'start' && LB && LB.nameGate) return LB.nameGate({ game: 'world', name: who(), input: $('pname'), anchor: $('startBtn'), go: () => startLevelNow(n, fresh), allowItsMe: ALLOW_ITS_ME });
+  startLevelNow(n, fresh);
+}
+function startLevelNow(n, fresh) {
   lvIndex = n; LV = buildLevel(n);
   if (fresh) { score = 0; lives = 3; itemsGot = 0; runTime = 0; runD0 = n + 1; runItems = 0; lbStart(); }
   levelStartScore = score; levelStartItems = runItems;
@@ -1636,7 +1662,7 @@ function levelClear() {
   save(); renderDecks();
   if (last) recordGame(true);
   lbSend(last, 'lbClear');
-  const tm = Math.floor(levelTime / 60) + ':' + String(Math.floor(levelTime % 60)).padStart(2, '0');
+  const tm = Math.floor(levelTime / 60) + ':' + ('0' + Math.floor(levelTime % 60)).slice(-2);
   $('clearTitle').textContent = last ? 'You made it to the bridge' + (who() ? ', ' + who() : '') + '!' : 'Deck ' + (lvIndex + 1) + ' cleared' + (who() ? ', ' + who() : '') + '!';
   $('clearWhy').textContent = last ? 'You beat the Iron Helm. Ring the bell, Yanjee. That was a proper workout.' : 'Up the stairs to Deck ' + (lvIndex + 2) + '.';
   $('clearStats').innerHTML =
@@ -1692,7 +1718,7 @@ function updatePlayer(dt) {
       const res = moveY(p, p.vy * dt, false);
       if (res === 'land') { p.climb = false; p.ground = true; }
       // reached the top
-      const topRow = LV.ladders.find(l => l.c === lad)?.top;
+      const topRow = (LV.ladders.find(l => l.c === lad) || {}).top;
       if (topRow != null && p.y <= topRow * T) { p.y = topRow * T; p.climb = false; p.ground = true; p.vy = 0; }
       if (dir !== 0 && !up) { p.climb = false; p.vx = dir * 120; p.vy = 0; }
       if (p.climb) return;
@@ -1972,9 +1998,11 @@ function noteBest() { bestName = who(); try { localStorage.setItem(KEY + '-bestn
 const bestLine = () => 'Best ' + best.toLocaleString('en-US') + (bestName ? ' by ' + bestName : '');
 
 // ---------- Shared leaderboard (only when a name is set) ----------
-const LB = window.FMLB && window.FMLB.enabled() ? window.FMLB : null;
-function lbStart() { lbRun = LB && who() && LB.nameOk(who()) ? LB.startRun('world') : null; }
+// lb.js loads after the game script; look it up when it is needed.
+const getLB = () => (window.FMLB && window.FMLB.enabled() ? window.FMLB : null);
+function lbStart() { const LB = getLB(); lbRun = LB && who() && LB.nameOk(who()) ? LB.startRun('world') : null; }
 function lbSend(won, elId) {
+  const LB = getLB();
   const el = elId ? $(elId) : null;
   const say = txt => { if (el) { el.textContent = txt; el.hidden = !txt; } };
   if (!LB) return say('');
@@ -2047,7 +2075,7 @@ function setOutfit(look) { outfit = look; try { localStorage.setItem(KEY + '-out
 $('asCrew').addEventListener('click', () => setOutfit('crew'));
 $('asOfficer').addEventListener('click', () => setOutfit('officer'));
 drawPreviews();
-document.fonts?.ready?.then(drawPreviews);
+if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(drawPreviews);
 
 // ---------- Screens ----------
 function renderDecks() {
@@ -2187,10 +2215,10 @@ function readDpad() {
   bL.classList.toggle('down', l); bR.classList.toggle('down', r);
   syncInput();
 }
-dpad.addEventListener('pointerdown', e => { e.preventDefault(); dpad.setPointerCapture?.(e.pointerId); dTouches.set(e.pointerId, e.clientX); readDpad(); });
+dpad.addEventListener('pointerdown', e => { e.preventDefault(); try { if (dpad.setPointerCapture) dpad.setPointerCapture(e.pointerId); } catch (err) {} dTouches.set(e.pointerId, e.clientX); readDpad(); });
 dpad.addEventListener('pointermove', e => { if (dTouches.has(e.pointerId)) { dTouches.set(e.pointerId, e.clientX); readDpad(); } });
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) dpad.addEventListener(ev, e => { dTouches.delete(e.pointerId); readDpad(); });
-bJ.addEventListener('pointerdown', e => { e.preventDefault(); audio(); bJ.setPointerCapture?.(e.pointerId); jTouches.add(e.pointerId); input.tJ = true; bJ.classList.add('down'); syncInput(); });
+bJ.addEventListener('pointerdown', e => { e.preventDefault(); audio(); try { if (bJ.setPointerCapture) bJ.setPointerCapture(e.pointerId); } catch (err) {} jTouches.add(e.pointerId); input.tJ = true; bJ.classList.add('down'); syncInput(); });
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) bJ.addEventListener(ev, e => { jTouches.delete(e.pointerId); if (!jTouches.size) { input.tJ = false; bJ.classList.remove('down'); syncInput(); } });
 for (const el of [dpad, bJ, cv]) el.addEventListener('contextmenu', e => e.preventDefault());
 function showPad(on) { pad.classList.toggle('on', on); }
@@ -2237,6 +2265,7 @@ resize();
 toStart();
 requestAnimationFrame(t0 => { last = t0; frame(t0); });
 }
+window.fmGameReady = true;
 </script>
 </body>
 </html>
