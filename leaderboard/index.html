@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Top players | FitMarino games</title>
+<meta name="description" content="Top players of Yanjee's Deck Run and FitMarino World, the free FitMarino games for seafarers.">
+<meta name="theme-color" content="#0b1f40">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--nv:#0f2a55;--or:#f26b1d;--ink:#16142b;--sea:#0b1f40}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:#fff;font:16px/1.45 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+a{color:inherit}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:18px;text-decoration:none}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.05;margin:10px 0 4px}
+h1 span{color:var(--or)}
+.sub{margin:0 0 14px;color:#c9d6ee}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.tabs button{font:inherit;font-weight:800;font-size:17px;min-height:48px;border:3px solid var(--ink);border-radius:16px;background:#e8f0fb;color:var(--nv);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--or);color:#fff;box-shadow:0 4px 0 var(--ink)}
+.tabs button:focus-visible,.play:focus-visible,.again:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+.board{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);overflow:hidden}
+.row{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:9px 14px;border-top:1px solid #dde3ec}
+.row:first-child{border-top:0}
+.rk{font-weight:800;font-size:20px;color:var(--or);text-align:center}
+.row.p1 .rk,.row.p2 .rk,.row.p3 .rk{background:#ffd54a;color:var(--ink);border:3px solid var(--ink);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:18px}
+.row.p2 .rk{background:#e3e8ef}.row.p3 .rk{background:#f3c49b}
+.nm{font-weight:800;font-size:18px;color:var(--nv);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:#4b4f63}
+.ok{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#1d6b43;background:#dff3e7;border-radius:999px;padding:0 8px;vertical-align:2px}
+.sc{font-weight:800;font-size:20px;color:var(--nv);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc small{font-size:14px;color:#4b4f63}
+.empty{padding:22px 16px;text-align:center;color:#4b4f63}
+.again{font:inherit;font-weight:700;background:none;border:0;color:var(--or);text-decoration:underline;min-height:44px;cursor:pointer}
+.play{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:21px;min-height:54px;line-height:48px;margin-top:16px;border:3px solid var(--ink);border-radius:16px;background:var(--or);color:#fff;box-shadow:0 5px 0 var(--ink)}
+.note{font-size:14px;color:#c9d6ee;margin:14px 2px 0}
+.home{display:inline-block;margin-top:10px;font-weight:700;padding:6px 2px}
+@media (prefers-reduced-motion:no-preference){.row{animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="../"><svg width="30" height="30" viewBox="-30 -30 60 60" aria-hidden="true"><circle r="27" fill="#0f2a55" stroke="#16142b" stroke-width="3"/><circle r="16" fill="none" stroke="#f26b1d" stroke-width="10"/><circle r="16" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="7 18.13" transform="rotate(-25)"/><path d="M-9 0h5.6l2.3-5.6 2.9 11.2 2.7-5.6H9" fill="none" stroke="#f26b1d" stroke-width="2.2" stroke-linejoin="round"/></svg>FitMarino</a>
+  <h1>Top <span>players</span></h1>
+  <p class="sub">The best score of each player in the free FitMarino games.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-deck-run" aria-selected="true" type="button">Deck Run</button>
+    <button role="tab" id="tab-world" aria-selected="false" type="button">FitMarino World</button>
+  </div>
+  <div class="board" id="board" role="tabpanel" aria-live="polite"><div class="empty">Loading the top players...</div></div>
+  <a class="play" id="play" href="../deck-run/">Play Deck Run</a>
+  <p class="note">Player names and scores are shown here for everyone to see. Every score is checked against the game's own limits, and scores that look wrong are taken off.</p>
+  <a class="home" href="../">Back to FitMarino</a>
+</main>
+<script src="lb.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const LB = window.FMLB;
+const GAMES = {
+  'deck-run': { key: 'run', play: '../deck-run/', label: 'Play Deck Run' },
+  'world': { key: 'world', play: '../world/', label: 'Play FitMarino World' },
+};
+const cache = {};
+let cur = 'deck-run';
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+function rowHtml(g, r, i) {
+  const score = g === 'run'
+    ? (r.s / 1000).toFixed(2) + ' <small>km</small>'
+    : r.s.toLocaleString('en-US') + ' <small>pts</small>';
+  const meta = g === 'run'
+    ? day(r.at)
+    : (r.w ? 'Reached the bridge' : 'Reached deck ' + r.d) + ' · ' + (r.o === 'officer' ? 'Officer' : 'Crew') + ' · ' + day(r.at);
+  return `<div class="row p${i + 1}"><div class="rk">${i + 1}</div>` +
+    `<div><div class="nm">${esc(r.n)}${r.c ? '<span class="ok">Checked</span>' : ''}</div><div class="meta">${esc(meta)}</div></div>` +
+    `<div class="sc">${score}</div></div>`;
+}
+function show(name) {
+  cur = GAMES[name] ? name : 'deck-run';
+  for (const k of Object.keys(GAMES)) $('tab-' + k).setAttribute('aria-selected', String(k === cur));
+  $('play').href = GAMES[cur].play; $('play').textContent = GAMES[cur].label;
+  load();
+}
+async function load() {
+  const name = cur, g = GAMES[name].key, board = $('board');
+  if (!LB || !LB.enabled()) { board.innerHTML = '<div class="empty">The online leaderboard is being set up. Check back soon.</div>'; return; }
+  if (!cache[g]) board.innerHTML = '<div class="empty">Loading the top players...</div>';
+  try {
+    if (!cache[g] || Date.now() - cache[g].t > 60000) cache[g] = { t: Date.now(), rows: await LB.top(g, 25) };
+    if (name !== cur) return;
+    const rows = cache[g].rows;
+    board.innerHTML = rows.length ? rows.map((r, i) => rowHtml(g, r, i)).join('')
+      : '<div class="empty">No scores yet. Play a game with your name typed in to be the first.</div>';
+  } catch (e) {
+    if (name !== cur) return;
+    board.innerHTML = '<div class="empty">The leaderboard could not be reached right now.<br><button class="again" type="button" id="again">Try again</button></div>';
+    $('again').addEventListener('click', load);
+  }
+}
+for (const k of Object.keys(GAMES)) $('tab-' + k).addEventListener('click', () => { history.replaceState(null, '', '#' + k); show(k); });
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

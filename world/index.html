@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FitMarino World</title>
-<meta name="description" content="FitMarino World: a free platform game with Yanjee, the FitMarino mascot. Run, jump and climb across twelve ship decks up to the bridge.">
+<meta name="description" content="FitMarino World: a free platform game with Yanjee, the FitMarino mascot. Run, jump and climb across twelve ship decks up to the bridge, with a boss on every deck.">
 <meta name="theme-color" content="#0f2a55">
 <link rel="icon" href="../favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,9 @@
 <style>
 :root{color-scheme:light dark;--nv:#0f2a55;--or:#f26b1d;--ink:#16142b}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#0b1f40;overflow:hidden}
+html,body{margin:0;height:100%;background:#0b1f40;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* no pinch or double-tap zoom anywhere; menus can still scroll up and down */
+html,body,#wrap,#game,.hud,.screen,.recs,button,input{touch-action:pan-y}
 body{font:16px/1.4 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #wrap{position:fixed;inset:0;display:flex;justify-content:center;background:#0b1f40}
 #game{position:relative;width:100%;max-width:1280px;height:100%;overflow:hidden}
@@ -58,7 +60,7 @@ h1 span{color:var(--or)}
 .decks button:disabled{opacity:.45;cursor:default}
 .score{font-size:52px;font-weight:800;color:var(--or);line-height:1;margin:8px 0 0;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;text-align:left;background:#f3f6fb;border-radius:14px;padding:8px 14px;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
-.stats b{float:right;color:var(--nv)}
+.stats b{float:right;color:var(--nv);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .muted{color:#4b4f63;font-size:15px}
 .walk{background:#e8f0fb;border-radius:14px;padding:10px 14px;font-size:15px;color:var(--nv);margin-top:12px;text-align:left;line-height:1.35}
 .new{display:inline-block;background:#ffd54a;border:3px solid var(--ink);border-radius:999px;padding:0 12px;font-weight:800;margin-top:6px}
@@ -121,7 +123,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
         FitMarino
       </div>
       <h1>FitMarino <span>World</span></h1>
-      <p class="muted">Help Yanjee run, jump and climb across twelve decks, from morning to night, up to the ship's bridge.</p>
+      <p class="muted">Help Yanjee run, jump and climb across twelve decks, from morning to night, beat the boss on every deck, and reach the ship's bridge.</p>
       <label class="nm" for="pname">Player name</label>
       <input id="pname" type="text" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name">
       <div class="who" role="group" aria-label="Play as">
@@ -134,7 +136,8 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
         <div>Land on <b>barrels</b> and <b>gulls</b> to clear them. Steer clear of <b>steam vents</b>, and watch your footing on <b>oil</b>.</div>
         <div>Grab <b>water</b> and <b>mangoes</b>. A <b>life ring</b> saves you from one hit. Hold jump at a <b>ladder</b> to climb, and ride the <b>crane pallets</b>.</div>
         <div>Got a <b>controller</b>? Move with the stick or d-pad, jump with <b>A</b>, and pause with <b>Menu</b>. On this screen, pick with the d-pad and <b>A</b>.</div>
-        <div><b>Crew</b> climb ladders twice as fast and keep their footing on oil. <b>Officers</b> see a warning sign before steam vents and gulls reach them.</div>
+        <div>A <b>boss</b> guards the door at the end of every deck, each one tougher. <b>Land on its head</b> to knock off a bar of its health, dodge what it throws, and the door opens when it's beaten.</div>
+        <div><b>Crew</b> climb ladders twice as fast and keep their footing on oil. <b>Officers</b> see a warning sign before steam vents, gulls and boss attacks reach them.</div>
       </div>
       <button class="big" id="startBtn" type="button">Start at Deck 1</button>
       <div class="decks" id="decks"></div>
@@ -425,8 +428,8 @@ function drawYanjee(x, y, ph, pose, face, rot, look) {
 
 // ---------- Levels ----------
 // Tiles: 0 empty, 1 deck, 2 container, 3 catwalk (stand on top, pass from below),
-// 4 ladder, 5 ladder top (also a standing surface), 6 hatch cover, 7 bollard
-const SOLID = [0, 1, 1, 0, 0, 0, 1, 1];
+// 4 ladder, 5 ladder top (also a standing surface), 6 hatch cover, 7 bollard, 8 boss door (closed)
+const SOLID = [0, 1, 1, 0, 0, 0, 1, 1, 1];
 const COLORS = { blue: '#2463a8', red: '#c8372d', yellow: '#e8a21a', green: '#2f8a5a', orange: '#e46d1f', teal: '#1f8f97' };
 
 const LEVELS = [
@@ -543,11 +546,14 @@ function genDeck(n, b) {
 let LV, lvIndex = 0;
 function buildLevel(n) {
   const spec = LEVELS[n];
-  const dry = new Proxy({}, { get: (t, k) => k === 'row' || k === 'item' ? () => {} : () => {} });
-  const w = spec.gen ? genDeck(n, dry) : spec.w;
-  const par = spec.gen ? Math.round(w * T / 210 * 2.6 / 5) * 5 : spec.par;
+  let endCol = 0;
+  const dry = new Proxy({}, { get: (t, k) => k === 'end' ? cc => { endCol = cc; } : () => {} });
+  const baseW = spec.gen ? genDeck(n, dry) : spec.w;
+  if (!spec.gen) spec.build(dry);
+  const w = Math.max(baseW, endCol + ARENA_W + 24);   // room for the boss arena before the goal
+  const par = (spec.gen ? Math.round(baseW * T / 210 * 2.6 / 5) * 5 : spec.par) + 25 + n * 4;
   const L = { n, name: spec.name, par, w, theme: THEME_OF(n), grid: new Uint8Array(w * ROWS), cont: [], ladders: [], plats: [], lifts: [],
-    enemies: [], items: [], vents: [], oils: [], checks: [], texts: [], props: [], finish: null, total: 0 };
+    enemies: [], items: [], vents: [], oils: [], checks: [], texts: [], props: [], finish: null, total: 0, gates: [], shots: [], boss: null };
   const set = (cc, r, v) => { if (cc >= 0 && cc < w && r >= 0 && r < ROWS) L.grid[r * w + cc] = v; };
   const it = (k, cc, r) => { L.items.push({ k, x: cc * T + 16, y: r * T + 16, got: false }); if (k !== 'ring') L.total++; };
   const b = {
@@ -567,7 +573,17 @@ function buildLevel(n) {
     check(cc, r = 10) { L.checks.push({ x: cc * T + 16, y: r * T, on: false }); },
     text(cc) { L.texts.push(cc * T); },
     prop(k, cc, r) { L.props.push({ k, x: cc * T, y: r * T }); },
-    end(cc, kind) { L.finish = { x: cc * T + 16, y: 10 * T, kind }; },
+    end(cc, kind) {
+      // muster point, then a boss arena behind two doors, then the goal
+      const g0 = cc + 3, a0 = cc + 4, g1 = a0 + ARENA_W;
+      b.ground(cc - 2, w - 1); b.check(cc);
+      for (let r = 0; r < 10; r++) set(g1, r, 8);
+      L.gates.push({ c: g0, open: 1, want: 1 }, { c: g1, open: 0, want: 0 });
+      b.ladder(a0 + 1, 7, 9); b.plat(a0 + 2, a0 + 5, 7); b.plat(a0 + ARENA_W - 6, a0 + ARENA_W - 3, 7);
+      if (n >= 8) b.oil(a0 + 8, a0 + 11);
+      L.boss = makeBoss(n, a0 * T, g1 * T);
+      L.finish = { x: (g1 + 6) * T + 16, y: 10 * T, kind };
+    },
     lift(cc, r, lw, ax, range, sp) { L.lifts.push({ x0: cc * T, y0: r * T, w: lw * T, ax, range: range * T, sp, t: 0, x: cc * T, y: r * T, dx: 0, dy: 0 }); },
   };
   if (spec.gen) genDeck(n, b); else spec.build(b);
@@ -575,7 +591,8 @@ function buildLevel(n) {
 }
 function tileAt(cc, r) {
   if (cc < 0 || cc >= LV.w) return 1;  // the level ends are walls
-  if (r < 0 || r >= ROWS) return 0;
+  if (r < 0) return LV.gates.some(g => g.c === cc && g.want === 0) ? 8 : 0;   // shut boss doors reach the sky
+  if (r >= ROWS) return 0;
   return LV.grid[r * LV.w + cc];
 }
 const isSolid = (cc, r) => SOLID[tileAt(cc, r)] === 1;
@@ -947,6 +964,513 @@ function drawGull(e) {
   c.restore();
 }
 
+// ---------- Deck bosses: one guards the goal on every deck, tougher as you climb ----------
+// Beat a boss by landing on its top. The door to the goal opens once it's beaten.
+const FY = 10 * T;      // arena floor
+const ARENA_W = 20;     // arena width in tiles
+const BOSSES = [
+  { name: 'Rusty Winch', look: 'winch', w: 64, h: 58, hp: 3, sp: 70, rest: 1.5, moves: ['walk', 'charge'] },
+  { name: 'Box Bot', look: 'box', w: 78, h: 70, hp: 4, sp: 78, rest: 1.35, moves: ['walk', 'hop'], waves: 1 },
+  { name: 'Steam Kettle', look: 'kettle', w: 68, h: 74, hp: 4, sp: 80, rest: 1.25, moves: ['walk', 'shoot', 'hop'], shot: 'puff', n: 2, sv: 190, waves: 1, hot: ['shoot'] },
+  { name: 'Hatch Crab', look: 'crab', w: 92, h: 54, hp: 5, sp: 95, rest: 1.15, moves: ['charge', 'shoot', 'walk'], shot: 'rivet', n: 2, sv: 230 },
+  { name: 'Crane Hook Brute', look: 'hook', w: 66, h: 76, hp: 5, sp: 95, rest: 1.1, moves: ['slam', 'rain', 'walk'], drop: 'rivet', drops: 3 },
+  { name: 'Rogue Mooring Line', look: 'rope', w: 88, h: 58, hp: 6, sp: 100, rest: 1.05, moves: ['charge', 'hop', 'shoot'], shot: 'knot', n: 3, sv: 230, waves: 1 },
+  { name: 'Valve King', look: 'valve', w: 76, h: 80, hp: 6, sp: 95, rest: 1.0, moves: ['shoot', 'vents', 'walk', 'rain'], shot: 'puff', n: 3, sv: 240, hot: ['shoot', 'vents'], drop: 'rivet', drops: 3, cols: 2 },
+  { name: 'Stack Tower', look: 'stack', w: 70, h: 94, hp: 7, sp: 100, rest: 0.95, moves: ['barrels', 'hop', 'slam'], waves: 2 },
+  { name: 'Piston Brute', look: 'piston', w: 84, h: 78, hp: 7, sp: 115, rest: 0.9, moves: ['charge', 'hop', 'shoot', 'vents'], shot: 'bolt', n: 3, sv: 260, waves: 1, cols: 3, hot: ['vents'] },
+  { name: 'Fog Horn', look: 'horn', w: 80, h: 74, hp: 8, sp: 110, rest: 0.85, moves: ['shoot', 'rain', 'charge'], shot: 'ring', n: 4, sv: 250, drop: 'block', drops: 4 },
+  { name: 'Storm Anchor', look: 'anchor', w: 84, h: 90, hp: 9, sp: 120, rest: 0.8, moves: ['slam', 'hop', 'rain', 'barrels'], waves: 2, drop: 'rivet', drops: 4 },
+  { name: 'Iron Helm', look: 'helm', w: 100, h: 98, hp: 10, sp: 125, rest: 0.75, moves: ['charge', 'hop', 'shoot', 'rain', 'slam', 'vents', 'barrels'], shot: 'bolt', n: 4, sv: 270, waves: 2, drop: 'rivet', drops: 4, cols: 3, final: true },
+];
+const bossSfx = {
+  roar: () => { tone(150, 0.55, 'sawtooth', 70, 0.07); tone(110, 0.6, 'square', 55, 0.04, 0.05); },
+  hit: () => { tone(200, 0.16, 'square', 90, 0.08); tone(760, 0.1, 'triangle', null, 0.06, 0.05); },
+  thud: () => tone(95, 0.28, 'square', 40, 0.09),
+  shoot: () => tone(560, 0.12, 'square', 240, 0.03),
+  down: () => [784, 659, 523, 392, 262].forEach((f, i) => tone(f, 0.16, 'square', null, 0.05, i * 0.09)),
+  gate: () => { tone(110, 0.9, 'sawtooth', 220, 0.035); tone(880, 0.12, 'triangle', null, 0.05, 0.9); },
+};
+
+function makeBoss(n, ax0, ax1) {
+  const cf = BOSSES[n];
+  return { cf, n, ax0, ax1, home: ax1 - 3 * T, x: ax1 - 3 * T, y: FY, w: cf.w, h: cf.h, vx: 0, vy: 0, face: -1,
+    hp: cf.hp, st: 'wait', t: 0, inv: 0, ph: 0, active: false, dead: false, deadT: 0, angry: false, hot: false, wind: false,
+    bag: [], fired: 0, did: false, air: false, bonus: 0, opened: false };
+}
+function setGate(g, closed) {
+  g.want = closed ? 0 : 1;
+  for (let r = 0; r < 10; r++) LV.grid[r * LV.w + g.c] = closed ? 8 : 0;
+  if (!closed) g.clearing = true;
+}
+function resetBoss() {
+  const B = LV.boss; if (!B || B.dead) return;
+  Object.assign(B, { x: B.home, y: FY, vx: 0, vy: 0, face: -1, hp: B.cf.hp, st: 'wait', t: 0, inv: 0, active: false, angry: false, hot: false, wind: false, bag: [], air: false });
+  LV.shots = [];
+  LV.enemies = LV.enemies.filter(e => !e.boss);
+  const g = LV.gates[0]; setGate(g, false); g.open = 1;
+}
+function startBoss() {
+  const B = LV.boss;
+  B.active = true; B.st = 'intro'; B.t = 0;
+  setGate(LV.gates[0], true);
+  banner = { text: (B.cf.final ? 'Final boss: ' : 'Boss: ') + B.cf.name, life: 2.4 };
+  bossSfx.roar(); shake = 0.6;
+}
+const bossSp = B => B.cf.sp * (B.angry ? 1.25 : 1);
+function bossNext(B) {
+  if (!B.bag.length) { B.bag = B.cf.moves.slice(); for (let i = B.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [B.bag[i], B.bag[j]] = [B.bag[j], B.bag[i]]; } }
+  B.st = B.bag.shift(); B.t = 0; B.fired = 0; B.did = false; B.vx = 0; B.vy = 0;
+}
+function bossRest(B) { B.st = 'rest'; B.t = 0; B.vx = 0; B.hot = false; B.wind = false; }
+function spawnWave(B) {
+  for (const d of [-1, 1]) LV.shots.push({ k: 'wave', x: B.x + d * B.w * 0.4, y: FY, vx: d * (240 + B.n * 8), t: 0, r: 12 });
+}
+function spawnDrop(x, delay) {
+  LV.shots.push({ k: 'drop', kind: LV.boss.cf.drop || 'rivet', x: clamp(x, LV.boss.ax0 + 16, LV.boss.ax1 - 16), y: -OY - 30, vy: 0, t: -delay, pre: 0.3, warn: 0.8, r: 11 });
+}
+function spawnCol(x, delay) {
+  LV.shots.push({ k: 'col', x: clamp(x, LV.boss.ax0 + 20, LV.boss.ax1 - 20), y: FY, t: -delay, pre: 0.3, warn: 0.75, on: 1.0, r: 16 });
+}
+function bossAt(B, x, y) { return Math.abs(x - B.x) < B.w / 2 + 40 && y > B.y - B.h - 40; }
+
+function updateBoss(dt) {
+  const B = LV.boss; if (!B) return;
+  for (const g of LV.gates) {
+    if (g.want > g.open) { g.open = Math.min(1, g.open + dt * 0.9); }
+    else if (g.want < g.open) g.open = Math.max(0, g.open - dt * 4);
+  }
+  B.ph += dt;
+  if (B.dead) {
+    B.deadT += dt;
+    if (B.deadT > 1.3 && !B.opened) {
+      B.opened = true;
+      for (const g of LV.gates) setGate(g, false);
+      bossSfx.gate();
+      banner = { text: lvIndex === LEVELS.length - 1 ? 'The way to the bridge is open!' : 'The door is open. Head up!', life: 2.4 };
+    }
+    return;
+  }
+  if (!B.active) {
+    if (mode === 'run' && p.x > B.ax0 + 2 * T && p.x < B.ax1) startBoss();
+    return;
+  }
+  B.t += dt; B.inv -= dt;
+  const sp = bossSp(B), toP = Math.sign(p.x - B.x) || B.face;
+  if (!B.angry && B.cf.hp >= 4 && B.hp <= Math.floor(B.cf.hp / 2)) {
+    B.angry = true; bossSfx.roar(); shake = 0.5;
+    banner = { text: B.cf.name + ' is fired up!', life: 1.8 };
+  }
+  const rest = B.cf.rest * (B.angry ? 0.65 : 1);
+  B.wind = false;
+  switch (B.st) {
+    case 'intro': B.face = toP; if (B.t > 1.2) bossRest(B); break;
+    case 'rest':
+      B.face = toP; B.vx = toP * sp * 0.25;
+      if (B.t > rest) bossNext(B);
+      break;
+    case 'walk':
+      B.face = toP; B.vx = toP * sp;
+      if (B.t > 1.5) bossRest(B);
+      break;
+    case 'charge':
+      if (B.t < 0.6) { B.vx = 0; B.face = toP; B.wind = true; }
+      else {
+        if (!B.did) { B.did = true; bossSfx.roar(); }
+        B.vx = B.face * sp * 3.3;
+        if ((B.face < 0 && B.x <= B.ax0 + B.w / 2 + 1) || (B.face > 0 && B.x >= B.ax1 - B.w / 2 - 1)) {
+          B.st = 'stun'; B.t = 0; B.vx = 0; shake = 0.7; bossSfx.thud(); dust(B.x + B.face * B.w / 2, FY, 10);
+          if (B.n >= 8) spawnWave(B);
+        } else if (B.t > 3.5) bossRest(B);
+      }
+      break;
+    case 'stun': B.vx = 0; if (B.t > (B.angry ? 0.85 : 1.1)) bossRest(B); break;
+    case 'hop':
+      if (B.t < 0.35) { B.vx = 0; B.face = toP; B.wind = true; }
+      else if (!B.did) { B.did = true; B.air = true; B.vy = -760; B.vx = clamp((p.x - B.x) / 0.75, -300, 300); sfx.jump(); }
+      else if (B.air) {
+        B.vy += G * dt; B.y += B.vy * dt;
+        if (B.y >= FY) {
+          B.y = FY; B.vy = 0; B.air = false; B.vx = 0; shake = 0.6; bossSfx.thud(); dust(B.x, FY, 12);
+          const w = B.cf.waves || 0;
+          if (w >= 1) spawnWave(B);
+          if (w >= 2) B.second = 0.5;
+          B.st = 'land'; B.t = 0;
+        }
+      }
+      break;
+    case 'land':
+      B.vx = 0;
+      if (B.second != null) { B.second -= dt; if (B.second <= 0) { B.second = null; spawnWave(B); } }
+      if (B.t > 0.6) { B.second = null; bossRest(B); }
+      break;
+    case 'shoot': {
+      B.face = toP; B.vx = 0;
+      const n = (B.cf.n || 2) + (B.angry ? 1 : 0);
+      B.hot = (B.cf.hot || []).includes('shoot');
+      if (B.t < 0.45) { B.wind = true; break; }
+      if (B.fired < n && B.t > 0.45 + B.fired * 0.5) {
+        const low = Math.random() < 0.5;
+        LV.shots.push({ k: B.cf.shot || 'puff', x: B.x + B.face * B.w * 0.45, y: low ? FY - 14 : FY - 66, vx: B.face * (B.cf.sv || 200) * (B.angry ? 1.15 : 1), vy: 0, t: 0, r: B.cf.shot === 'ring' ? 14 : 11 });
+        B.fired++; bossSfx.shoot();
+      }
+      if (B.fired >= n && B.t > 0.45 + n * 0.5 + 0.3) bossRest(B);
+      break;
+    }
+    case 'rain': {
+      B.vx = 0;
+      if (B.t < 0.5) { B.wind = true; break; }
+      if (!B.did) {
+        B.did = true; bossSfx.roar();
+        const k = (B.cf.drops || 3) + (B.angry ? 1 : 0);
+        spawnDrop(p.x, 0);
+        for (let i = 1; i < k; i++) spawnDrop(B.ax0 + rand(0.08, 0.92) * (B.ax1 - B.ax0), i * 0.28);
+      }
+      if (B.t > 2.2) bossRest(B);
+      break;
+    }
+    case 'slam':
+      B.vx = 0;
+      if (B.t < 0.6) { B.air = true; B.y = FY - 210 * (B.t / 0.6); B.wind = true; }
+      else if (B.t < 1.7) { B.y = FY - 210; const d = p.x - B.x; B.x += clamp(d, -sp * 2.2 * dt, sp * 2.2 * dt); }
+      else if (B.t < 2.1) { B.y = FY - 210 + Math.sin(B.t * 60) * 2; B.wind = true; }
+      else {
+        B.vy = B.vy > 0 ? B.vy + G * 1.4 * dt : 200;
+        B.y += B.vy * dt;
+        if (B.y >= FY) {
+          B.y = FY; B.vy = 0; B.air = false; shake = 0.8; bossSfx.thud(); dust(B.x, FY, 14);
+          if ((B.cf.waves || 0) >= 2) spawnWave(B);
+          B.st = 'stun'; B.t = 0;
+        }
+      }
+      break;
+    case 'barrels': {
+      B.face = toP; B.vx = 0;
+      const n = B.angry ? 2 : 1;
+      if (B.t < 0.4) { B.wind = true; break; }
+      if (B.fired < n && B.t > 0.4 + B.fired * 0.6) {
+        if (LV.enemies.filter(e => e.boss && e.alive).length < 3)
+          LV.enemies.push({ k: 'barrel', boss: true, x: B.x + B.face * (B.w / 2 + 14), y: FY, vx: B.face * 140, vy: -200, w: 24, h: 24, rot: 0, alive: true, awake: true });
+        B.fired++; bossSfx.shoot();
+      }
+      if (B.t > 0.4 + n * 0.6 + 0.3) bossRest(B);
+      break;
+    }
+    case 'vents': {
+      B.vx = 0; B.face = toP;
+      B.hot = (B.cf.hot || []).includes('vents');
+      if (B.t < 0.4) { B.wind = true; break; }
+      if (!B.did) {
+        B.did = true; bossSfx.roar();
+        const k = (B.cf.cols || 2) + (B.angry ? 1 : 0);
+        spawnCol(p.x, 0);
+        for (let i = 1; i < k; i++) spawnCol(B.ax0 + rand(0.1, 0.9) * (B.ax1 - B.ax0), i * 0.35);
+      }
+      if (B.t > 2.6) bossRest(B);
+      break;
+    }
+    case 'hurt':
+      B.vx *= Math.pow(0.02, dt); B.hot = false;
+      if (B.air) { B.vy += G * dt; B.y += B.vy * dt; if (B.y >= FY) { B.y = FY; B.vy = 0; B.air = false; } }
+      if (B.t > 0.5 && !B.air) bossRest(B);
+      break;
+  }
+  B.x = clamp(B.x + B.vx * dt, B.ax0 + B.w / 2, B.ax1 - B.w / 2);
+  if (B.st !== 'charge') B.ph += dt * Math.abs(B.vx) * 0.02;
+  // touching the boss
+  if (mode === 'run') {
+    const bw = B.w * 0.8, bh = B.h * 0.92, top = B.y - bh;
+    if (overlap(p, { x: B.x, y: B.y, w: bw, h: bh })) {
+      if (B.st === 'slam' && B.y < FY - 30) { if (B.inv <= 0) hurt('boss'); }   // a slam from above only knocks you down
+      else if (p.vy > 40 && p.prevY <= top + 14) {
+        if (B.hot) hurt('boss');
+        else if (B.inv <= 0) hitBoss(B, top);
+        else { p.vy = -480; p.y = top; p.ground = false; }
+      } else if (B.inv <= 0) hurt('boss');
+    }
+  }
+  if (B.active) p.x = clamp(p.x, B.ax0 + p.w / 2, B.ax1 - p.w / 2);
+  updateShots(dt);
+}
+function hitBoss(B, top) {
+  B.hp--; B.inv = 1.0; B.hot = false;
+  p.vy = input.jump ? -JUMP_V : -600; p.y = top; p.ground = false;
+  stomps++; bossSfx.hit(); sparkle(B.x, top, ['#ffd54a', '#fff', OR]); shake = 0.4;
+  if (B.hp <= 0) {
+    B.dead = true; B.active = false; B.deadT = 0; B.vx = 0;
+    B.bonus = 1000 + B.n * 250;
+    addScore(200 + B.bonus, B.x, top - 26, '+' + (200 + B.bonus) + '  Boss beaten!');
+    bossSfx.down(); shake = 1;
+    LV.shots = [];
+    for (const e of LV.enemies) if (e.boss && e.alive) { e.alive = false; e.squash = true; e.squashT = 0.35; }
+    for (let i = 0; i < 4; i++) sparkle(B.x + rand(-30, 30), B.y - rand(10, B.h), ['#ffd54a', '#fff', OR, '#9fd8ff']);
+    return;
+  }
+  addScore(200, B.x, top - 16);
+  B.st = 'hurt'; B.t = 0; B.vx = (B.x < p.x ? -1 : 1) * 170;
+  if (B.air) B.vy = 0;
+}
+function shotHitsPlayer(s) {
+  const nx = clamp(s.x, p.x - 8, p.x + 8), ny = clamp(s.y, p.y - 46, p.y - 2);
+  return (s.x - nx) ** 2 + (s.y - ny) ** 2 < s.r * s.r;
+}
+function updateShots(dt) {
+  const B = LV.boss;
+  for (const s of LV.shots) {
+    s.t += dt;
+    if (s.k === 'wave') {
+      s.x += s.vx * dt;
+      if (s.x < B.ax0 || s.x > B.ax1) s.gone = true;
+      else if (Math.abs(p.x - s.x) < 18 && p.y > FY - 20 && !p.climb) hurt('boss');
+    } else if (s.k === 'drop') {
+      if (s.t < s.pre + s.warn) continue;
+      s.vy += 1700 * dt; s.y += s.vy * dt;
+      if (s.y >= FY - s.r) { s.gone = true; dust(s.x, FY, 6); tone(180, 0.08, 'square', 90, 0.03); }
+      else if (shotHitsPlayer(s)) hurt('boss');
+    } else if (s.k === 'col') {
+      if (s.t > s.pre + s.warn + s.on) s.gone = true;
+      else if (s.t > s.pre + s.warn + 0.1 && Math.abs(p.x - s.x) < 18 && p.y > FY - 104 && p.y - p.h < FY) hurt('vent');
+    } else {
+      s.x += s.vx * dt;
+      if (s.x < B.ax0 - 20 || s.x > B.ax1 + 20) s.gone = true;
+      else if (shotHitsPlayer(s)) hurt('boss');
+    }
+  }
+  LV.shots = LV.shots.filter(s => !s.gone);
+}
+
+// ---------- Drawing bosses ----------
+function bEyes(x, y, r, B) {
+  const lx = clamp((p ? p.x - B.x : 0) * B.face * 0.01, -0.3, 0.3) * r;
+  const stun = B.st === 'stun' || B.dead;
+  for (const ex of [x - r * 1.15, x + r * 1.15]) {
+    ell(ex, y, r, r * 1.1, '#fff', INK, 2.5);
+    if (stun) { line([ex - r * .5, y - r * .5, ex + r * .5, y + r * .5], INK, 2.5); line([ex + r * .5, y - r * .5, ex - r * .5, y + r * .5], INK, 2.5); }
+    else ell(ex + lx + r * 0.2, y + r * 0.15, r * 0.48, r * 0.55, INK);
+  }
+  if (!stun) { line([x - r * 2.2, y - r * 1.5, x - r * 0.3, y - r * 0.8], INK, 3); line([x + r * 2.2, y - r * 1.5, x + r * 0.3, y - r * 0.8], INK, 3); }
+}
+function bFeet(B, half, col) {
+  const s = B.air ? 0 : Math.sin(B.ph * 9) * 3;
+  rr(-half - 6, -12 - Math.max(0, s), 18, 12, 4, col || '#3d4a5c', 2.5);
+  rr(half - 12, -12 - Math.max(0, -s), 18, 12, 4, col || '#3d4a5c', 2.5);
+}
+const BOSS_ART = {
+  winch(B) {
+    bFeet(B, 18);
+    rr(-32, -58, 64, 48, 10, '#c8372d', 3);
+    rr(-24, -54, 48, 18, 7, '#7a4a2a', 2.5);
+    c.strokeStyle = '#d9b27a'; c.lineWidth = 3; c.beginPath();
+    for (let i = -18; i <= 18; i += 6) { c.moveTo(i, -53); c.lineTo(i + 4, -37); }
+    c.stroke();
+    line([28, -46, 40, -46, 40, -24], '#d9b27a', 3);
+    c.beginPath(); c.arc(36, -20, 6, 0, Math.PI); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+    bEyes(0, -24, 6, B);
+  },
+  box(B) {
+    bFeet(B, 24);
+    rr(-39, -70, 78, 58, 4, '#2463a8', 3);
+    c.fillStyle = 'rgba(0,0,0,.18)'; for (let x = -33; x < 36; x += 9) c.fillRect(x, -66, 3, 50);
+    rr(-8, -66, 4, 50, 1, '#e3e7ec', 1.5); rr(4, -66, 4, 50, 1, '#e3e7ec', 1.5);
+    rr(-30, -60, 60, 22, 6, '#f2f4f7', 2.5);
+    bEyes(0, -49, 6, B);
+    rr(-14, -30, 28, 7, 3, INK, 1);
+  },
+  kettle(B) {
+    bFeet(B, 18);
+    ell(0, -38, 34, 30, B.hot ? '#e1503a' : '#7c8796', INK, 3);
+    rr(-14, -76, 28, 12, 5, '#5c6674', 2.5); ell(0, -78, 6, 5, OR, INK, 2);
+    line([28, -46, 44, -62], INK, 10); line([28, -46, 44, -62], '#7c8796', 6);
+    ell(-12, -40, 10, 10, '#f2f4f7', INK, 2.5); line([-12, -40, -6, -46], '#c8372d', 2.5);
+    bEyes(10, -40, 5, B);
+  },
+  crab(B) {
+    const s = Math.sin(B.ph * 9) * 4;
+    for (const d of [-1, 1]) for (let i = 0; i < 3; i++) line([d * (14 + i * 10), -18, d * (24 + i * 10), -4 + (i % 2 ? s : -s)], INK, 4);
+    rr(-46, -44, 92, 28, 8, '#2f8a5a', 3);
+    c.fillStyle = 'rgba(0,0,0,.18)'; for (let x = -38; x < 40; x += 13) c.fillRect(x, -40, 3, 20);
+    for (const d of [-1, 1]) { line([d * 40, -32, d * 54, -46], INK, 7); c.save(); c.translate(d * 56, -52); c.scale(d, 1); c.beginPath(); c.moveTo(0, 0); c.lineTo(12, -10); c.lineTo(4, 2); c.lineTo(12, 8); c.closePath(); c.fillStyle = OR; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); c.restore(); }
+    line([-10, -44, -12, -56], INK, 3); line([10, -44, 12, -56], INK, 3);
+    bEyes(0, -58, 5, B);
+  },
+  hook(B) {
+    line([0, -76, 0, -76 - 900], INK, 3);
+    rr(-30, -76, 60, 40, 6, '#f2b632', 3);
+    c.fillStyle = INK; for (let x = -24; x < 26; x += 12) { c.beginPath(); c.moveTo(x, -38); c.lineTo(x + 6, -38); c.lineTo(x + 12, -44); c.lineTo(x + 6, -44); c.fill(); }
+    ell(-16, -62, 6, 6, '#7c8796', INK, 2); ell(16, -62, 6, 6, '#7c8796', INK, 2);
+    c.beginPath(); c.moveTo(0, -36); c.lineTo(0, -22); c.arc(-8, -14, 9, 0, Math.PI * 1.25); c.strokeStyle = INK; c.lineWidth = 8; c.stroke();
+    c.strokeStyle = '#c9ced6'; c.lineWidth = 4; c.stroke();
+    if (!B.air) bFeet(B, 16, '#5c6674');
+    bEyes(0, -58, 5, B);
+  },
+  rope(B) {
+    for (let i = 0; i < 4; i++) ell(-6 + i * 2, -10 - i * 12, 42 - i * 6, 10, '#d9b27a', INK, 2.5);
+    c.strokeStyle = '#a8814a'; c.lineWidth = 2;
+    for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(-6 + i * 2, -10 - i * 12, 30 - i * 5, 5, 0, 0.2, 2.8); c.stroke(); }
+    const s = Math.sin(B.ph * 4) * 4;
+    line([20, -40, 32, -52 + s, 40, -54 + s], INK, 13); line([20, -40, 32, -52 + s, 40, -54 + s], '#d9b27a', 9);
+    ell(42, -55 + s, 13, 10, '#d9b27a', INK, 2.5);
+    c.save(); c.translate(42, -56 + s); bEyes(0, -2, 3.5, B); c.restore();
+  },
+  valve(B) {
+    bFeet(B, 20);
+    rr(-34, -58, 68, 46, 6, '#7c8796', 3);
+    rr(-40, -40, 12, 14, 3, '#5c6674', 2.5); rr(28, -40, 12, 14, 3, '#5c6674', 2.5);
+    line([0, -58, 0, -66], INK, 6);
+    c.save(); c.translate(0, -80); c.rotate(B.ph * (B.hot ? 6 : 1));
+    const wc = B.hot ? '#ff6b4a' : '#c8372d';
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; line([0, 0, Math.cos(a) * 14, Math.sin(a) * 14], INK, 6); line([0, 0, Math.cos(a) * 14, Math.sin(a) * 14], wc, 3); }
+    ell(0, 0, 15, 15, null, INK, 7); ell(0, 0, 15, 15, null, wc, 4); ell(0, 0, 4, 4, wc, INK, 2);
+    c.restore();
+    bEyes(0, -38, 6, B);
+  },
+  stack(B) {
+    bFeet(B, 20);
+    const s = B.air ? 0 : Math.sin(B.ph * 9) * 2;
+    rr(-35, -40, 70, 28, 3, '#c8372d', 3);
+    rr(-32 + s, -66, 64, 26, 3, '#e8a21a', 3);
+    rr(-29 - s, -94, 58, 28, 3, '#1f8f97', 3);
+    c.fillStyle = 'rgba(0,0,0,.18)';
+    for (let x = -30; x < 32; x += 9) { c.fillRect(x, -37, 3, 22); }
+    bEyes(s, -55, 5, B);
+  },
+  piston(B) {
+    bFeet(B, 24);
+    const a = Math.sin(B.ph * 10) * 8;
+    for (const [px, o] of [[-18, a], [18, -a]]) { rr(px - 8, -92 + o, 16, 30, 3, '#c9ced6', 2.5); rr(px - 12, -94 + o, 24, 8, 3, '#5c6674', 2.5); }
+    rr(-42, -66, 84, 54, 8, '#3d4a5c', 3);
+    rr(-34, -58, 68, 16, 5, '#f2b632', 2.5);
+    bEyes(0, -50, 5, B);
+    rr(-20, -32, 40, 8, 3, B.hot ? '#ff6b4a' : '#22222b', 2);
+  },
+  horn(B) {
+    bFeet(B, 18);
+    rr(-20, -46, 34, 34, 6, '#e3e7ec', 3);
+    c.beginPath(); c.moveTo(10, -40); c.lineTo(40, -62); c.lineTo(40, -6); c.lineTo(10, -22); c.closePath();
+    c.fillStyle = '#e8b923'; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+    ell(40, -34, 6, 28, '#a67a14', INK, 2.5);
+    line([-12, -46, -12, -70], INK, 4); ell(-12, -72, 5, 5, '#ff5a4a', INK, 2);
+    bEyes(-4, -30, 5, B);
+  },
+  anchor(B) {
+    const s = B.air ? 0 : Math.sin(B.ph * 9) * 2;
+    c.beginPath(); c.arc(0, -40, 38, 0.15, Math.PI - 0.15); c.strokeStyle = INK; c.lineWidth = 14; c.stroke(); c.strokeStyle = '#8f9bab'; c.lineWidth = 9; c.stroke();
+    for (const d of [-1, 1]) { c.beginPath(); c.moveTo(d * 36, -36); c.lineTo(d * 46, -22); c.lineTo(d * 30, -26); c.closePath(); c.fillStyle = '#8f9bab'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); }
+    rr(-11, -78, 22, 72, 5, '#8f9bab', 3);
+    rr(-30, -72, 60, 12, 5, '#6b7788', 3);
+    ell(0, -86, 10, 8, null, INK, 4);
+    bFeet(B, 10 + s);
+    bEyes(0, -52, 4.5, B);
+  },
+  helm(B) {
+    bFeet(B, 26, '#1b2d55');
+    c.save(); c.translate(0, -52);
+    c.rotate(B.st === 'charge' && !B.wind ? B.t * 14 * B.face : Math.sin(B.ph * 2) * 0.15);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; line([0, 0, Math.cos(a) * 50, Math.sin(a) * 50], INK, 9); line([0, 0, Math.cos(a) * 49, Math.sin(a) * 49], '#a8642a', 5); ell(Math.cos(a) * 50, Math.sin(a) * 50, 5, 5, '#a8642a', INK, 2); }
+    ell(0, 0, 38, 38, null, INK, 10); ell(0, 0, 38, 38, null, '#c27a3a', 6);
+    c.restore();
+    ell(0, -52, 22, 22, '#e8b923', INK, 3);
+    c.save(); c.translate(0, -94); c.beginPath(); c.moveTo(-14, 6); c.lineTo(-10, -6); c.lineTo(-4, 2); c.lineTo(0, -10); c.lineTo(4, 2); c.lineTo(10, -6); c.lineTo(14, 6); c.closePath(); c.fillStyle = '#e8b923'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke(); c.restore();
+    bEyes(0, -56, 5, B);
+  },
+};
+function drawBoss(B) {
+  c.save(); c.translate(B.x, B.y);
+  if (B.dead) {
+    const k = Math.min(1, B.deadT / 1.1);
+    if (k >= 1) { c.restore(); return; }
+    c.globalAlpha = 1 - k; c.translate(0, k * 30); c.rotate(k * 0.6 * -B.face); c.scale(1 + k * 0.2, 1 - k * 0.5);
+  } else {
+    if (!B.air) { c.globalAlpha = 0.25; ell(0, 1, B.w * 0.5, 5, '#0a1a2e'); c.globalAlpha = 1; }
+    if (B.wind && !reduce) c.translate(Math.sin(clock * 50) * 2, 0);
+    if (B.st === 'hop' && B.t < 0.35) c.scale(1.08, 0.9);
+    if (B.inv > 0 && Math.floor(B.inv * 14) % 2 === 0) c.globalAlpha = 0.45;
+  }
+  c.scale(B.face, 1);
+  (BOSS_ART[B.cf.look] || BOSS_ART.box)(B);
+  if (B.angry && !B.dead) { c.globalAlpha = 0.35 + 0.15 * Math.sin(clock * 8); ell(0, -B.h * 0.5, B.w * 0.62, B.h * 0.6, null, '#ff5a3a', 4); }
+  c.restore();
+  if (B.hot && !B.dead) {
+    for (let i = 0; i < 4; i++) { const k = (clock * 1.6 + i / 4) % 1; c.globalAlpha = 0.6 * (1 - k); ell(B.x + Math.sin(i * 3 + clock * 4) * 10, B.y - B.h - 6 - k * 34, 7 + k * 8, 5 + k * 5, '#f4f7fb'); }
+    c.globalAlpha = 1;
+  }
+  if (B.st === 'stun' && !B.dead) for (let i = 0; i < 3; i++) { const a = clock * 5 + i * 2.1; drawStar(B.x + Math.cos(a) * 22, B.y - B.h - 8 + Math.sin(a) * 6, 5); }
+  if (outfit === 'officer' && B.wind && mode === 'run') hazardSign(B.x, B.y - B.h - 34, 1);  // officer perk: sees the boss's attack coming
+}
+function drawShots() {
+  for (const s of LV.shots) {
+    if (s.k === 'wave') {
+      c.save(); c.translate(s.x, FY);
+      c.beginPath(); c.moveTo(-14, 0); c.quadraticCurveTo(-6, -22, 0, -20); c.quadraticCurveTo(6, -22, 14, 0); c.closePath();
+      c.fillStyle = 'rgba(159,216,255,.85)'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke();
+      ell(0, -14, 4, 3, '#fff');
+      c.restore();
+    } else if (s.k === 'drop') {
+      const tt = s.t - s.pre;
+      if (tt < 0) { if (outfit === 'officer' && s.t > -0.01) hazardSign(s.x, FY - 40, 1); continue; }
+      if (outfit === 'officer' && tt < s.warn) hazardSign(s.x, FY - 40, 1);
+      const k = clamp(tt / s.warn, 0, 1);
+      c.globalAlpha = 0.35 + 0.35 * k; ell(s.x, FY - 2, 6 + 10 * k, 3 + 2 * k, '#c8372d'); c.globalAlpha = 1;
+      c.save(); c.translate(s.x, s.y); c.rotate(clock * 5);
+      if (s.kind === 'block') { rr(-10, -10, 20, 20, 4, '#f2b632', 2.5); ell(0, 0, 4, 4, INK); }
+      else { rr(-9, -5, 18, 10, 3, '#9aa6b5', 2.5); rr(-4, -11, 8, 6, 2, '#7c8796', 2); }
+      c.restore();
+    } else if (s.k === 'col') {
+      const tt = s.t - s.pre;
+      if (s.t < 0) continue;
+      rr(s.x - 14, FY - 5, 28, 6, 2, '#7c8796', 2);
+      if (tt < 0) { if (outfit === 'officer') hazardSign(s.x, FY - 34, 1); continue; }
+      if (tt < s.warn) {
+        if (outfit === 'officer') hazardSign(s.x, FY - 34, 1);
+        c.globalAlpha = 0.5 + 0.3 * Math.sin(clock * 30); ell(s.x, FY - 8, 7 + Math.random() * 3, 4, '#f4f7fb'); c.globalAlpha = 1;
+      } else {
+        const a = tt - s.warn, grow = Math.min(1, a / 0.15), fade = a > s.on - 0.2 ? (s.on - a) / 0.2 : 1;
+        for (let i = 0; i < 7; i++) {
+          const k = (i / 7 + clock * 1.8) % 1, yy = FY - 8 - k * 100 * grow;
+          c.globalAlpha = 0.8 * fade * (1 - k * 0.6); ell(s.x + Math.sin(i * 2 + clock * 5) * 5 * k, yy, 9 + k * 9, 6 + k * 6, '#f4f7fb');
+        }
+        c.globalAlpha = 1;
+      }
+    } else {
+      c.save(); c.translate(s.x, s.y);
+      if (s.k === 'puff') { c.globalAlpha = 0.9; ell(-4, 0, 11, 8, '#f4f7fb', INK, 2); ell(6, -3, 8, 7, '#f4f7fb', INK, 2); c.globalAlpha = 1; }
+      else if (s.k === 'rivet') { c.rotate(clock * 12); rr(-8, -5, 16, 10, 3, '#9aa6b5', 2.5); ell(0, 0, 3, 3, INK); }
+      else if (s.k === 'knot') { c.rotate(clock * 9); ell(0, 0, 10, 10, '#d9b27a', INK, 2.5); line([-7, -4, 7, 4], '#a8814a', 2.5); line([-7, 4, 7, -4], '#a8814a', 2.5); }
+      else if (s.k === 'bolt') { c.rotate(clock * 14); c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rad = i % 2 ? 5 : 12; c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } c.closePath(); c.fillStyle = '#ffd54a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); }
+      else if (s.k === 'ring') { c.scale(Math.sign(s.vx) || 1, 1); for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(-i * 7, 0, 14 - i * 3, -1.1, 1.1); c.strokeStyle = INK; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#9fd8ff'; c.lineWidth = 3; c.stroke(); } }
+      c.restore();
+    }
+  }
+}
+function drawGate(g) {
+  const x = g.c * T, top = -OY - 20, bot = FY - g.open * (FY - 30);
+  rr(x - 4, top, 6, FY - top, 1, '#3d4a5c', 2); rr(x + T - 2, top, 6, FY - top, 1, '#3d4a5c', 2);
+  if (bot > top + 4) {
+    rr(x + 1, top, T - 2, bot - top, 2, '#7c8796', 2.5);
+    c.fillStyle = 'rgba(0,0,0,.2)'; for (let y = bot - 12; y > top; y -= 14) c.fillRect(x + 3, y, T - 6, 3);
+    c.save(); c.beginPath(); c.rect(x + 1, bot - 12, T - 2, 12); c.clip();
+    c.fillStyle = '#e8b923'; c.fillRect(x + 1, bot - 12, T - 2, 12); c.fillStyle = INK;
+    for (let i = -2; i < 4; i++) { c.beginPath(); c.moveTo(x + i * 12, bot); c.lineTo(x + i * 12 + 6, bot); c.lineTo(x + i * 12 + 18, bot - 12); c.lineTo(x + i * 12 + 12, bot - 12); c.fill(); }
+    c.restore();
+  }
+  const lit = g.want === 1 ? '#3ad17a' : '#ff4a3a';
+  ell(x + T / 2, FY - 150, 6, 6, lit, INK, 2.5);
+}
+function bossBar() {
+  const B = LV.boss; if (!B || !(B.active || (B.dead && B.deadT < 1.6))) return;
+  const w = Math.min(420, VW - 24), x = (VW - w) / 2, y = -OY + Math.max(48, 50 / S + 6), h = 26;
+  rr(x, y, w, h, 13, 'rgba(15,42,85,.92)', 3);
+  c.font = '800 14px "Baloo 2", system-ui, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+  c.fillStyle = B.cf.final ? '#ffd54a' : '#fff';
+  const label = (B.cf.final ? 'FINAL: ' : '') + B.cf.name;
+  c.fillText(label, x + 12, y + h / 2 + 1);
+  const lw = Math.min(c.measureText(label).width + 24, w * 0.5), bx = x + lw, bw = w - lw - 12, seg = bw / B.cf.hp;
+  for (let i = 0; i < B.cf.hp; i++) {
+    const on = i < B.hp;
+    rr(bx + i * seg + 1, y + 7, seg - 3, h - 14, 3, on ? (B.angry ? '#ff5a3a' : OR) : '#2a3a5c', 1.5);
+  }
+  c.textAlign = 'start';
+}
+
 // ---------- Game state ----------
 let mode = 'start', clock = 0, cam = 0, camY = 0, shake = 0;
 let p, parts = [], pops = [], banner = null, score = 0, levelStartScore = 0, lives = 3, itemsGot = 0, levelItems = 0, levelTime = 0;
@@ -1073,6 +1597,7 @@ function afterDeath() {
   if (lives > 0) {
     p = newPlayer(respawn.x, respawn.y); p.inv = 2;
     mode = 'run';
+    resetBoss();
     banner = { text: lives === 1 ? 'Last life! Careful now.' : 'Back on deck!', life: 1.6 };
   } else {
     mode = 'over';
@@ -1101,10 +1626,11 @@ function levelClear() {
   if (last) recordGame(true);
   const tm = Math.floor(levelTime / 60) + ':' + String(Math.floor(levelTime % 60)).padStart(2, '0');
   $('clearTitle').textContent = last ? 'You made it to the bridge' + (who() ? ', ' + who() : '') + '!' : 'Deck ' + (lvIndex + 1) + ' cleared' + (who() ? ', ' + who() : '') + '!';
-  $('clearWhy').textContent = last ? 'Ring the bell, Yanjee. That was a proper workout.' : 'Up the stairs to Deck ' + (lvIndex + 2) + '.';
+  $('clearWhy').textContent = last ? 'You beat the Iron Helm. Ring the bell, Yanjee. That was a proper workout.' : 'Up the stairs to Deck ' + (lvIndex + 2) + '.';
   $('clearStats').innerHTML =
     `<div>Time <b>${tm}</b></div><div>Time bonus <b>+${bonus}</b></div>` +
-    `<div>Items <b>${levelItems}/${LV.total}</b></div><div>All items <b>${all ? '+500' : '—'}</b></div>`;
+    `<div>Items <b>${levelItems}/${LV.total}</b></div><div>All items <b>${all ? '+500' : '—'}</b></div>` +
+    (LV.boss && LV.boss.dead ? `<div>Boss <b>${LV.boss.cf.name}</b></div><div>Boss bonus <b>+${LV.boss.bonus}</b></div>` : '');
   $('clearScore').textContent = score.toLocaleString('en-US');
   $('clearBest').hidden = !(last && isBest);
   $('clearWalk').hidden = !last;
@@ -1240,6 +1766,7 @@ function update(dt) {
     updatePlayer(dt);
     if (mode === 'run') {
       updateEnemies(dt);
+      if (mode === 'run') updateBoss(dt);
       // vents
       for (const v of LV.vents) {
         const a = ventActive(v);
@@ -1276,7 +1803,9 @@ function update(dt) {
   // camera
   if (p && LV) {
     const lead = mode === 'run' ? p.face * Math.min(VW * 0.12, 70) : 0;
-    const target = clamp(p.x - VW * 0.42 + lead, 0, Math.max(0, LV.w * T - VW));
+    let target = clamp(p.x - VW * 0.42 + lead, 0, Math.max(0, LV.w * T - VW));
+    const B = LV.boss;
+    if (B && B.active) { const lo = B.ax0 - T, hi = B.ax1 + T - VW; target = hi < lo ? (lo + hi) / 2 : clamp(target, lo, hi); }
     cam += (target - cam) * Math.min(1, dt * 6);
     if (mode === 'start') cam = clamp((Math.sin(clock * 0.12) * 0.5 + 0.5) * (LV.w * T - VW) * 0.35, 0, Math.max(0, LV.w * T - VW));
   }
@@ -1317,7 +1846,10 @@ function render() {
   for (const v of LV.vents) if (v.x > cx - 40 && v.x < cx + VW + 40) drawVent(v);
   for (const l of LV.lifts) if (l.x + l.w > cx - 10 && l.x < cx + VW + 10) drawLift(l);
   for (const it of LV.items) if (!it.got && it.x > cx - 30 && it.x < cx + VW + 30) drawItem(it);
+  for (const g of LV.gates) if (g.c * T > cx - 60 && g.c * T < cx + VW + 60) drawGate(g);
+  if (LV.boss && LV.boss.x > cx - 160 && LV.boss.x < cx + VW + 160) drawBoss(LV.boss);
   for (const e of LV.enemies) if (e.x > cx - 60 && e.x < cx + VW + 60) (e.k === 'barrel' ? drawBarrel : drawGull)(e);
+  drawShots();
   // Yanjee
   if (mode !== 'start' && !(mode === 'dying' && dieWhy === 'sea')) {
     const blink = p.inv > 0 && mode === 'run' && Math.floor(p.inv * 12) % 2 === 0;
@@ -1356,9 +1888,11 @@ function render() {
   c.globalAlpha = 1;
   c.restore();
   if (outfit === 'officer' && mode === 'run') lookout(cx);
+  if (mode !== 'start') bossBar();
+  const barOn = LV.boss && (LV.boss.active || (LV.boss.dead && LV.boss.deadT < 1.6));
   if (banner && mode !== 'start') {
     c.globalAlpha = Math.min(1, banner.life * 2);
-    pill(banner.text, VW / 2, Math.max(-OY + 80, 70), 19);
+    pill(banner.text, VW / 2, Math.max(-OY + 80, 70) + (barOn ? 40 : 0), 19);
     c.globalAlpha = 1;
   }
   if (mode === 'dying' && dieWhy === 'sea' && dieT > 0.2) {
@@ -1631,6 +2165,39 @@ addEventListener('pointerdown', e => { if (e.pointerType === 'touch') showPad(tr
 addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (KEYS[e.code] && !matchMedia('(pointer: coarse)').matches) showPad(false); }, { capture: true });
 cv.tabIndex = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+// keep the page at its normal size on phones: block pinch and double-tap zoom
+// (Safari ignores user-scalable=no, so these catch what the CSS above misses)
+(() => {
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, stop, { passive: false });
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) stop(e);
+  }, { passive: false });
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now(), t = e.target, fast = now - lastEnd < 350;
+    lastEnd = now;
+    if (!fast || !t || !t.closest || t.closest('input,textarea,select')) return;
+    stop(e);   // a quick second tap: no zoom
+    const b = t.closest('button');   // menu buttons still work on a quick second tap
+    if (b && !b.disabled && e.cancelable) b.click();
+  }, { passive: false });
+  // if the page got zoomed anyway, ask the browser to go back to normal size
+  const vv = window.visualViewport, meta = vv && document.querySelector('meta[name=viewport]');
+  if (meta) {
+    let busy = false;
+    const unzoom = () => {
+      if (busy || vv.scale <= 1.01) return;
+      busy = true;
+      const keep = meta.getAttribute('content');
+      meta.setAttribute('content', 'width=device-width, initial-scale=1');
+      setTimeout(() => { meta.setAttribute('content', keep); busy = false; resize(); }, 60);
+    };
+    vv.addEventListener('resize', unzoom);
+    addEventListener('orientationchange', () => setTimeout(unzoom, 300));
+  }
+})();
 
 resize();
 toStart();
