@@ -48,6 +48,7 @@ h1 span{color:var(--or)}
 .new{display:inline-block;background:#ffd54a;border:3px solid var(--ink);border-radius:999px;padding:0 12px;font-weight:800;margin-top:6px}
 .new[hidden]{display:none}
 button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+.padnav .screen button:focus,.padnav .screen a:focus{outline:3px solid #ffd54a;outline-offset:3px}
 .home{display:inline-block;margin-top:14px;color:var(--nv);font-weight:700;padding:6px 4px}
 .home:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
 .nm{display:grid;gap:4px;text-align:left;margin:12px 0 0;font-weight:700;color:var(--nv);font-size:15px}
@@ -64,7 +65,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
 </head>
 <body>
 <div id="wrap"><div id="game">
-  <canvas id="cv" aria-label="Deck Run game. Tap or press space to jump."></canvas>
+  <canvas id="cv" aria-label="Deck Run game. Tap, press space, or press A on a controller to jump."></canvas>
 
   <div class="hud">
     <div class="dist" id="dist">0.00 <small>km</small></div>
@@ -87,6 +88,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <div class="how">
         <div><b>Tap</b> the screen to jump. <b>Hold</b> for a higher jump.</div>
         <div>On a keyboard, press <b>Space</b> or <b>Up</b>.</div>
+        <div>On an Xbox controller, press <b>A</b> to jump and <b>Menu</b> to pause.</div>
         <div>Hop over ropes, bollards, hatches and drums.</div>
         <div>Grab <b>water</b> and <b>mangoes</b> for +50 m each.</div>
       </div>
@@ -96,6 +98,7 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
       <p class="note">Your name and best distance show on the public FitMarino leaderboard. Leave it empty to keep your runs on this phone only.</p>
       <p class="jserr" id="jsErr" role="alert" hidden></p>
       <noscript><p class="jserr">The game needs JavaScript. In Chrome, open the menu, then Settings, Site settings, JavaScript, and allow it for fitmarino.com.</p></noscript>
+      <p class="lb" id="padNote" role="status" hidden></p>
       <button class="big" id="startBtn" type="button">Start running</button>
       <div class="links"><a class="top" href="../leaderboard/#deck-run">Top players</a><a class="home" href="../">Back to FitMarino</a></div>
     </div>
@@ -595,7 +598,7 @@ function update(dt) {
     p.dx = Math.max(-18, p.dx - 40 * dt);
     p.vy -= 2600 * dt; p.y += p.vy * dt; p.rot = Math.max(-0.55, p.rot - 3 * dt);
     if (p.y <= 0) { p.y = 0; p.vy = 0; }
-    if (dieT > 0.9) { mode = 'over'; $('overScreen').hidden = false; $('pause').hidden = true; $('againBtn').focus({ preventScroll: true }); }
+    if (dieT > 0.9) { mode = 'over'; padWait = 0.35; $('overScreen').hidden = false; $('pause').hidden = true; $('againBtn').focus({ preventScroll: true }); }
   }
   for (const q of parts) { q.x += q.vx * dt; q.y -= q.vy * dt; q.vy -= 200 * dt; q.life -= dt; }
   parts = parts.filter(q => q.life > 0);
@@ -637,7 +640,7 @@ function render() {
   c.globalAlpha = 1;
   if (mode === 'run' && hintT > 0) {
     c.globalAlpha = Math.min(1, hintT);
-    pill('Tap to jump!', PX + 70, GY - 118, 16);
+    pill(padUsed ? 'Press A to jump!' : 'Tap to jump!', PX + 70, GY - 118, 16);
     c.globalAlpha = 1;
   }
   if (banner) {
@@ -691,6 +694,7 @@ function lbSend(got) {
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  pollPads(dt);
   if (mode !== 'pause') update(dt);
   render();
   requestAnimationFrame(frame);
@@ -745,6 +749,93 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (JUMP.includes(e.code)) release(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+// ---------- Xbox and other controllers (the browser's Gamepad API) ----------
+// In play: A jumps (so do B, X, Y, the bumpers, d-pad up and stick up), hold it for a higher jump, Menu pauses.
+// On a screen: d-pad or left stick moves between buttons, A presses, Menu starts or resumes, B leaves the pause.
+// Every connected device is read, not only the first, because some phones list a sensor or a remote as a controller.
+// A pad the browser doesn't recognise (mapping is not "standard") can number its buttons differently,
+// so there any main button jumps and presses, and each place Menu is known to sit pauses.
+// Written for older phone browsers too (no ?. ?? or object spread).
+const PADS = {};
+let padUsed = false, padWait = 0, padGate = false, padMsg = '';
+const padBtn = b => !!b && (typeof b === 'number' ? b > 0.5 : !!b.pressed || b.value > 0.5);
+const padSeen = el => el.getClientRects().length > 0 && !el.disabled;
+function padNote(txt) { if (txt !== padMsg) { padMsg = txt; $('padNote').textContent = txt; $('padNote').hidden = !txt; } }
+function padScreen() { return $(mode === 'pause' ? 'pauseScreen' : mode === 'over' ? 'overScreen' : 'startScreen'); }
+function padList() { return Array.from(padScreen().querySelectorAll('button, a[href]')).filter(padSeen); }
+function padGateBtn() { const b = document.querySelector('.taken button'); return b && padSeen(b) ? b : null; }
+function padPick(list) {
+  const a = document.activeElement;
+  return list.indexOf(a) >= 0 ? a : padGateBtn() || $(mode === 'pause' ? 'resumeBtn' : mode === 'over' ? 'againBtn' : 'startBtn');
+}
+function padMove(step) {
+  const list = padList(), i = list.indexOf(document.activeElement);
+  const el = i < 0 ? padPick(list) : list[(i + step + list.length) % list.length];
+  if (el) el.focus();
+}
+function padLost(i) {
+  const s = PADS[i]; delete PADS[i];
+  if (s.hold !== null) release();
+  if (s.used) pause();   // the controller went off in the middle of a run
+}
+function readPad(i, g) {
+  const std = g.mapping === 'standard', n = Math.min(17, g.buttons.length);
+  if (PADS[i] && PADS[i].id !== g.id) padLost(i);
+  const fresh = !PADS[i], s = PADS[i] || (PADS[i] = { id: g.id, down: {}, hold: null, used: false });
+  const was = s.down, now = {}, axes = g.axes || [], ax = +axes[0] || 0, ay = +axes[1] || 0;
+  for (let b = 0; b < n; b++) now[b] = padBtn(g.buttons[b]);
+  const stick = (k, v) => { now[k] = v > (was[k] ? 0.35 : 0.6); };
+  stick('sU', -ay); stick('sD', ay); stick('sL', -ax); stick('sR', ax);
+  now.U = now[12] || now.sU; now.D = now[13] || now.sD; now.L = now[14] || now.sL; now.R = now[15] || now.sR;
+  s.down = now;
+  if (fresh && !std) return;   // learn how an unknown pad rests before trusting its buttons
+  const hit = k => !!now[k] && !was[k];
+  const isMenu = b => b === 9 || (!std && (b === 11 || (b === 7 && g.buttons.length <= 11)));
+  let menu = false, jump = null;
+  for (let b = 0; b < n; b++) {
+    if (!hit(b)) continue;
+    if (isMenu(b)) menu = true;
+    else if (std ? b < 6 : b < 12 && b !== 8 && b !== 10) jump = b;
+  }
+  const back = std && hit(1), go = std ? hit(0) : jump !== null;
+  const step = hit('U') || hit('L') ? -1 : hit('D') || hit('R') ? 1 : 0;
+  if (menu || jump !== null || step) { s.used = padUsed = true; document.body.classList.add('padnav'); }
+
+  if (s.hold !== null && !now[s.hold]) { s.hold = null; release(); }
+  if (mode === 'run') {
+    if (menu) { pause(); return; }
+    if (jump === null && hit('U')) jump = 'U';
+    if (jump !== null) { s.hold = jump; press(); }
+    return;
+  }
+  if (mode === 'dying' || padWait > 0) return;
+  if (menu || (back && mode === 'pause')) { if (mode === 'pause') resume(); else start(); return; }
+  if (go) { const el = padPick(padList()); if (el) el.click(); return; }
+  if (step) padMove(step);
+}
+function pollPads(dt) {
+  if (padWait > 0) padWait -= dt;
+  let list = null;
+  try { list = navigator.getGamepads ? navigator.getGamepads() : null; }
+  catch (e) { padNote('This page is not allowed to use a controller. Open fitmarino.com/deck-run to play with one.'); return; }
+  const here = {};
+  let real = false;
+  for (let i = 0; list && i < list.length; i++) {
+    const g = list[i];
+    if (!g || g.connected === false || !g.buttons || !g.buttons.length) continue;
+    here[i] = true;
+    if (g.mapping === 'standard' || (g.buttons.length >= 8 && g.axes && g.axes.length >= 2)) real = true;
+    readPad(i, g);
+  }
+  Object.keys(PADS).forEach(i => { if (!here[i]) padLost(i); });
+  // the "name already used" question just opened: put the controller on its first button
+  const gate = mode === 'start' && padUsed ? padGateBtn() : null;
+  if (gate && !padGate) gate.focus();
+  padNote(real && !gate ? 'Controller connected. Press A to start.' : '');
+  padGate = !!gate;
+}
+addEventListener('pointerdown', () => { padUsed = false; document.body.classList.remove('padnav'); }, true);
 
 // keep the page at its normal size on phones (iPhone Safari and in-app browsers
 // like Messenger ignore part of the viewport tag, so the game blocks zoom itself)
