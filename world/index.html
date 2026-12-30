@@ -638,12 +638,15 @@ function shade(hex, f) {
   return `rgb(${m(r)},${m(g)},${m(bl)})`;
 }
 
-let W = 0, H = 0, DPR = 1, S = 1, VW = 480, VH = 400, OY = 0;
+let W = 0, H = 0, DPR = 1, S = 1, VW = 480, VH = 400, OY = 0, fitS = 0, sizeW = 0, sizeH = 0;
 function resize() {
   const r = cv.getBoundingClientRect();
   W = r.width; H = r.height; DPR = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  S = Math.min(H / LH, W / (10 * T));
+  if (!(W > 0 && H > 0)) return;
+  const turned = Math.abs(W - sizeW) > 2 || Math.abs(H - sizeH) > sizeH * 0.25;
+  if (turned || !(fitS > 0)) { fitS = Math.min(H / LH, W / (10 * T)); sizeW = W; sizeH = H; }
+  S = fitS;
   VW = W / S; VH = H / S;
   OY = (VH - LH) * 0.62;   // extra height (tall phone screens) goes mostly above the level
 }
@@ -2228,36 +2231,44 @@ addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT')
 cv.tabIndex = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
-// keep the page at its normal size on phones: block pinch and double-tap zoom
-// (Safari ignores user-scalable=no, so these catch what the CSS above misses)
-(() => {
-  const stop = e => { if (e.cancelable) e.preventDefault(); };
-  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, stop, { passive: false });
-  document.addEventListener('touchmove', e => {
-    if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) stop(e);
+// keep the page at its normal size on phones (iPhone Safari and in-app browsers
+// like Messenger ignore part of the viewport tag, so the game blocks zoom itself)
+(function () {
+  var GAME = '#cv, #pad';   // the play area: taps here only ever steer Yanjee
+  var stop = function (e) { if (e.cancelable) e.preventDefault(); };
+  var inGame = function (t) { return !!(t && t.closest && t.closest(GAME)); };
+  var typing = function () { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) { document.addEventListener(ev, stop, { passive: false }); });
+  // a touch that starts on the play area or the touch buttons never zooms, pans or double-taps
+  document.addEventListener('touchstart', function (e) {
+    if (inGame(e.target) || e.touches.length > 1) stop(e);
   }, { passive: false });
-  let lastEnd = 0;
-  document.addEventListener('touchend', e => {
-    const now = Date.now(), t = e.target, fast = now - lastEnd < 350;
+  document.addEventListener('touchmove', function (e) {
+    if (inGame(e.target) || e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) stop(e);
+  }, { passive: false });
+  // on menus: a quick second tap doesn't zoom, and a button still gets pressed
+  var lastEnd = 0;
+  document.addEventListener('touchend', function (e) {
+    var now = Date.now(), t = e.target, fast = now - lastEnd < 350;
     lastEnd = now;
+    if (inGame(t)) { stop(e); return; }
     if (!fast || !t || !t.closest || t.closest('input,textarea,select')) return;
-    stop(e);   // a quick second tap: no zoom
-    const b = t.closest('button');   // menu buttons still work on a quick second tap
+    stop(e);
+    var b = t.closest('button');
     if (b && !b.disabled && e.cancelable) b.click();
   }, { passive: false });
-  // if the page got zoomed anyway, ask the browser to go back to normal size
-  const vv = window.visualViewport, meta = vv && document.querySelector('meta[name=viewport]');
+  // if the page still got zoomed, put it back once; never loops (wait 3 s, 3 tries a visit)
+  var vv = window.visualViewport, meta = vv && document.querySelector('meta[name=viewport]');
   if (meta) {
-    let busy = false;
-    const unzoom = () => {
-      if (busy || vv.scale <= 1.01) return;
-      busy = true;
-      const keep = meta.getAttribute('content');
-      meta.setAttribute('content', 'width=device-width, initial-scale=1');
-      setTimeout(() => { meta.setAttribute('content', keep); busy = false; resize(); }, 60);
+    var keep = meta.getAttribute('content'), tries = 0, lastTry = -1e9;
+    var unzoom = function () {
+      var now = Date.now();
+      if (vv.scale < 1.1 || typing() || tries >= 3 || now - lastTry < 3000) return;
+      tries++; lastTry = now;
+      meta.setAttribute('content', keep.replace('maximum-scale=1', 'maximum-scale=1.01'));
+      setTimeout(function () { meta.setAttribute('content', keep); }, 50);
     };
     vv.addEventListener('resize', unzoom);
-    addEventListener('orientationchange', () => setTimeout(unzoom, 300));
   }
 })();
 
