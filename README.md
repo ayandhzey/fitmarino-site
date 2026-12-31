@@ -12,12 +12,17 @@ No build step: plain HTML, CSS and JavaScript. Fonts load from Google Fonts.
 
 ## Leaderboard data
 The leaderboard reads the JSON inside `<script type="application/json" id="lbdata">` in `index.html`.
-The Monday update replaces only that JSON:
+The nightly update and the Monday check replace only that JSON:
 
-    {"weeks":["Jan 4","Jan 11","Jan 18","Jan 25","Feb 1"],"read":N,
+    {"weeks":["Jan 3","Jan 10","Jan 17","Jan 24","Jan 31"],"read":N,
+     "asOf":"Jan 1","live":true,
      "walkers":[{"name":"First L.","km":[w1,...,wN],"walks":[optional counts]}]}
 
-`read` is how many Mondays have been read (0 to 5). Names are first name and last initial.
+- `weeks`: the Sunday that ends each week, Philippine time. The buttons read "Week to Jan 3" and so on.
+- `read`: how many weeks have started (0 to 5).
+- `asOf` (optional): the date of the latest read, shown in the note above a week in progress.
+- `live` (optional): `true` while the newest week read is still in progress. The page then marks that week "so far". Missing or `false` shows it as a finished week.
+- `walkers`: names are first name and last initial. `km` has one entry per week read, with 0 for weeks before the walker joined.
 
 ## Turning on GitHub Pages
 1. Make a public repository (for example `fitmarino-site`) and put these files at its root.

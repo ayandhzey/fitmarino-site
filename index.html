@@ -199,6 +199,7 @@ nav li a:hover{color:#fff}
 .empty{display:flex;gap:16px;align-items:center;padding:18px;border-radius:16px;border:2px dashed var(--orange)}
 .empty img{width:64px;height:auto;flex:none}
 .lbnote{font-size:14px;color:var(--soft);margin-top:14px}
+.lblive{margin:0 0 14px;padding:10px 14px;border-radius:12px;border-left:4px solid var(--orange);background:var(--panel);font-size:15px;line-height:1.4}
 .none{color:var(--soft);padding:14px}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.lbrow{grid-template-columns:34px 44px minmax(0,1fr) auto;padding:12px 10px;gap:8px}.lbrow .rk{font-size:22px}}
@@ -454,13 +455,13 @@ footer.band{padding-block:24px}
     <div class="head">
       <div>
         <h2>Challenge leaderboard</h2>
-        <p>Every walker in the Virtual Walk Challenge 2027, ranked by total walking distance. Pick a Monday to see the standings then, and tap a walker for their week-by-week.</p>
+        <p>Every walker in the Virtual Walk Challenge 2027, ranked by total walking distance. Pick a week to see the standings at its end, and tap a walker for their week-by-week.</p>
       </div>
       <a class="btn o" href="https://www.strava.com/clubs/fitmarino">Join and get on the board</a>
     </div>
-    <div class="wk" id="wk" role="group" aria-label="Standings as of"></div>
+    <div class="wk" id="wk" role="group" aria-label="Standings by week"></div>
     <div id="lbbody"></div>
-    <p class="lbnote" id="lbnote">Updated every Monday, Philippine time, from the FitMarino club on Strava. Walkers are shown by first name and last initial. Totals are checked before the winner is named.</p>
+    <p class="lbnote" id="lbnote">Updated each night, Philippine time, when the day's walks are read from the FitMarino club on Strava, and each finished week is checked on Monday. Walkers are shown by first name and last initial. Totals are checked before the winner is named.</p>
   </div>
 </section>
 
@@ -599,9 +600,10 @@ footer.band{padding-block:24px}
   </div>
 </footer>
 
-<!-- LEADERBOARD DATA: the Monday update replaces only the JSON inside this script tag.
-weeks: the five Monday labels. read: how many Mondays have been read (0 to 5).
-walkers: one entry per walker, name as first name and last initial, km: that walker's km for each week read (same order as weeks), walks: optional count of walks per week. -->
+<!-- LEADERBOARD DATA: the nightly and Monday updates replace only the JSON inside this script tag.
+weeks: the five labels, each the Sunday that ends the week (Philippine time). read: how many weeks have started (0 to 5).
+asOf: optional, the date of the latest read, like "Jan 1". live: optional, true while the newest week read is still in progress.
+walkers: one entry per walker, name as first name and last initial, km: that walker's km for each week read (same order as weeks, 0 for weeks before they joined), walks: optional count of walks per week. -->
 <script src="leaderboard/lb.js" defer></script>
 <script>
 // Top 3 Deck Run players in the top banner (read only; nothing is sent from this page)
@@ -622,7 +624,7 @@ addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script type="application/json" id="lbdata">
-{"weeks":["Jan 4","Jan 11","Jan 18","Jan 25","Feb 1"],"read":0,"walkers":[]}
+{"weeks":["Jan 3","Jan 10","Jan 17","Jan 24","Jan 31"],"read":0,"asOf":"","live":false,"walkers":[]}
 </script>
 <script>
 {
@@ -645,18 +647,18 @@ document.getElementById('vgrid').innerHTML=vids.map(v=>`<article class="vid"><di
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D={weeks:[],read:0,walkers:[]};
 try{D=JSON.parse(document.getElementById('lbdata').textContent)}catch(e){}
-const W=D.weeks||[], R=Math.min(D.read|0,W.length), P=(D.walkers||[]).filter(w=>w&&w.name);
+const W=D.weeks||[], R=Math.min(D.read|0,W.length), P=(D.walkers||[]).filter(w=>w&&w.name), LIVE=D.live===true, ASOF=D.asOf?String(D.asOf):'';
 const kmAt=(w,s)=>(w.km||[]).slice(0,s).reduce((a,b)=>a+(+b||0),0);
 const ranksAt=s=>{const t=P.map((w,i)=>[i,kmAt(w,s)]).sort((a,b)=>b[1]-a[1]);const r={};t.forEach(([i,k],n)=>{r[i]=n&&k===t[n-1][1]?r[t[n-1][0]]:n+1});return r};
 let sel=R, sort='rank', q='', open=-1;
 const wk=document.getElementById('wk'), body=document.getElementById('lbbody');
 function drawWeeks(){
-  wk.innerHTML=W.map((w,i)=>`<button type="button" data-s="${i+1}" aria-pressed="${i+1===sel}" ${i<R?'':'disabled'}>Mon ${esc(w)}</button>`).join('');
+  wk.innerHTML=W.map((w,i)=>`<button type="button" data-s="${i+1}" aria-pressed="${i+1===sel}" ${i<R?'':'disabled'}>Week to ${esc(w)}${LIVE&&i===R-1?', so far':''}</button>`).join('');
 }
 function draw(){
   drawWeeks();
   if(!R||!P.length){
-    body.innerHTML='<div class="empty"><img src="img/thumbs.webp" width="366" height="640" alt=""><p><b>No standings yet.</b> The challenge starts January 1, and the first standings go up on Monday, January 4. Every walker in the club will show here with their total, their weekly km and how many places they moved.</p></div>';
+    body.innerHTML='<div class="empty"><img src="img/thumbs.webp" width="366" height="640" alt=""><p><b>No standings yet.</b> The challenge starts January 1, and the standings fill in each night once the first walks are read. Every walker in the club will show here with their total, their weekly km and how many places they moved.</p></div>';
     return;
   }
   const now=ranksAt(sel), prev=sel>1?ranksAt(sel-1):null;
@@ -670,7 +672,8 @@ function draw(){
   const mvh=x=>x.mv===null?'<span class="mv nw">new</span>':x.mv>0?`<span class="mv up" aria-label="up ${x.mv}">&#9650; ${x.mv}</span>`:x.mv<0?`<span class="mv dn" aria-label="down ${-x.mv}">&#9660; ${-x.mv}</span>`:'<span class="mv eq" aria-label="no change">&ndash;</span>';
   const det=x=>{const m=Math.max(...(x.w.km||[]).slice(0,sel).map(v=>+v||0),0.0001);
     return `<div class="det"><h4>Week by week, ${esc(x.w.name)}</h4>${W.slice(0,sel).map((w,j)=>{const v=+((x.w.km||[])[j])||0,n=(x.w.walks||[])[j];return `<div class="wrow"><span>${esc(w)}</span><div class="bar"><i style="width:${(v/m*100).toFixed(1)}%"></i></div><span>${v.toFixed(1)} km${n!=null?`<br><small>${esc(n)} walks</small>`:''}</span></div>`}).join('')}</div>`};
-  body.innerHTML=`<div class="kpis">
+  const liveNote=LIVE&&sel===R?`<p class="lblive"><b>Week so far.</b> These are the standings for the week to ${esc(W[sel-1])}${ASOF?`, as of ${esc(ASOF)}`:''}. This week's figures change each night until the week ends.</p>`:'';
+  body.innerHTML=liveNote+`<div class="kpis">
     <div class="kpi"><b>${P.length}</b><small>walkers on the board</small></div>
     <div class="kpi"><b>${clubKm.toFixed(1)} km</b><small>walked by the club this week</small></div>
     <div class="kpi hot"><b>${esc(best.w.name)}</b><small>most km this week, ${best.wk.toFixed(1)} km</small></div>
