@@ -5,8 +5,12 @@
 <title>FitMarino Pickleball</title>
 <meta name="description" content="FitMarino Pickleball, a free game for your phone or computer. Play singles on a ship's deck as Yanjee or one of the crew, and beat every rank, or play a friend online.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f2a55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Pickleball">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -108,6 +112,8 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
 .fb{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.15;padding:4px 10px;background:#fff !important;box-shadow:inset 0 0 0 2px var(--or)}
 .card a:focus-visible{outline:3px solid #16142b;outline-offset:2px}
 .card button:focus-visible{outline-color:#16142b}
+#start .duo{display:flex;flex-wrap:wrap;justify-content:space-between}#start .duo .big{width:49%}
+.steps{margin:8px 0;padding-left:24px;line-height:1.35}.steps li{padding:4px 0}.steps b{font-weight:800}
 .fin{display:flex;align-items:baseline;font-size:60px;line-height:1;font-weight:800;margin:10px 0 4px;font-variant-numeric:tabular-nums}
 .fin em{font-style:normal;color:#8d95a8;margin:0 10px;font-size:26px}
 .stats{border-top:1px solid #dde3ec;margin-top:10px}
@@ -137,7 +143,7 @@ button[disabled]{opacity:.6}
   #start{padding:8px}#start .card{padding:12px 16px}#start .pic{width:88px;height:100px;margin:-4px 4px 0 -8px}#start #me{margin-top:5px}#start h1{font-size:27px}
   #start .opt{margin-top:6px}#start .seg,#start .pick{padding:3px}#start .seg button{min-height:40px}#start .pick button{min-height:44px}
   #start .hint{font-size:15px;line-height:1.25;min-height:38px}#start .big{min-height:50px;margin-top:10px}#start .big.alt{min-height:44px;margin-top:8px;font-size:17px}#start .go .shopb{margin-top:10px}
-  .duo{display:flex;justify-content:space-between;flex-wrap:wrap}.duo .big{width:49%}#start .duo .big{width:49%}#start .duo .fb,#over .duo .fb{font-size:15px}#start .duo .fb{width:100%}
+  .duo{display:flex;justify-content:space-between;flex-wrap:wrap}.duo .big{width:49%}#start .duo .big{width:49%}#start .duo .fb,#over .duo .fb{font-size:15px}
 }
 /* sideways on a phone the first screen goes two across, so the ranks and Play show together */
 @media (max-height:480px) and (min-width:600px){
@@ -146,7 +152,7 @@ button[disabled]{opacity:.6}
   #start .card{max-width:780px;padding:10px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
   #start .top,#start .hint,#start #err{width:100%}#start h1{font-size:25px}
   #start .opt{width:49%;margin-top:6px}#start .hint{min-height:0;margin:4px 0 0 !important}
-  #start .big{width:24%;margin-top:8px;min-height:48px}#start .go{width:39%}#start .go .big{width:auto}#start .go .shopb{width:42%;margin-top:8px}#start .duo{width:60%}#start .duo .fb{font-size:14px !important;padding:2px 4px}.item{width:24.4%}.duo{display:flex;justify-content:space-between}.duo .big{width:49%}#start .duo .big{width:32.4%;font-size:16px}#over .fb{font-size:16px}
+  #start .big{width:24%;margin-top:8px;min-height:48px}#start .go{width:39%}#start .go .big{width:auto}#start .go .shopb{width:42%;margin-top:8px}#start .duo{width:60%;flex-wrap:nowrap}#paused .rest{display:flex;flex-wrap:wrap;justify-content:space-between}#paused .rest .big{width:49%}#paused #pCam[hidden]~#quit{width:100%}#fsHow .card{max-width:640px;padding:12px 20px}#fsHow .steps li{padding:2px 0}.item{width:24.4%}.duo{display:flex;justify-content:space-between}.duo .big{width:49%}#start .duo .big{width:21.5%;font-size:14px;line-height:1.1;padding:2px}#start .duo #friend{width:24%}#start .duo #howBtn{width:19%}#start .duo .fb{width:31%;padding:2px 4px}#over .fb{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){#call,#knob{transition:none}}
 </style>
@@ -195,7 +201,8 @@ button[disabled]{opacity:.6}
       <button class="big alt" id="rejoin" type="button" hidden>Back to your match</button>
       <div class="duo"><button class="big alt" id="friend" type="button">Play a friend online</button>
       <button class="big alt" id="howBtn" type="button">How to play</button>
-      <a class="big alt fb" id="fbStart" href="https://www.facebook.com/profile.php?id=61597619168941" target="_blank" rel="noopener">Follow FitMarino on Facebook</a></div>
+      <button class="big alt" id="fsStart" type="button">Full screen</button>
+        <a class="big alt fb" id="fbStart" href="https://www.facebook.com/profile.php?id=61597619168941" target="_blank" rel="noopener">Follow FitMarino on Facebook</a></div>
     </div>
   </div>
 
@@ -243,6 +250,7 @@ button[disabled]{opacity:.6}
         <li><b>Paddles:</b> Power hits faster drives, but they are harder to keep in. Control puts dinks and lobs where you want them, but its drives are slower. Long reach gets to wider balls and is a little less exact. The All-rounder has no weak side.</li>
         <li><b>Runs for me:</b> pick this on the first screen and your player runs to the ball. The thumbstick still takes over while you push it.</li>
         <li><b>A friend online:</b> tap Play a friend online on the first screen. Kitchen and two-bounce faults count. On a slow connection, the ball you hit floats a little while your friend’s answer comes back. The ball coming to you always flies at its true speed.</li>
+        <li><b>Full screen:</b> tap Full screen on the first screen or on the pause screen. The same button brings you back.</li>
         <li><b>Keyboard:</b> arrow keys or WASD to run and aim, Space to serve and drive, K to dink, L to lob, P to pause.</li>
         <li><b>Xbox controller:</b> left stick or d-pad to run and to aim the serve. A serves and drives, X dinks, Y lobs. Push the right stick left or right to aim a shot. Menu pauses. On these screens, A presses and B goes back.</li>
       </ul>
@@ -285,9 +293,22 @@ button[disabled]{opacity:.6}
       <h2>Paused</h2>
       <p id="pauseMsg" hidden></p>
       <button class="big" id="resume" type="button">Keep playing</button>
+      <div class="rest">
       <button class="big alt" id="pCam" type="button" hidden>Camera</button>
+      <button class="big alt" id="fsPause" type="button">Full screen</button>
       <button class="big alt" id="pHow" type="button">How to play</button>
       <button class="big alt" id="quit" type="button">End this game</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="fsHow" hidden>
+    <div class="card">
+      <h2 id="fsTitle"></h2>
+      <p id="fsWhy"></p>
+      <ol class="steps" id="fsSteps"></ol>
+      <p class="fine" id="fsFine"></p>
+      <button class="big" id="fsBack" type="button">Got it</button>
     </div>
   </div>
 
@@ -1747,7 +1768,7 @@ const LEVEL_HINT = [
   'Full speed and very few mistakes. Win here to meet Yanjee.',
   'The last match: the quickest feet and the fewest mistakes of all.'
 ];
-const screens = ['start', 'how', 'cam', 'shop', 'paused', 'over', 'online', 'wait'];
+const screens = ['start', 'how', 'cam', 'shop', 'paused', 'fsHow', 'over', 'online', 'wait'];
 let N = null;                          // the match with a friend, or null against the crew
 const them = () => N ? N.you : foe().the;
 let howFrom = 'start';
@@ -1896,7 +1917,7 @@ const MAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', A
 const SHOTKEY = { ' ': 'drive', j: 'drive', J: 'drive', k: 'dink', K: 'dink', l: 'lob', L: 'lob' };
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !e.repeat) { if (mode === 'play') pause(); else if (mode === 'pause' && !$('paused').hidden) resume(); return; }
+  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !e.repeat) { if (e.key === 'Escape' && fsJust()) return; if (mode === 'play') pause(); else if (mode === 'pause' && !$('paused').hidden) resume(); return; }
   if (!live()) return;
   if (MAP[e.key]) { e.preventDefault(); keys[MAP[e.key]] = 1; if (M.phase !== 'serve') pushStick(); }
   else if (SHOTKEY[e.key]) { e.preventDefault(); if (!e.repeat) { downBtn = SHOTKEY[e.key]; audio(); M.press(downBtn); pushStick(); } }
@@ -2019,6 +2040,41 @@ $('howBack').addEventListener('click', () => show(howFrom));
 $('mute').addEventListener('click', () => { muted = !muted; store.set('-mute', muted); muteIcon(); if (!muted) snd.hit(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); if (N) { if (!document.hidden) N.link.wake(); netSignal(); } });
 muteIcon();
+
+// ---------- Full screen ----------
+// The button turns it on and off, and follows the screen when the player leaves by Esc, back or a swipe. iPhone browsers don't let
+// a page do this (checked January 2027), so there the same button shows how to open the game from the Home Screen, without bars.
+const root = document.documentElement, UA = navigator.userAgent || '', iPhone = /iPhone|iPod/.test(UA);
+const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const fsCan = !!(root && (root.requestFullscreen || root.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
+const noBars = navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+let fsAt = -1e9, fsFrom = 'start', fsByPad = false;
+const fsJust = () => fsOn() || Date.now() - fsAt < 1500;
+function refit() { if (game.clientWidth !== W || game.clientHeight !== H) layout(true); }
+function paintFs(say) { ['fsStart', 'fsPause'].forEach(id => { $(id).hidden = !fsCan && noBars; $(id).textContent = say || (fsOn() ? 'Leave full screen' : 'Full screen'); }); }
+function fsHelp() {
+  const from = screens.filter(k => !$(k).hidden)[0]; if (from !== 'start' && from !== 'paused') return;
+  fsFrom = from;
+  $('fsTitle').textContent = iPhone ? 'Full screen on iPhone' : 'Full screen isn\u2019t allowed here';
+  $('fsWhy').textContent = iPhone ? 'iPhone browsers don\u2019t let a web game fill the screen. Opened from your Home Screen, the game has no browser bars.' : 'This browser or page keeps its own bars on the screen.';
+  $('fsSteps').innerHTML = (iPhone ? (/Safari\//.test(UA) ? [] : ['Open <b>fitmarino.com/pickleball</b> in Safari.']).concat(['Tap <b>Share</b>. In newer Safari it is behind the three dots.', 'Tap <b>Add to Home Screen</b>. If you see <b>Open as Web App</b>, leave it on.', 'Tap <b>Add</b>, then open Pickleball from your Home Screen.'])
+    : ['Open the game in your usual browser, such as Chrome.', 'Tap <b>Full screen</b> there.']).map(t => '<li>' + t + '</li>').join('');
+  $('fsFine').textContent = iPhone ? 'The Home Screen game starts fresh. Your credits, shop items and settings stay in this browser.' : ''; $('fsFine').hidden = !iPhone;
+  show('fsHow');
+}
+function fsFailed() { if (fsOn()) return; if (fsByPad) paintFs('Tap here for full screen'); else fsHelp(); }
+function fsPress(e) {
+  fsByPad = !!e && e.isTrusted === false;          // a controller's press; some browsers only accept a tap or a key for this
+  if (!fsCan) { fsHelp(); return; }
+  const off = fsOn(), f = off ? document.exitFullscreen || document.webkitExitFullscreen : root.requestFullscreen || root.webkitRequestFullscreen; let p;
+  try { p = off ? f.call(document) : f.call(root, { navigationUI: 'hide' }); } catch (x) { if (!off) fsFailed(); return; }
+  if (p && p.then) p.then(null, () => { if (!off) fsFailed(); });
+}
+['fsStart', 'fsPause'].forEach(id => $(id).addEventListener('click', fsPress));
+$('fsBack').addEventListener('click', () => show(fsFrom));
+['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { fsAt = Date.now(); paintFs(); refit(); [120, 400, 1000].forEach(ms => setTimeout(refit, ms)); }));
+if (!(root && root.requestFullscreen)) document.addEventListener('webkitfullscreenerror', fsFailed);   // older browsers give no promise
+paintFs();
 
 // ---------- A friend on another phone ----------
 // Scores and sides travel as the maker of the game (0) and the one who joined (1). On each phone, player 0 is its owner.
@@ -2247,8 +2303,8 @@ window.addEventListener('hashchange', netLink);
 // On a screen: up and down move between rows, left and right change a choice, A presses, B goes back, Menu starts or resumes.
 // Every connected device is read, because some phones list a sensor or a remote as a controller. Whoever holds one plays as
 // the owner of this phone. Written for older phone browsers too.
-const SHOTPAD = { A: 'drive', X: 'dink', Y: 'lob' }, FIRST = { start: 'play', shop: 'it0', cam: 'camHM', how: 'howBack', paused: 'resume', over: 'again', online: 'make', wait: 'share' };
-const PADROWS = { start: ['me', 'segDept', 'rank', 'paddle', 'segView', 'camBtn', 'segRun', 'segTo', 'play shopStart', 'rejoin', 'friend', 'howBtn fbStart'], how: ['howBack'], cam: ['camH', 'camZ', 'camT', 'camR', 'camReset camDone'], paused: ['resume', 'pCam', 'pHow', 'quit'], over: ['again shopOver', 'menu fbOver'], online: ['nick', 'segTo2', 'make', 'code join', 'onBack'], wait: ['share', 'waitBack'] };
+const SHOTPAD = { A: 'drive', X: 'dink', Y: 'lob' }, FIRST = { start: 'play', shop: 'it0', cam: 'camHM', how: 'howBack', paused: 'resume', fsHow: 'fsBack', over: 'again', online: 'make', wait: 'share' };
+const PADROWS = { start: ['me', 'segDept', 'rank', 'paddle', 'segView', 'camBtn', 'segRun', 'segTo', 'play shopStart', 'rejoin', 'friend', 'howBtn fsStart fbStart'], how: ['howBack'], cam: ['camH', 'camZ', 'camT', 'camR', 'camReset camDone'], paused: ['resume', 'pCam', 'fsPause', 'pHow', 'quit'], fsHow: ['fsBack'], over: ['again shopOver', 'menu fbOver'], online: ['nick', 'segTo2', 'make', 'code join', 'onBack'], wait: ['share', 'waitBack'] };
 const PADS = {}, gp = { x: 0, y: 0, aim: 0, held: '', from: null };
 let padUsed = false, padWait = 0, padAtScreen = '', padRow = 0, padCol = 0, padSaid = '', typing = null;
 const unhid = el => !!el && !el.hidden && !el.disabled;
@@ -2282,7 +2338,7 @@ function padMenu(hit, now, dt) {
   else if (hit.L || hit.R) { const c = clamp(padCol + (hit.R ? 1 : -1), 0, r.els.length - 1); if (c !== padCol) { padCol = c; padFocus(rows); if (r.seg) r.els[c].click(); } }
   if (padWait > 0) return;
   if (hit.Menu) { audio(); if (id === 'paused') resume(); else if (id === 'start') $('play').click(); return; }
-  if (hit.B) { const back = { how: 'howBack', cam: 'camDone', shop: 'shopBack', paused: 'resume', online: 'onBack' }[id]; if (back) $(back).click(); return; }
+  if (hit.B) { const back = { how: 'howBack', cam: 'camDone', fsHow: 'fsBack', shop: 'shopBack', paused: 'resume', online: 'onBack' }[id]; if (back) $(back).click(); return; }
   if (hit.A) {
     const el = r.els[clamp(padCol, 0, r.els.length - 1)]; audio();
     if (el.id === 'nick' || el.id === 'code') { typing = { el: el, set: el.id === 'code' ? '0123456789' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ', max: el.id === 'code' ? 6 : 16, v: el.id === 'code' ? el.value.replace(/\D/g, '') : el.value.toUpperCase() }; if (!typing.v) typing.v = typing.set[0]; padTyped(); netSay('Up and down change the last one. A adds another, left takes one away, B is done.', true); }
@@ -2372,8 +2428,9 @@ function frame(ms) {
   if (mode === 'play' && dt > 0) { slow = slow * 0.97 + dt * 0.03; if (slow > 0.026 && cap > 1 && clock - eased > 4) { eased = clock; cap = Math.min(dpr, cap) > 1.5 ? 1.5 : 1; slow = 0.016; layout(true); } }
 }
 layout(true); portrait('picStart', 'wink');
-window.addEventListener('resize', () => layout(false));
-window.addEventListener('orientationchange', () => setTimeout(() => layout(false), 250));
+const resized = () => { if (fsJust()) refit(); else layout(false); };
+window.addEventListener('resize', resized);
+window.addEventListener('orientationchange', () => setTimeout(resized, 250));
 if (document.fonts && document.fonts.ready) {
   const again = () => { if (sideCam) paintBackground(); };
   document.fonts.ready.then(again);
