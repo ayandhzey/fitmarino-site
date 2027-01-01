@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FitMarino Pickleball</title>
+<meta name="description" content="FitMarino Pickleball, a free game for your phone or computer. Play singles on a ship's deck as Yanjee or one of the crew, and beat every rank.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a55">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{--nv:#0f2a55;--or:#f26b1d;--ball:#e4ff3c;--ink:#16142b}
+*{box-sizing:border-box;min-width:0}
+/* nothing on the page can be pinched or double-tapped into a zoom; long cards still scroll up and down */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0f2a55;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:dark}
+html,body,.screen,.card,button{touch-action:pan-y}
+body{font:500 17px/1.4 "Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;background:#0f2a55}
+canvas{position:absolute;top:0;left:0;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;margin:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none !important}
+
+.hud{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;padding-top:calc(10px + env(safe-area-inset-top,0px));pointer-events:none}
+.board{background:var(--ink);border-radius:10px;overflow:hidden;min-width:152px;font-weight:700}
+.row{display:flex;align-items:center;height:32px;padding-left:10px}
+.row+.row{border-top:1px solid #3a3d63}
+.row i{width:10px;height:10px;border-radius:50%;margin-right:8px;background:#3a3d63}
+.row.srv i{background:var(--ball)}
+.row span{flex:1;padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row b{width:42px;text-align:center;font-size:23px;line-height:32px;font-weight:800;font-variant-numeric:tabular-nums;background:#2a2b4d}
+.tools{display:flex}
+.round{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);padding:0;margin-left:8px;display:flex;align-items:center;justify-content:center}
+.round svg{display:block}
+
+#call{position:absolute;left:0;right:0;top:53%;padding:0 20px;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s}
+#call.on{opacity:1}
+#call b{display:block;font-size:46px;line-height:1;font-weight:800;text-shadow:0 3px 0 var(--ink),0 0 12px rgba(22,20,43,.6)}
+#call span{display:inline-block;margin-top:9px;background:var(--ink);border-radius:8px;padding:6px 13px;font-weight:700;font-size:18px;line-height:1.25;max-width:330px}
+#call span:empty{display:none}
+
+.shots{position:absolute;right:10px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:calc(10px + env(safe-area-inset-right,0px));width:160px;pointer-events:none}
+.shots>div{display:flex;justify-content:space-between;margin-bottom:9px}
+.shot{pointer-events:auto;touch-action:none;width:76px;height:62px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-weight:800;font-size:20px;line-height:1.05;box-shadow:0 5px 0 rgba(22,20,43,.75);padding:0;position:relative}
+.shot small{display:block;font-weight:700;font-size:13px;color:#4b4f63}
+.shot.main{display:block;width:160px;height:80px;background:var(--ball);font-size:27px}
+#pad{position:absolute;left:10px;bottom:12px;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:156px;height:156px;touch-action:none;cursor:pointer}
+#pad:before{content:"";position:absolute;top:-16px;right:-16px;bottom:-12px;left:-10px}
+#pad svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+#knob{transition:transform .11s ease-out}
+#pad.on #knob{transition:none}
+@media (max-width:345px){.thing{width:48px;height:48px}.item b{font-size:15px}.item small{font-size:13px}.gear{width:38px;margin-left:4px}.pick button{width:44px}.pick b{font-size:16px}.row span{font-size:15px}#pad{width:138px;height:138px}.shots,.shot.main{width:150px}.shot{width:71px}.seg button{font-size:15px}.lab{width:62px}}
+.shot.hot{box-shadow:0 5px 0 rgba(22,20,43,.75),0 0 0 4px #fff}
+.shot.wait{background:#c9cfb0}
+.shot.down{transform:translateY(4px);box-shadow:0 1px 0 rgba(22,20,43,.75)}
+.shot.off{opacity:.35}
+.key{display:none;position:absolute;top:-9px;right:-5px;width:27px;height:27px;border-radius:50%;color:#fff;font-style:normal;font-weight:800;font-size:16px;line-height:28px;text-align:center;border:2px solid #fff}
+/* playing with a controller: the touch stick steps aside until the screen is touched, and the buttons show their letters */
+.padnav #pad{opacity:0}.padnav .key{display:block}.padnav .shots{opacity:.8}
+.padnav .screen button:focus,.padnav .screen input:focus,.padnav .screen a:focus{outline:4px solid var(--or);outline-offset:2px}
+.padnav .gear:focus,.padnav .seg button:focus,.padnav .pick button:focus{outline-offset:0}
+
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(10,24,52,.42);display:flex;padding:14px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.card{width:100%;max-width:430px;margin:auto;background:#fff;color:var(--ink);border-radius:20px;padding:20px}
+#start .card{margin-bottom:0}
+@media (min-height:900px),(min-width:700px){#start .card{margin-bottom:auto}}
+h1 span{color:var(--or)}
+h1,h2,h3{color:var(--nv)}
+h1{margin:0;font-size:32px;font-size:min(34px,8.6vw);line-height:.95;font-weight:800}
+h2{margin:0 0 4px;font-size:34px;line-height:1.05;font-weight:800}
+h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
+.top{display:flex;align-items:center}.top>div{flex:1}.pic{position:static;flex:none;width:132px;height:150px;margin:-6px 6px 0 -12px}
+.card p{margin:6px 0}
+.opt{display:flex;align-items:center;margin-top:8px}
+.lab{flex:none;width:72px;font-weight:700}
+.seg{flex:1;display:flex;background:#e8f0fb;border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:700;font-size:17px;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--nv);color:#fff}
+.pick{flex:1;display:flex;align-items:stretch;background:#e8f0fb;border-radius:12px;padding:4px}
+.pick button{flex:none;width:52px;min-height:48px;border:0;border-radius:9px;background:var(--nv);color:#fff;font-size:20px;line-height:1;padding:0}
+.pick button.end{opacity:.3}
+.pick div{flex:1;text-align:center;align-self:center;padding:0 4px;line-height:1.1}
+.pick b{display:block;font-size:18px;font-weight:800}
+.pick small{display:block;font-size:14px;color:#4b4f63;margin-top:1px}
+.gear{flex:none;width:50px;min-height:48px;margin-left:6px;border:0;border-radius:12px;background:var(--nv);padding:0;line-height:0}
+/* credits and the shop */
+.coin{display:inline-block;width:17px;height:17px;border-radius:50%;background:#ffd23f;border:3px solid #c98a00;vertical-align:-3px;margin-right:5px}
+.go{display:flex}.go .big{flex:1}.go .shopb{flex:none;width:31%;margin-left:8px;margin-top:14px;padding:0;line-height:1.1}
+.shopb small{display:block;font-size:15px;font-weight:700;margin-top:2px}.shopb .coin{width:13px;height:13px;border-width:2px;vertical-align:-1px}
+.earn{background:#fff6d6;border-radius:10px;padding:7px 12px;line-height:1.25}.earn b{font-size:22px;font-weight:800}.earn b:empty{display:none}
+.till{display:flex;align-items:center;justify-content:space-between}.till p{margin:0;font-size:18px}.till b{font-size:24px;font-weight:800}
+.items{display:flex;flex-wrap:wrap;justify-content:space-between}
+.item{width:49%;display:flex;align-items:center;min-height:84px;margin-top:8px;padding:5px;border:2px solid #d5deea;border-radius:14px;background:#fff;color:var(--ink);text-align:left}
+.item span{flex:1;padding-left:7px;line-height:1.15}.item b{display:block;font-size:16px;font-weight:800}.item small{display:block;font-size:14px;color:#4b4f63;margin-top:2px}
+.pic,.thing{pointer-events:none}
+.thing{position:static;touch-action:auto;flex:none;width:68px;height:68px;border-radius:9px;background:#e8f0fb}
+.item.on{border-color:var(--nv);background:#e8f0fb}.item.ask{border-color:var(--or);background:#fff3ea}.item.shut .thing{opacity:.75}
+.fine{font-size:14px;line-height:1.35;color:#4b4f63}
+/* the camera screen leaves the court in sight, so every change shows at once */
+#cam{background:none;padding:8px}#cam .card{margin:auto auto 0;padding:10px 16px 12px}#cam h2{font-size:24px;margin:0}
+#cam .opt{margin-top:6px}#cam .pick{padding:3px}#cam .pick button{min-height:42px}
+.two{display:flex;justify-content:space-between}.two .big{width:49%;min-height:48px;margin-top:10px;font-size:20px}
+#me{margin-top:9px}
+.hint{color:#4b4f63;font-size:16px;line-height:1.3;min-height:42px;margin:5px 0 0 !important}
+.big{display:block;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--or);color:#fff;font-weight:800;font-size:24px;margin-top:14px}
+.big.alt{background:#e8f0fb;color:var(--ink);font-size:18px;min-height:48px;font-weight:700;margin-top:10px}
+.fb{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.15;padding:4px 10px;background:#fff !important;box-shadow:inset 0 0 0 2px var(--or)}
+.card a:focus-visible{outline:3px solid #16142b;outline-offset:2px}
+.card button:focus-visible{outline-color:#16142b}
+.fin{display:flex;align-items:baseline;font-size:60px;line-height:1;font-weight:800;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.fin em{font-style:normal;color:#8d95a8;margin:0 10px;font-size:26px}
+.stats{border-top:1px solid #dde3ec;margin-top:10px}
+.stats div{display:flex;justify-content:space-between;border-bottom:1px solid #dde3ec;padding:7px 0}
+.stats b{font-weight:800}
+.rules{margin:0;padding:0;list-style:none}
+.rules li{padding:7px 0;border-top:1px solid #dde3ec;line-height:1.35}
+.rules b{font-weight:800}
+#err{background:#fde8e4;color:#7d1c10;border-radius:10px;padding:10px 12px}
+@media (max-height:480px){
+  #call{top:62px;left:auto;width:31%;padding:0 10px}#call b{font-size:32px}#call span{font-size:15px}
+}
+/* an ordinary phone held upright: a tighter first screen, so Play shows without scrolling */
+@media (max-height:820px) and (max-width:599px){
+  #start{padding:8px}#start .card{padding:12px 16px}#start .pic{width:88px;height:100px;margin:-4px 4px 0 -8px}#start #me{margin-top:5px}#start h1{font-size:27px}
+  #start .opt{margin-top:6px}#start .seg,#start .pick{padding:3px}#start .seg button{min-height:40px}#start .pick button{min-height:44px}
+  #start .hint{font-size:15px;line-height:1.25;min-height:38px}#start .big{min-height:50px;margin-top:10px}#start .big.alt{min-height:44px;margin-top:8px;font-size:17px}#start .go .shopb{margin-top:10px}
+  .duo{display:flex;justify-content:space-between;flex-wrap:wrap}.duo .big{width:49%}#start .duo .big{width:49%}#start .duo .fb,#over .duo .fb{font-size:15px}
+}
+/* sideways on a phone the first screen goes two across, so the ranks and Play show together */
+@media (max-height:480px) and (min-width:600px){
+  #cam .card{width:330px;margin:auto 0 auto auto}#cam h2{display:none}
+  #start{padding:8px 14px}#start .pic{width:53px;height:60px;margin:-4px 8px -2px -4px}#start .top>div{display:flex;align-items:center;justify-content:space-between}#start #me{flex:none;width:52%;margin:0}
+  #start .card{max-width:780px;padding:10px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  #start .top,#start .hint,#start #err{width:100%}#start h1{font-size:25px}
+  #start .opt{width:49%;margin-top:6px}#start .hint{min-height:0;margin:4px 0 0 !important}
+  #start .big{width:32%;margin-top:8px;min-height:48px}#start .go{width:44%}#start .go .big{width:auto}#start .go .shopb{width:40%;margin-top:8px}#start .duo{width:55%}.item{width:24.4%}.duo{display:flex;justify-content:space-between}.duo .big{width:49%}#start .duo .big{width:49%;font-size:16px}#over .fb{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){#call,#knob{transition:none}}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="cv" role="img" aria-label="Pickleball court seen from behind your player"></canvas>
+
+  <div class="hud" id="hud" hidden>
+    <div class="board" aria-live="polite">
+      <div class="row" id="r0"><i></i><span id="myName">Yanjee</span><b id="s0">0</b></div>
+      <div class="row" id="r1"><i></i><span id="oppName">Cadet</span><b id="s1">0</b></div>
+    </div>
+    <div class="tools">
+      <button class="round" id="mute" type="button" aria-label="Turn sound off"></button>
+      <button class="round" id="pause" type="button" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="#fff"/></svg></button>
+    </div>
+  </div>
+
+  <div id="call" role="status"><b id="callBig"></b><span id="callWhy"></span></div>
+
+  <div id="pad" aria-hidden="true" hidden>
+    <svg id="base" viewBox="0 0 156 156"><defs><radialGradient id="gb" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#0d0e14"/><stop offset=".72" stop-color="#1b1d28"/><stop offset="1" stop-color="#3a3e50"/></radialGradient></defs><circle cx="78" cy="82" r="76" fill="#16142b" opacity=".45"/><circle cx="78" cy="78" r="75" fill="url(#gb)" stroke="#565b70" stroke-width="3"/><circle cx="78" cy="78" r="66" fill="none" stroke="#0a0b10" stroke-width="2"/></svg>
+    <svg id="knob" viewBox="0 0 156 156"><defs><radialGradient id="gk" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#6a7087"/><stop offset=".55" stop-color="#3c4052"/><stop offset="1" stop-color="#20222e"/></radialGradient><radialGradient id="gd" cx=".5" cy=".72" r=".75"><stop offset="0" stop-color="#565b70"/><stop offset=".6" stop-color="#343848"/><stop offset="1" stop-color="#1c1e29"/></radialGradient></defs><circle cx="78" cy="86" r="42" fill="#000" opacity=".45"/><circle cx="78" cy="78" r="41" fill="url(#gk)" stroke="#0a0b10" stroke-width="2"/><circle cx="78" cy="78" r="36.5" fill="none" stroke="#12141c" stroke-width="6" stroke-dasharray="2.1 2.1"/><circle cx="78" cy="78" r="31" fill="url(#gd)" stroke="#0f1118" stroke-width="2"/><path d="M52 66a29 29 0 0 1 52 0" fill="none" stroke="#8b91a8" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>
+  </div>
+  <div class="shots" id="shots" hidden>
+    <div><button class="shot" id="bDink" type="button"><em class="key" style="background:#1f5fae">X</em>Dink<small>soft, short</small></button><button class="shot" id="bLob" type="button"><em class="key" style="background:#c98a00">Y</em>Lob<small>high, deep</small></button></div>
+    <button class="shot main" id="bDrive" type="button"><em class="key" style="background:#1d7a3a">A</em><span id="driveLab">Drive</span><small id="driveSub">fast, deep</small></button>
+  </div>
+
+  <div class="screen" id="start">
+    <div class="card">
+      <div class="top"><canvas class="pic" id="picStart" aria-hidden="true"></canvas><div><h1><span>FitMarino</span> Pickleball</h1>
+      <div class="pick" id="me" role="group" aria-label="Your character"><button type="button" id="mePrev" aria-label="Previous character">&#9664;</button><div aria-live="polite"><small>You play as</small><b id="meName">Yanjee</b></div><button type="button" id="meNext" aria-label="Next character">&#9654;</button></div></div></div>
+      <div class="opt"><span class="lab" id="lDept">Crew</span><div class="seg" id="segDept" role="group" aria-labelledby="lDept"><button type="button" data-v="0">Deck</button><button type="button" data-v="1">Engine</button><button type="button" data-v="2">Galley</button></div></div>
+      <div class="opt"><span class="lab" id="lLevel">Against</span><div class="pick" id="rank" role="group" aria-labelledby="lLevel"><button type="button" id="easier" aria-label="Easier rank">&#9664;</button><div aria-live="polite"><b id="foeName">Cadet</b><small id="foeNo"></small></div><button type="button" id="harder" aria-label="Harder rank">&#9654;</button></div></div>
+      <p class="hint" id="levelHint"></p>
+      <div class="opt"><span class="lab" id="lPaddle">Paddle</span><div class="pick" id="paddle" role="group" aria-labelledby="lPaddle"><button type="button" id="padPrev" aria-label="Previous paddle">&#9664;</button><div aria-live="polite"><b id="padName">All-rounder</b><small id="padNoteS"></small></div><button type="button" id="padNext" aria-label="Next paddle">&#9654;</button></div></div>
+      <div class="opt"><span class="lab" id="lView">View</span><div class="seg" id="segView" role="group" aria-labelledby="lView"><button type="button" data-v="0">Court</button><button type="button" data-v="1">First person</button></div><button class="gear" id="camBtn" type="button" aria-label="Camera settings" hidden><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 8h5l2-3h6l2 3h5v13H3z" fill="#fff"/><circle cx="13" cy="14" r="4.6" fill="#0f2a55"/><circle cx="13" cy="14" r="2" fill="#fff"/></svg></button></div>
+      <div class="opt"><span class="lab" id="lRun">Running</span><div class="seg" id="segRun" role="group" aria-labelledby="lRun"><button type="button" data-v="0">I run</button><button type="button" data-v="1">Runs for me</button></div></div>
+      <div class="opt"><span class="lab" id="lTo">Game to</span><div class="seg" id="segTo" role="group" aria-labelledby="lTo"><button type="button" data-v="11">11 points</button><button type="button" data-v="5">5, quick</button></div></div>
+      <p class="hint" id="padNote" role="status" hidden></p>
+      <p id="err" role="alert" hidden></p>
+      <div class="go"><button class="big" id="play" type="button">Play</button><button class="big alt shopb" id="shopStart" type="button">Shop<small><i class="coin"></i><span id="purseStart">0</span></small></button></div>
+      <div class="duo"><button class="big alt" id="howBtn" type="button">How to play</button><a class="big alt fb" id="fbStart" href="https://www.facebook.com/profile.php?id=61597619168941" target="_blank" rel="noopener">Follow FitMarino on Facebook</a></div>
+    </div>
+  </div>
+
+  <div class="screen" id="how" hidden>
+    <div class="card">
+      <h2>How to play</h2>
+      <h3>Controls</h3>
+      <ul class="rules">
+        <li><b>Left thumb, run:</b> push the thumbstick the way you want to go. Push it further to run faster, and let go to stop.</li>
+        <li><b>Right thumb, hit:</b> tap Dink, Drive or Lob when the ring round your player lights up. Holding the button works too, with less control.</li>
+        <li><b>Aim:</b> slide your thumb left or right on the hit button. With no slide, you hit to the open side.</li>
+        <li><b>Serve:</b> a ring slides along the far court. Push the thumbstick left or right to aim it. Tap Serve while it is green.</li>
+        <li><b>First person:</b> pick it under View to play from your player’s eyes. A ring closes on the ball and turns yellow when it is time to hit. The small map shows you in orange, the ball and where it lands, and an orange arrow shows which way to run.</li>
+        <li><b>Where to stand:</b> up to the Bosun, the Fitter and the Chief Cook, an orange spot shows a good place to meet the ball.</li>
+        <li><b>Camera:</b> with First person picked, tap the camera button beside it, or Camera on the pause screen. Set the height, the zoom, the tilt and how much the view turns with the ball. You see each change on the court behind.</li>
+        <li><b>Credits:</b> every match against the computer pays some, and winning against a harder rank pays more. Spend them in the shop on paddle designs, outfits and courts. They change only the look, and they never cost money.</li>
+        <li><b>Your character:</b> play as Yanjee or anyone in the crew. It changes how you look, not how you play. If you meet yourself, the far player wears other colours.</li>
+        <li><b>Opponents:</b> pick Deck, Engine or Galley, then use the arrows beside the rank. Each rank is harder than the one before it. Yanjee comes last, after the Captain and the Chief Engineer.</li>
+        <li><b>Paddles:</b> Power hits faster drives, but they are harder to keep in. Control puts dinks and lobs where you want them, but its drives are slower. Long reach gets to wider balls and is a little less exact. The All-rounder has no weak side.</li>
+        <li><b>Runs for me:</b> pick this on the first screen and your player runs to the ball. The thumbstick still takes over while you push it.</li>
+        <li><b>Keyboard:</b> arrow keys or WASD to run and aim, Space to serve and drive, K to dink, L to lob, P to pause.</li>
+        <li><b>Xbox controller:</b> left stick or d-pad to run and to aim the serve. A serves and drives, X dinks, Y lobs. Push the right stick left or right to aim a shot. Menu pauses. On these screens, A presses and B goes back.</li>
+      </ul>
+      <h3>Rules</h3>
+      <ul class="rules">
+        <li><b>Serve diagonally,</b> past the light blue kitchen. Landing in the kitchen or on its line is a fault, and you get one try.</li>
+        <li><b>Two bounces:</b> the serve must bounce, and so must the return. After that you can hit the ball out of the air.</li>
+        <li><b>The kitchen:</b> you can't hit the ball out of the air with your feet in the kitchen or on its line, or step in right after. You can go in for a ball that has bounced.</li>
+        <li><b>Scoring:</b> only the server scores. If the server loses the rally, the serve changes sides and no point is given. Win by 2.</li>
+        <li><b>Side to serve from:</b> the right when your score is even, the left when it is odd.</li>
+      </ul>
+      <button class="big" id="howBack" type="button">Got it</button>
+    </div>
+  </div>
+
+  <div class="screen" id="shop" hidden>
+    <div class="card">
+      <div class="till"><h2>Shop</h2><p><i class="coin"></i><b id="purse">0</b> credits</p></div>
+      <div class="seg" id="segShop" role="group" aria-label="What to look at"><button type="button" data-v="0">Paddles</button><button type="button" data-v="1">Outfits</button><button type="button" data-v="2">Courts</button></div>
+      <p class="hint" id="shopMsg" role="status"></p>
+      <div class="items"><button class="item" id="it0" type="button"><canvas class="thing" id="picIt0" aria-hidden="true"></canvas><span><b id="itn0"></b><small id="itt0"></small></span></button><button class="item" id="it1" type="button"><canvas class="thing" id="picIt1" aria-hidden="true"></canvas><span><b id="itn1"></b><small id="itt1"></small></span></button><button class="item" id="it2" type="button"><canvas class="thing" id="picIt2" aria-hidden="true"></canvas><span><b id="itn2"></b><small id="itt2"></small></span></button><button class="item" id="it3" type="button"><canvas class="thing" id="picIt3" aria-hidden="true"></canvas><span><b id="itn3"></b><small id="itt3"></small></span></button><button class="item" id="it4" type="button"><canvas class="thing" id="picIt4" aria-hidden="true"></canvas><span><b id="itn4"></b><small id="itt4"></small></span></button><button class="item" id="it5" type="button"><canvas class="thing" id="picIt5" aria-hidden="true"></canvas><span><b id="itn5"></b><small id="itt5"></small></span></button><button class="item" id="it6" type="button"><canvas class="thing" id="picIt6" aria-hidden="true"></canvas><span><b id="itn6"></b><small id="itt6"></small></span></button><button class="item" id="it7" type="button"><canvas class="thing" id="picIt7" aria-hidden="true"></canvas><span><b id="itn7"></b><small id="itt7"></small></span></button></div>
+      <button class="big" id="shopBack" type="button">Done</button>
+      <p class="fine">You earn credits by winning, and harder ranks pay more. They can't be bought with money. Extras change only how things look. Your credits and extras are kept on this device, so clearing your browser's data removes them.</p>
+    </div>
+  </div>
+
+  <div class="screen" id="cam" hidden>
+    <div class="card">
+        <h2>Camera</h2>
+        <div class="opt"><span class="lab" id="camHN">Height</span><div class="pick" id="camH" role="group" aria-labelledby="camHN"><button type="button" id="camHL" aria-label="Lower">&#9664;</button><div aria-live="polite"><b id="camHV"></b></div><button type="button" id="camHM" aria-label="Higher">&#9654;</button></div></div>
+        <div class="opt"><span class="lab" id="camZN">Zoom</span><div class="pick" id="camZ" role="group" aria-labelledby="camZN"><button type="button" id="camZL" aria-label="Wider">&#9664;</button><div aria-live="polite"><b id="camZV"></b></div><button type="button" id="camZM" aria-label="Closer">&#9654;</button></div></div>
+        <div class="opt"><span class="lab" id="camTN">Tilt</span><div class="pick" id="camT" role="group" aria-labelledby="camTN"><button type="button" id="camTL" aria-label="Look down">&#9664;</button><div aria-live="polite"><b id="camTV"></b></div><button type="button" id="camTM" aria-label="Look up">&#9654;</button></div></div>
+        <div class="opt"><span class="lab" id="camRN">Turning</span><div class="pick" id="camR" role="group" aria-labelledby="camRN"><button type="button" id="camRL" aria-label="Turn less">&#9664;</button><div aria-live="polite"><b id="camRV"></b></div><button type="button" id="camRM" aria-label="Turn more">&#9654;</button></div></div>
+        <div class="two"><button class="big alt" id="camReset" type="button">Reset</button><button class="big" id="camDone" type="button">Done</button></div>
+    </div>
+  </div>
+
+  <div class="screen" id="paused" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <button class="big" id="resume" type="button">Keep playing</button>
+      <button class="big alt" id="pCam" type="button" hidden>Camera</button>
+      <button class="big alt" id="pHow" type="button">How to play</button>
+      <button class="big alt" id="quit" type="button">End this game</button>
+    </div>
+  </div>
+
+  <div class="screen" id="over" hidden>
+    <div class="card">
+      <div class="top"><canvas class="pic" id="picOver" aria-hidden="true"></canvas><div><h2 id="oTitle">You win</h2>
+      <p id="oSub"></p>
+      <div class="fin"><span id="o0">11</span><em>to</em><span id="o1">0</span></div></div></div>
+      <p class="earn" role="status"><b id="oCred"></b> <span id="oWhy"></span></p>
+      <div class="stats" id="oStats"></div>
+      <p id="oTip"></p>
+      <div class="go"><button class="big" id="again" type="button">Play again</button><button class="big alt shopb" id="shopOver" type="button">Shop<small><i class="coin"></i><span id="purseOver">0</span></small></button></div>
+      <div class="duo"><button class="big alt" id="menu" type="button">Change opponent</button><a class="big alt fb" id="fbOver" href="https://www.facebook.com/profile.php?id=61597619168941" target="_blank" rel="noopener">Follow FitMarino on Facebook</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Shows a plain message if an old browser can't run the game. */
+window.addEventListener('error', function (e) {
+  if (window.pbReady) return;
+  var el = document.getElementById('err');
+  if (el) { el.hidden = false; el.textContent = 'This browser could not start the game. Please update it, then open this page again. (' + (e.message || 'script error') + ')'; }
+});
+</script>
+<script>
+/* ===================== THE MATCH: rules, ball and players. No drawing here. =====================
+   Units are feet and seconds. The net is at y = 0. You play the near half (y > 0), the computer the
+   far half. "Local" coordinates turn the court round for the far player: u = right hand, v = distance
+   from the net on the player's own side.
+   Rules follow USA Pickleball's 2026 rulebook for singles, side-out scoring. */
+var PB = (function () {
+  const G = 32.2, R = 0.12, KIT = 7, BASE = 22, HALF = 10, REACH = 3.4;
+  // How hard the computer plays, from 0 to 8. Steps in between are mixed from the two beside them.
+  // help: your swing is held until it is legal. guide: a spot shows where to stand, and you are warned when a ball is going out.
+  const LEVELS = [
+    { speed: 0.72, run: 8.6,  react: 0.40, q: 0.48, judge: 0.35, attack: 0.30, sweep: 2.7,  nerve: 0.035, bonus: 0.15 },
+    { speed: 0.77, run: 9.2,  react: 0.35, q: 0.57, judge: 0.45, attack: 0.34, sweep: 2.55, nerve: 0.030, bonus: 0.12 },
+    { speed: 0.82, run: 9.8,  react: 0.30, q: 0.66, judge: 0.55, attack: 0.38, sweep: 2.4,  nerve: 0.025, bonus: 0.08 },
+    { speed: 0.86, run: 10.4, react: 0.26, q: 0.74, judge: 0.65, attack: 0.42, sweep: 2.2,  nerve: 0.020, bonus: 0.05 },
+    { speed: 0.88, run: 10.6, react: 0.24, q: 0.77, judge: 0.71, attack: 0.46, sweep: 2.1,  nerve: 0.020, bonus: 0.04 },
+    { speed: 0.90, run: 10.8, react: 0.22, q: 0.80, judge: 0.78, attack: 0.51, sweep: 2.0,  nerve: 0.020, bonus: 0.03 },
+    { speed: 0.92, run: 11.0, react: 0.20, q: 0.83, judge: 0.84, attack: 0.55, sweep: 1.9,  nerve: 0.020, bonus: 0.01 },
+    { speed: 0.94, run: 11.2, react: 0.18, q: 0.86, judge: 0.90, attack: 0.60, sweep: 1.8,  nerve: 0.020, bonus: 0 },
+    { speed: 0.96, run: 11.5, react: 0.16, q: 0.89, judge: 0.94, attack: 0.64, sweep: 1.7,  nerve: 0.018, bonus: 0 }
+  ], TOP = LEVELS.length - 1;
+  // Your paddle. time: how long a shot takes to get there. over: how high it clears the net. loose: added error. tight: how far shots scatter. wide: how near the lines you can aim. arm: extra reach in feet.
+  const PADDLES = {
+    all: {},
+    power: { time: { drive: 0.72 }, over: { drive: 0.45 }, loose: { drive: 0.16, dink: 0.16, lob: 0.08 } },
+    control: { time: { drive: 1.16 }, wide: { dink: 1.25, lob: 1.15 }, loose: { dink: -0.15, lob: -0.1 }, tight: { dink: 0.4, lob: 0.5, drive: 0.7 } },
+    reach: { arm: 0.75, loose: { drive: 0.14, dink: 0.13, lob: 0.08 } }
+  };
+  function levelAt(n) {
+    n = Math.max(0, Math.min(TOP, +n || 0)); const i = Math.min(TOP - 1, Math.floor(n)), f = n - i, a = LEVELS[i], b = LEVELS[i + 1], o = { help: n < 2, guide: n <= 3 };
+    Object.keys(a).forEach(k => { o[k] = f === 0 ? a[k] : f === 1 ? b[k] : a[k] + (b[k] - a[k]) * f; }); return o;
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const netH = x => 34 / 12 + (2 / 12) * Math.min(1, Math.abs(x) / HALF);
+  const sgn = i => (i === 0 ? 1 : -1);
+
+  // Moves a ball by dt. Returns '' or 'net', 'cord', 'bounce'.
+  function stepBall(b, dt) {
+    const y0 = b.y, z0 = b.z, x0 = b.x;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    b.z += b.vz * dt - 0.5 * G * dt * dt; b.vz -= G * dt;
+    if ((y0 > 0) !== (b.y > 0) && y0 !== b.y) {
+      const k = y0 / (y0 - b.y), xn = x0 + (b.x - x0) * k, zn = z0 + (b.z - z0) * k, h = netH(xn);
+      if (Math.abs(xn) < 11) {
+        if (zn < h - 0.02) {
+          b.x = xn; b.y = y0 > 0 ? 0.15 : -0.15; b.z = Math.max(zn, R);
+          b.vx *= 0.15; b.vy *= -0.06; b.vz = Math.min(b.vz, 0) * 0.3;
+          return 'net';
+        }
+        if (zn < h + R) { b.vy *= 0.7; b.vx *= 0.8; b.vz = Math.max(b.vz, 2.5); return 'cord'; }
+      }
+    }
+    if (b.z < R && b.vz < 0) {
+      const g = z0 > b.z ? clamp((z0 - R) / (z0 - b.z), 0, 1) : 1;      // the exact spot, so line calls are fair
+      b.x = x0 + (b.x - x0) * g; b.y = y0 + (b.y - y0) * g;
+      b.z = R; b.vz = -b.vz * 0.74; b.vx *= 0.64; b.vy *= 0.64;
+      return 'bounce';
+    }
+    return '';
+  }
+
+  // Launch speed that lands on (tx, ty) after at least T seconds and clears the net by `over`.
+  function aimBall(b, tx, ty, T, over) {
+    let v = null;
+    for (; T < 2.6; T += 0.03) {
+      v = { vx: (tx - b.x) / T, vy: (ty - b.y) / T, vz: (R - b.z) / T + 0.5 * G * T };
+      const tn = b.y / (b.y - ty) * T;
+      const zn = b.z + v.vz * tn - 0.5 * G * tn * tn, xn = b.x + v.vx * tn;
+      if (zn >= netH(xn) + over) break;
+    }
+    return v;
+  }
+
+  function Match(o) {
+    const m = {
+      to: o.to || 11, level: levelAt(o.level), levelNo: o.level || 0,
+      auto: o.auto !== false, demo: !!o.demo, front: o.front || 0.7, paddle: PADDLES[o.paddle] || PADDLES.all, arm: 0, rnd: o.rnd || Math.random,
+      score: o.score ? o.score.slice() : [0, 0], server: o.server || 0,
+      phase: 'serve', t: 0, pt: 0, winner: -1, ev: [],
+      ball: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }, held: true,
+      n: 0, last: 0, bounced: 0, hitT: 0, netted: false,
+      stick: { x: 0, y: 0 }, intent: null, serveAim: 0,
+      stats: { longest: 0, rallies: 0, perfect: 0, lost: {} },
+      p: [0, 1].map(i => ({ i: i, x: 0, y: 0, vx: 0, vy: 0, swing: 9, swingSide: 1, plan: null, volleyT: -9, think: 0, stride: 0 }))
+    };
+    m.arm = (o.arm || REACH) + (m.paddle.arm || 0);
+    const gauss = () => { let s = 0; for (let k = 0; k < 6; k++) s += m.rnd(); return (s - 3) * 1.41; };
+    const best = levelAt(7), skill = i => (i === 0 && !m.demo) ? null : (m.demo ? best : m.level);
+    const need = () => m.n < 3 && m.bounced === 0;       // two-bounce rule: hits 2 and 3 wait for a bounce
+    const inKitchen = p => p.y * sgn(p.i) <= KIT + 0.05;  // the line belongs to the kitchen
+    const evt = (k, d) => { const e = d || {}; e.k = k; m.ev.push(e); };
+
+    m.evenSide = () => m.score[m.server] % 2 === 0;
+    m.need = need; m.inKitchen = inKitchen;
+
+    m.setup = function () {
+      const s = m.server, r = 1 - s, right = m.evenSide() ? 1 : -1;
+      m.phase = 'serve'; m.pt = 0; m.n = 0; m.bounced = 0; m.held = true; m.intent = null; m.netted = false; m.serveAim = 0;
+      const ps = m.p[s], pr = m.p[r];
+      ps.x = 3.6 * right * sgn(s); ps.y = 22.9 * sgn(s);
+      pr.x = 5 * right * sgn(r); pr.y = 23.6 * sgn(r);
+      m.p.forEach(p => { p.vx = p.vy = 0; p.plan = null; p.swing = 9; p.volleyT = -9; });
+      hold();
+      evt('ready', { server: s });
+    };
+    function hold() {
+      const s = sgn(m.server), p = m.p[m.server], b = m.ball;
+      b.x = p.x + 1.2 * s; b.y = p.y - 0.7 * s; b.z = 2.3; b.vx = b.vy = b.vz = 0;
+    }
+
+    // Where the ring is now, in feet from the net on the receiver's side.
+    m.sweepV = () => 14.6 - 10.2 * Math.cos(m.pt / m.level.sweep * Math.PI * 2 * 0.62);
+    m.serveTarget = () => {
+      const right = m.evenSide() ? 1 : -1;
+      return { u: -right * 5 + clamp(m.serveAim, -1, 1) * 3.6, v: m.sweepV() };
+    };
+    m.serveOk = v => v > KIT + R && v <= BASE + R;
+
+    m.serve = function (u, v, err) {           // u, v: where it should land, in the server's local terms
+      if (m.phase !== 'serve') return;
+      const s = sgn(m.server), b = m.ball, e = err || 0;
+      u += gauss() * (0.2 + e * 2.2); v += gauss() * (0.15 + e * 4.2);
+      const a = aimBall(b, u * s, -v * s, 1.02, 0.45);
+      b.vx = a.vx; b.vy = a.vy; b.vz = a.vz;
+      m.phase = 'rally'; m.held = false; m.n = 1; m.last = m.server; m.bounced = 0; m.hitT = m.t; m.netted = false;
+      m.p[m.server].swing = 0; m.p[m.server].swingSide = 1;
+      evt('hit', { who: m.server, type: 'serve', q: 1 });
+      afterHit(m.server);
+    };
+
+    function afterHit(i) {
+      m.p[i].plan = null;
+      const j = 1 - i, p = m.p[j], sk = skill(j);
+      p.think = m.t + (sk ? sk.react : 0.1);
+      p.plan = makePlan(j);
+    }
+
+    // Looks ahead along the ball's path and picks a spot to meet it.
+    m.predict = function () {
+      const b = Object.assign({}, m.ball), out = []; let k = m.bounced, land = null;
+      for (let t = 0; t < 3.4; t += 1 / 60) {
+        const e = stepBall(b, 1 / 60);
+        if (e === 'bounce') { k++; if (!land) land = { x: b.x, y: b.y, t: t }; if (k > 1) break; }
+        out.push({ t: t, x: b.x, y: b.y, z: b.z, vz: b.vz, k: k });
+      }
+      return { path: out, land: land };
+    };
+    function landsIn(l) { return !!l && Math.abs(l.x) <= HALF + R && Math.abs(l.y) <= BASE + R; }
+    m.landsIn = landsIn;
+    function makePlan(j) {
+      const s = sgn(j), p = m.p[j], sk = skill(j), f = m.predict(), run = sk ? sk.run : 13;
+      const lag = sk ? sk.react : 0.1;
+      let best = null, bc = 1e9;
+      for (let k = 0; k < f.path.length; k += 2) {
+        const q = f.path[k], v = q.y * s, u = q.x * s;
+        if (v < 0.4 || q.z > 6.8 || q.z < 0.6) continue;
+        const volley = q.k === 0;
+        if (volley && m.n < 3) continue;
+        if (volley && q.z < 1.4) continue;
+        const front = j === 0 ? m.front : 0.7, sv = Math.max(volley ? KIT + 0.55 : 1.4, v + front);
+        if (sv - v > front + 2.2 || sv - v > (j === 0 ? m.arm : REACH) - 0.5) continue;
+        const pu = p.x * s, side = Math.abs(pu - (u - 1.5)) <= Math.abs(pu - (u + 1.5)) + 0.8 ? 1 : -1;
+        const su = u - 1.5 * side, d = Math.hypot(pu - su, p.y * s - sv), late = d / run + lag * 0.6 - q.t;
+        const cost = (late > 0 ? 5 + late * 20 : 0) + d * 0.05 + Math.abs(q.z - 2.7) * 0.22 + q.t * 0.35 + (volley && q.z < 2.2 ? 0.5 : 0);
+        if (cost < bc) { bc = cost; best = { at: m.t + q.t, x: su * s, y: sv * s, volley: volley, bx: q.x, by: q.y, bz: q.z }; }
+      }
+      const out = !m.bounced && f.land && f.land.y * s > 0 && !landsIn(f.land);
+      if (best) { best.land = f.land; best.leave = !!(out && sk && m.rnd() < sk.judge); }
+      else best = { at: m.t + 9, x: p.x, y: p.y, none: true, land: f.land, leave: true };
+      return best;
+    }
+
+    const SHOT = {
+      drive: { v: 16.4, T: 0.86, over: 0.55, u: 7.6 },
+      dink:  { v: 4.4,  T: 0.72, over: 0.5,  u: 6.8 },
+      lob:   { v: 17.8, T: 1.95, over: 2,    u: 6.2 }
+    };
+    m.SHOT = SHOT;
+
+    // Player i strikes the ball. Checks the two volley rules first.
+    function strike(i, type, aim, q) {
+      const p = m.p[i], s = sgn(i), b = m.ball, S = SHOT[type], volley = m.bounced === 0;
+      p.swing = 0; p.swingSide = (b.x - p.x) * s >= -0.2 ? 1 : -1;
+      evt('hit', { who: i, type: type, q: q, volley: volley });
+      if (need()) return fault(i, 'twobounce');
+      if (volley && inKitchen(p)) return fault(i, 'kitchen');
+      if (volley) p.volleyT = m.t;
+      const v0 = b.y * s, other = m.p[1 - i];
+      let T = S.T, depth = S.v, over = S.over;
+      if (type === 'drive') {
+        T = clamp((v0 + depth) / 44, 0.42, 0.95);
+        if (b.z > 3.6 && v0 < 14) { T = clamp((v0 + 15) / 56, 0.36, 0.7); depth = 15; over = 0.35; }   // put-away
+      } else if (type === 'dink') T = clamp(0.5 + (v0 + depth) / 40, 0.66, 1.2);
+      else T = 1.55 + v0 * 0.02;
+      if (aim === null) aim = other.x * s > 0 ? -0.62 : 0.62;
+      const mine = i === 0 && !m.demo ? m.paddle : PADDLES.all, of = (k, none) => mine[k] && mine[k][type] !== undefined ? mine[k][type] : none;
+      T *= of('time', 1); over *= of('over', 1);
+      const e = clamp(1 - q + of('loose', 0), 0, 1), sc = of('tight', 1);
+      const u = aim * S.u * of('wide', 1) + gauss() * sc * (0.4 + e * 3.6), v = depth + gauss() * sc * (0.25 + e * (type === 'dink' ? 2.6 : 4.4));
+      const a = aimBall(b, u * s, -Math.max(1.6, v) * s, T, over);
+      const wob = (0.024 + e * 0.2) * sc;
+      a.vz *= 1 + gauss() * wob + wob * 0.35;
+      b.vx = a.vx; b.vy = a.vy; b.vz = a.vz;
+      m.n++; m.last = i; m.bounced = 0; m.hitT = m.t; m.netted = false;
+      if (i === 0 && q > 0.97) m.stats.perfect++;
+      afterHit(i);
+    }
+
+    // The rally ends: `who` broke a rule or missed.
+    function fault(who, why) {
+      if (m.phase !== 'rally') return;
+      const sv = m.server, point = who !== sv;
+      m.phase = 'point'; m.pt = 0; m.lostBy = who; m.intent = null;
+      m.stats.rallies++; m.stats.longest = Math.max(m.stats.longest, m.n);
+      if (who === 0) m.stats.lost[why] = (m.stats.lost[why] || 0) + 1;
+      if (point) {
+        m.score[sv]++;
+        if (m.score[sv] >= m.to && m.score[sv] - m.score[1 - sv] >= 2) m.winner = sv;
+      } else m.server = 1 - sv;
+      evt('end', { who: who, why: why, point: point, server: sv, serve: m.n === 1 });
+    }
+    m._fault = fault; m._strike = strike;
+
+    function onBounce() {
+      const b = m.ball, side = b.y > 0 ? 0 : 1, hitter = m.last, rec = 1 - hitter;
+      m.bounced++;
+      evt('bounce', { x: b.x, y: b.y });
+      if (m.phase !== 'rally') return;
+      if (m.bounced > 1) return fault(rec, m.n === 1 ? 'noreturn' : 'double');
+      if (side === hitter) return fault(hitter, 'net');
+      if (Math.abs(b.x) > HALF + R || Math.abs(b.y) > BASE + R) return fault(hitter, 'out');
+      if (m.n === 1) {
+        const v = Math.abs(b.y), u = b.x * sgn(hitter), want = m.evenSide() ? -1 : 1;
+        if (v <= KIT + R) return fault(hitter, 'short');
+        if (u * want < -R) return fault(hitter, 'wrongbox');
+      }
+    }
+
+    // ---- your buttons ----
+    m.press = function (type, aim) {
+      if (m.phase === 'serve') {
+        if (m.server === 0 && m.pt > 0.25) { const g = m.serveTarget(); m.serve(g.u, g.v, 0); }
+        return;
+      }
+      if (m.phase === 'rally') m.intent = { type: type, t: m.t, held: true, aim: aim === undefined ? null : aim };
+    };
+    m.release = function () { if (m.intent) m.intent.held = false; };
+
+    function reachable(p) {
+      const b = m.ball, s = sgn(p.i);
+      return b.y * s > 0 && b.z < 7.6 && b.z > 0.15 && Math.hypot(b.x - p.x, b.y - p.y) <= (p.i === 0 ? m.arm : REACH);
+    }
+    m.reachable = reachable;
+
+    function yourSwing() {
+      const k = m.intent; if (!k) return;
+      const p = m.p[0];
+      if (m.last !== 0 && reachable(p)) {
+        const b = m.ball, illegal = need() || (m.bounced === 0 && inKitchen(p));
+        const d = Math.hypot(b.x - p.x, b.y - p.y);
+        if (illegal && (m.level.help || (need() && d > 2.1))) return;          // a bounce is still to come, and the ball is not at the paddle yet
+        const away = (b.x - p.x) * b.vx + (b.y - p.y) * b.vy > 0;
+        const rising = m.bounced > 0 && b.z < 1.2 && b.vz > 0;
+        if (away || ((d < m.front + 1.4 || b.y > p.y - m.front - 0.4) && !rising)) {
+          const lead = m.t - k.t;
+          let q = lead <= 0.3 ? 1 : clamp(1 - (lead - 0.3) * 0.75, 0.6, 1);
+          if (away && lead < 0.03) q = 0.78;
+          const label = q >= 0.98 ? 'Perfect' : (away && lead < 0.03 ? 'Late' : (q < 0.8 ? 'Early' : ''));
+          if (d > m.arm - 0.7) q -= 0.12;
+          q = clamp(q + m.level.bonus - 0.03, 0, 1);
+          let aim = k.aim;
+          if (aim === null && !m.stick.pad && Math.abs(m.stick.x) > 0.3) aim = clamp(m.stick.x, -1, 1);
+          m.intent = null;
+          if (label) evt('timing', { text: label });
+          strike(0, k.type, aim, q);
+          return;
+        }
+      }
+      if (!k.held && m.t - k.t > 0.55) { m.intent = null; p.swing = 0; p.swingSide = 1; evt('whiff'); }
+    }
+
+    function brainSwing(i) {
+      const p = m.p[i], pl = p.plan, sk = skill(i), b = m.ball, s = sgn(i);
+      if (m.last === i || !pl || pl.leave) return;
+      if (m.t < pl.at - 0.01 || !reachable(p)) return;
+      if (need() || (m.bounced === 0 && inKitchen(p))) return;
+      const v = b.y * s, r = m.rnd(), d = Math.hypot(b.x - p.x, b.y - p.y), o = m.p[1 - i];
+      let type;
+      if (b.z > 3.3 && v < 14 && m.rnd() < sk.attack) type = 'drive';
+      else if (m.n === 1) type = 'drive';
+      else if (m.n === 2) type = r < 0.55 ? 'dink' : 'drive';
+      else if (v < 11) type = r < 0.74 ? 'dink' : (r < 0.84 ? 'lob' : 'drive');
+      else type = r < 0.5 ? 'drive' : (r < 0.9 ? 'dink' : 'lob');
+      const open = o.x * s > 0 ? -1 : 1;
+      const aim = m.rnd() < 0.25 + sk.attack * 0.6 ? open * (0.45 + m.rnd() * 0.5) : (m.rnd() * 1.5 - 0.75);
+      // nerves: a long rally makes the computer less exact
+      let q = sk.q - clamp((m.n - 5) * sk.nerve, 0, 0.4) + (m.rnd() - 0.5) * 0.16 - (d > 2.6 ? 0.1 : 0) - (Math.hypot(p.vx, p.vy) > 6 ? 0.07 : 0);
+      strike(i, type, aim, clamp(q, 0.2, 1));
+    }
+
+    // Where a player waits between shots: back until the two bounces are done, then up at the kitchen line.
+    function readySpot(i) {
+      const s = sgn(i), o = m.p[1 - i];
+      const back = m.n === 1 || (m.n === 2 && m.last !== i);
+      const v = back ? (i === m.server ? 23 : 23.4) : 8;
+      return { x: clamp(o.x * 0.25 + m.ball.x * 0.12, -3, 3), y: v * s };
+    }
+
+    function move(p, dt) {
+      const i = p.i, s = sgn(i), sk = skill(i);
+      let tx = 0, ty = 0, sp = sk ? sk.run : 13;
+      const st = m.stick, sm = Math.hypot(st.x, st.y);
+      const aimingKeys = m.intent && m.auto && st.keys;
+      if (!sk && sm > 0.15 && !aimingKeys) { const k = Math.min(1, sm) / sm; sp = 17; tx = st.x * k * sp; ty = st.y * k * sp; }
+      else if (sk || m.auto) {
+        let g = null;
+        const pl = p.plan;
+        if (m.phase === 'rally' && m.last !== i && pl && m.t >= p.think && !(pl.leave && !pl.none)) g = pl;
+        else if (m.phase === 'rally') g = readySpot(i);
+        if (g) {
+          let gy = g.y;
+          if (m.t - p.volleyT < 0.6) gy = Math.max(KIT + 0.5, gy * s) * s;
+          const dx = g.x - p.x, dy = gy - p.y, d = Math.hypot(dx, dy);
+          if (d > 0.05) { const w = Math.min(sp, d * 9); tx = dx / d * w; ty = dy / d * w; }
+        }
+      }
+      if (m.phase !== 'rally' && !(m.phase === 'serve' && i === 0 && !sk && m.server === 1)) { tx = ty = 0; }
+      const a = Math.min(1, dt * 14);
+      p.vx += (tx - p.vx) * a; p.vy += (ty - p.vy) * a;
+      p.x = clamp(p.x + p.vx * dt, -14, 14);
+      let v = (p.y + p.vy * dt) * s;
+      v = clamp(v, 1.3, 26.5);
+      if (m.t - p.volleyT < 0.5 && m.phase === 'rally' && v <= KIT + 0.05) {
+        if (sk || m.auto && sm <= 0.15 || m.level.help) v = Math.max(v, Math.min(p.y * s, KIT + 0.3));
+        else { p.y = v * s; return fault(i, 'momentum'); }
+      }
+      p.y = v * s;
+      p.stride += Math.hypot(p.vx, p.vy) * dt;
+      p.swing += dt;
+    }
+
+    m.step = function (dt) {
+      m.t += dt; m.pt += dt;
+      if (m.phase === 'over') return;
+      m.p.forEach(p => move(p, dt));
+      if (m.phase === 'serve') {
+        hold();
+        if (skill(m.server) && m.pt > 1.5) {
+          const sk = skill(m.server), right = m.evenSide() ? 1 : -1;
+          m.serve(-right * (2.6 + m.rnd() * 5), 15.5 + m.rnd() * 2.2, 1 - sk.q);
+        }
+        return;
+      }
+      if (m.phase === 'rally') {
+        if (skill(0)) brainSwing(0); else yourSwing();
+        if (m.phase === 'rally') brainSwing(1);
+      }
+      const e = stepBall(m.ball, dt);
+      if (e === 'net') { m.netted = true; evt('net'); }
+      else if (e === 'cord') {
+        evt('cord');
+        const j = 1 - m.last; if (m.phase === 'rally') m.p[j].plan = makePlan(j);
+      } else if (e === 'bounce') onBounce();
+      if (m.phase === 'rally' && m.t - m.hitT > 6) fault(1 - m.last, 'double');
+      if (m.phase === 'point' && m.pt > 2.3) {
+        if (m.winner >= 0) { m.phase = 'over'; evt('over'); } else m.setup();
+      }
+    };
+    m.setup();
+    return m;
+  }
+  return { Match: Match, PADDLES: PADDLES, LEVELS: LEVELS, levelAt: levelAt, stepBall: stepBall, aimBall: aimBall, netH: netH, KIT: KIT, BASE: BASE, HALF: HALF, REACH: REACH, R: R };
+})();
+</script>
+<script>
+{
+/* ===================== THE SCREEN: drawing, sound, buttons ===================== */
+const $ = id => document.getElementById(id);
+const game = $('game'), cv = $('cv'); let c = cv.getContext('2d');
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C = { deck: '#2f7a63', apron: '#276a56', court: '#1f5fae', court2: '#1b559e', kit: '#6cc3e0', kit2: '#5db4d2', line: '#ffffff', ball: '#e4ff3c', ink: '#16142b' };
+const FONT = '"Baloo 2",system-ui,sans-serif';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const KEY = 'fitmarino-pickleball';
+const store = {
+  get: k => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+};
+let W = 0, H = 0, dpr = 1, cam = null, sideCam = null, bg = null, cap = 2;
+
+// ---------- Camera: behind and above your player ----------
+function camera(w, h) {
+  const top = h < 480 ? 58 : (h < 600 ? 138 : 165), bottom = h < 480 ? 64 : 205;       // room for the score and the buttons
+  const availH = Math.max(140, h - top - bottom), availW = w;
+  let best = null;
+  for (let ht = 9; ht <= 60; ht += 1) {
+    const dist = 17, pitch = Math.atan2(ht, 22 + dist + 2);
+    const sp = Math.sin(pitch), cp = Math.cos(pitch);
+    const raw = (x, y, z) => {                       // x right, y toward the camera, z up
+      const dy = (22 + dist) - y, dz = z - ht, depth = dy * cp - dz * sp, up = dy * sp + dz * cp;
+      return { x: x / depth, y: -up / depth, k: 1 / depth };
+    };
+    const a = raw(12.2, 22, 0), f1 = raw(0, -22, 0), n1 = raw(0, 22, 0);
+    const f = Math.min(availW / (2 * a.x), availH / (n1.y - f1.y));
+    const used = f * (n1.y - f1.y) / availH;
+    const score = Math.abs(1 - used) + Math.abs(1 - f * 2 * a.x / Math.min(availW, h * 0.95)) + ht * 0.002;
+    if (!best || score < best.score) best = { score: score, raw: raw, f: f, oy: h - bottom - f * n1.y };
+  }
+  const b = best;
+  return (x, y, z) => { const q = b.raw(x, y, z || 0); return { x: w / 2 + q.x * b.f, y: b.oy + q.y * b.f, k: q.k * b.f }; };
+}
+
+function poly(g, pts, fill) {
+  if (!trace(g, pts)) return;
+  g.fillStyle = fill; g.fill();
+}
+// Outlines a shape given in court feet. In first person, the part behind the eye is cut away first.
+function trace(g, pts) {
+  if (cam === eyeCam) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], da = eyeDepth(a[0], a[1]), db = eyeDepth(b[0], b[1]);
+      if (da >= NEAR) out.push(a);
+      if ((da >= NEAR) !== (db >= NEAR)) { const u = (NEAR - da) / (db - da); out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * u]); }
+    }
+    if (out.length < 3) return false;
+    pts = out;
+  }
+  g.beginPath();
+  for (let i = 0; i < pts.length; i++) { const q = cam(pts[i][0], pts[i][1], pts[i][2] || 0); if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); }
+  g.closePath(); return true;
+}
+const flat = (g, x0, y0, x1, y1, fill) => poly(g, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], fill);
+
+function paintBackground() {
+  cam = sideCam;
+  bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
+  const g = bg.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // sea to the true horizon, and sky above it when the view is low enough to see it
+  const hor = cam(0, -4000, 0).y; let gr;
+  if (hor > 0) {
+    gr = g.createLinearGradient(0, 0, 0, hor); gr.addColorStop(0, C.sky[0]); gr.addColorStop(1, C.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, W, hor + 1);
+    g.fillStyle = C.sun; g.beginPath(); g.arc(W * .7, hor - 16, 22, 0, 7); g.fill();
+  }
+  const top = Math.max(0, hor); gr = g.createLinearGradient(0, top, 0, H); gr.addColorStop(0, C.sea[0]); gr.addColorStop(.35, C.sea[1]); gr.addColorStop(1, C.sea[2]); g.fillStyle = gr; g.fillRect(0, top, W, H - top);
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  g.lineCap = 'round';
+  for (let i = 0; i < 260; i++) {
+    const x = (rnd() - .5) * 190, y = 40 - rnd() * 210, q = cam(x, y, 0); if (q.y < top + 2) continue;
+    const w = (1.4 + rnd() * 3) * q.k; g.strokeStyle = rnd() < .5 ? 'rgba(255,255,255,.34)' : 'rgba(10,60,95,.3)'; g.lineWidth = Math.max(1, .16 * q.k);
+    g.beginPath(); g.moveTo(q.x - w, q.y); g.quadraticCurveTo(q.x - w / 2, q.y - .5 * q.k, q.x, q.y); g.quadraticCurveTo(q.x + w / 2, q.y + .5 * q.k, q.x + w, q.y); g.stroke();
+  }
+  // the ship's foredeck: foam, hull, deck
+  const BW = 15.2, BY = -27, BL = 19;                       // half width, where the bow starts to narrow, how long it is
+  const hull = d => {
+    const w = BW + d, pts = [[-w, 39.5], [-w, BY]];
+    for (let i = 1; i <= 24; i++) { const a = i / 24 * Math.PI; pts.push([-w * Math.cos(a), BY - (BL + d) * Math.pow(Math.sin(a), 0.85)]); }
+    pts.push([w, 39.5]); return pts;
+  };
+  poly(g, hull(3.4), 'rgba(255,255,255,.55)'); poly(g, hull(2.1), '#eaf6fa'); poly(g, hull(1.1), NV); poly(g, hull(.35), '#f4f6fa'); poly(g, hull(0), C.deck);
+  g.save(); g.globalAlpha = .13;
+  for (let y = -44; y < 40; y += 6) { const w = (BW - .2) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(0, y - BY) / BL, 2))); flat(g, -w, y, w, y + .18, '#04121f'); }
+  g.restore();
+  // rail round the edge
+  const edge = hull(-.35), rail = z => { g.beginPath(); edge.forEach((p, i) => { const q = cam(p[0], p[1], z); if (i) g.lineTo(q.x, q.y); else g.moveTo(q.x, q.y); }); g.stroke(); };
+  const posts = []; for (let i = 1; i < edge.length; i++) { const p = edge[i - 1], q = edge[i], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 6)); for (let j = 0; j < n; j++) posts.push([p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]); }
+  g.strokeStyle = '#fff'; posts.forEach(p => { const a = cam(p[0], p[1], 0), b = cam(p[0], p[1], 3.4); g.lineWidth = Math.max(1.2, .2 * a.k); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+  g.lineWidth = 1.4; rail(1.7); g.lineWidth = 2.6; rail(3.4);
+  // foremast, winch, containers, life rings
+  const box = (x, y, w, d, h, a, b, t) => { poly(g, [[x, y, 0], [x + w, y, 0], [x + w, y, h], [x, y, h]], a); poly(g, [[x, y, h], [x + w, y, h], [x + w, y - d, h], [x, y - d, h]], t); if (x > 0) poly(g, [[x, y, 0], [x, y - d, 0], [x, y - d, h], [x, y, h]], b); else poly(g, [[x + w, y, 0], [x + w, y - d, 0], [x + w, y - d, h], [x + w, y, h]], b);
+    g.strokeStyle = 'rgba(4,18,31,.25)'; g.lineWidth = 1; for (let i = 1; i < 9; i++) { const p = cam(x + w * i / 9, y, .3), q = cam(x + w * i / 9, y, h - .3); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } };
+  const m0 = cam(0, -41, 0), m1 = cam(0, -41, 15), mk = m0.k; g.lineCap = 'butt';
+  g.strokeStyle = '#f4f6fa'; g.lineWidth = 1.1 * mk; g.beginPath(); g.moveTo(m0.x, m0.y); g.lineTo(m1.x, m1.y); g.stroke(); g.strokeStyle = '#c3ccd8'; g.lineWidth = .35 * mk; g.beginPath(); g.moveTo(m0.x + .35 * mk, m0.y); g.lineTo(m1.x + .35 * mk, m1.y); g.stroke();
+  g.strokeStyle = '#f4f6fa'; g.lineWidth = .6 * mk; g.beginPath(); g.moveTo(m1.x - 3.4 * mk, m1.y + 4 * mk); g.lineTo(m1.x + 3.4 * mk, m1.y + 4 * mk); g.stroke();
+  box(-9.4, -30.5, 6, 4, 3.6, '#f26b1d', '#c9520f', '#ff9a5c'); box(3.4, -30.5, 6, 4, 3.6, '#2463a8', '#184a80', '#5f97d0');
+  [-14.9, 14.9].forEach(x => [-24, -4, 14].forEach(y => { const q = cam(x, y, 2.4), r = 1.05 * q.k; g.lineWidth = r * .62; g.strokeStyle = INK; g.beginPath(); g.arc(q.x, q.y, r * .8, 0, 7); g.stroke(); g.lineWidth = r * .48; g.strokeStyle = OR; g.beginPath(); g.arc(q.x, q.y, r * .8, 0, 7); g.stroke(); g.strokeStyle = '#fff'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(q.x, q.y, r * .8, i * 1.571 + .55, i * 1.571 + 1.02); g.stroke(); } }));
+  // court
+  flat(g, -12.6, -26, 12.6, 40, C.apron);
+  flat(g, -10, -22, 10, 22, C.court); flat(g, -10, 14.5, 10, 22, C.court2); flat(g, -10, -22, 10, -14.5, C.court2);
+  flat(g, -10, -7, 10, 7, C.kit); flat(g, -10, -7, 10, 0, C.kit2);
+  const lw = 0.17, L = (a, b, d, e) => flat(g, a, b, d, e, C.line);
+  L(-10, -22, 10, -22 + lw * 2); L(-10, 22 - lw * 2, 10, 22);
+  L(-10, -22, -10 + lw * 2, 22); L(10 - lw * 2, -22, 10, 22);
+  L(-10, -7 - lw, 10, -7 + lw); L(-10, 7 - lw, 10, 7 + lw);
+  L(-lw, -22, lw, -7); L(-lw, 7, lw, 22);
+  // the word painted on the court, squashed to lie flat
+  const a = cam(0, 5.2, 0), b = cam(0, 2.6, 0), sq = (a.y - b.y) / (2.6 * a.k);
+  g.save(); g.translate(a.x, (a.y + b.y) / 2); g.scale(1, sq); g.fillStyle = C.word;
+  g.font = '800 ' + (3 * a.k) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Kitchen', 0, 0); g.restore();
+}
+
+function layout(force) {
+  const w = game.clientWidth, h = game.clientHeight;
+  if (!w || !h) return;
+  // An address bar sliding away must not make the picture grow and shrink: small height gains are ignored.
+  if (!force && w === W && h >= H && h - H < 130) return;
+  W = w; H = h; dpr = Math.min(cap, window.devicePixelRatio || 1);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  sideCam = camera(W, H); paintBackground(); fpLayout();
+}
+
+// ---------- Drawing ----------
+function ell(x, y, rx, ry, col) { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, Math.PI * 2); c.fill(); }
+function limb(pts, w, col, cap) {
+  c.lineCap = cap || 'round'; c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = col;
+  c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.stroke();
+}
+function groundRing(x, y, r, col, w, fill) {
+  const pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r, 0.02]); }
+  if (!trace(c, pts)) return;
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (col) { c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+}
+
+// ---------- Yanjee and the crew, drawn from the FitMarino mascot (art is 600 x 668 units, feet at the bottom) ----------
+const P = s => new Path2D(s);
+const A = {
+  band: P('M 184 184 L 180 116 Q 300 92 420 116 L 416 184 Q 300 160 184 184 Z'),
+  face: P('M 183.8 236 C 183.8 71 416.2 71 416.2 236 C 416.2 304.6 355.4 365.4 300 373.3 C 244.6 365.4 183.8 304.6 183.8 236 Z'),
+  nape: P('M 176 180 L 172 262 Q 178 300 204 318 L 214 300 L 226 332 L 244 312 L 258 346 L 280 322 L 300 352 L 320 322 L 342 346 L 356 312 L 374 332 L 386 300 L 396 318 Q 422 300 428 262 L 424 180 Z'),
+  hairBack: P('M 170.6 172.6 L 165.4 243.9 L 186.5 212.2 L 197 251.8 L 215.5 201.7 L 379.2 201.7 L 400.3 251.8 L 413.5 212.2 L 434.6 243.9 L 429.4 172.6 Z'),
+  fringe: P('M 234 196.4 L 247.2 241.3 L 265.7 201.7 L 286.8 236 L 302.6 199 L 323.8 238.6 L 339.6 201.7 L 355.4 230.7 L 368.6 196.4 Z'),
+  cap: P('M 168 172.6 C 162.7 38 437.3 38 432 172.6 Q 300 148.9 168 172.6 Z'),
+  capBack: P('M 168 180 C 162.7 38 437.3 38 432 180 Q 300 204 168 180 Z'),
+  brim: P('M 173.3 170 Q 300 141 426.7 170 Q 392.4 196.4 300 199 Q 207.6 196.4 173.3 170 Z'),
+  helmet: P('M 160 178 C 156 26 444 26 440 178 Q 300 200 160 178 Z'),
+  officer: P('M 176 176 L 172 128 C 120 108 150 58 300 52 C 450 58 480 108 428 128 L 424 176 Q 300 152 176 176 Z'),
+  mouth: P('M 273.6 325.8 Q 300 328.4 326.4 325.8 Q 321.1 352.2 300 353.5 Q 278.9 352.2 273.6 325.8 Z'),
+  teeth: P('M 277.6 327.1 Q 300 332.4 322.4 327.1 L 319.8 333.7 Q 300 337.6 280.2 333.7 Z'),
+  torso: P('M 256 402 Q 300 392 344 402 Q 350 459 326 516 L 274 516 Q 250 459 256 402 Z'),
+  pants: P('M 253.1 502.7 L 346.9 502.7 L 345 535 Q 300 554 255 535 Z'),
+  collarL: P('M 267.7 396.3 L 300 434.3 L 288.6 394.4 Z'), collarR: P('M 332.3 396.3 L 300 434.3 L 311.4 394.4 Z'),
+  collarB: P('M 264 402 Q 300 384 336 402 L 330 416 Q 300 406 270 416 Z'),
+  neck: P('M 282.9 302.5 L 282.9 414 L 317.1 414 L 317.1 302.5'),
+  shoe: P('M -20 -10 Q -22 -26 -4 -26 L 10 -22 Q 30 -16 38 -2 Q 42 10 30 12 L -18 12 Q -26 10 -20 -10 Z'),
+  heel: P('M -19 -12 Q -18 -27 0 -27 Q 18 -27 19 -12 L 21 12 L -21 12 Z'),
+  lid: P('M 278.9 249.2 Q 249.8 220.2 220.8 245.2'), brow: P('M 227.4 214.9 Q 249.8 204.3 271 212.2'), wink: P('M 226 265 Q 250 246 274 265'),
+  tache: P('M 300 312 Q 276 300 252 322 Q 276 332 300 322 Q 324 332 348 322 Q 324 300 300 312 Z'),
+  beard: P('M 186 262 C 190 316 246 368 300 376 C 354 368 410 316 414 262 Q 392 300 360 304 Q 330 300 300 306 Q 270 300 240 304 Q 208 300 186 262 Z')
+};
+const OR = '#f26b1d', NV = '#0f2a55', INK = '#16142b', REF = '#d9dee8', GOLD = '#e8b923';
+// ---------- Your paddles: how they play is in PB.PADDLES, how they look and read is here ----------
+const PADDLES = [
+  { id: 'all', name: 'All-rounder', note: 'Balanced', look: { pad: '#fff', edge: NV, shape: '', mark: 'badge' } },
+  { id: 'power', name: 'Power', note: 'Fast drives, less control', look: { pad: '#d8322a', edge: '#4a0f0c', shape: '', mark: 'bolt' } },
+  { id: 'control', name: 'Control', note: 'Exact dinks, slow drives', look: { pad: '#1f9e8f', edge: '#0d4f47', shape: 'round', mark: 'dots' } },
+  { id: 'reach', name: 'Long reach', note: 'Wider reach, less exact', look: { pad: '#58b6e8', edge: '#173f7a', shape: 'long', mark: 'stripes' } }
+];
+const paddle = () => PADDLES.filter(p => p.id === S.paddle)[0] || PADDLES[0];
+// ---------- The crew you can play against ----------
+// To add a rank, add a line in its group, easiest first: a name for saving, what it is called, how hard it is (0 to 8, halves are fine) and its look.
+// Yanjee has no look here, because that one is the mascot's own.
+const suit = (main, shade, hat, more) => Object.assign({ suit: main, shade: shade, leg: main, collar: '#f4f6fa', cuff: '#f4f6fa', belt: '#1b2d55', skin: '#d9a273', hair: '#1d1b2e', hat: 'helmet', cap: hat, seam: 'rgba(22,20,43,.22)', brim: hat, shoe: '#30343f', sole: '#8d95a8', pad: hat, edge: shade }, more);
+const shirt = more => Object.assign({ suit: '#f6f7f9', shade: '#cdd3dc', leg: '#1b2d55', collar: '#f6f7f9', cuff: '#f6f7f9', belt: '#16142b', skin: '#dba97e', hair: '#1d1b2e', hat: 'officer', cap: '#f7f8fa', seam: '#c9ced6', brim: INK, shoe: '#22222b', sole: '#4a4a55', plain: true, tie: INK, pad: '#1b2d55', edge: GOLD }, more);
+const PURPLE = '#6a2c91';                                     // the colour between an engineer's gold stripes
+const DEPTS = [
+  { name: 'Deck', best: 'on deck', ranks: [
+    ['cadet', 'Cadet', 0, suit('#3f8fd0', '#2b6da5', '#ffd23f', { skin: '#e7b88c', hair: '#5a3320', seam: '#d9a916', brim: '#e8b923', sole: '#ffd23f', edge: '#7a5a00' })],
+    ['os', 'Ordinary Seaman', 1, suit('#c8453c', '#98302a', '#58b6e8', { skin: '#c48a5c', collar: '#7d1c10', cuff: '#7d1c10', brim: '#3f9bcf' })],
+    ['ab', 'Able Seaman', 2, suit('#2a9187', '#1d6a63', '#ff9f3a', { skin: '#8f5a38', hair: '#17131a', collar: '#123f3b', cuff: '#123f3b', belt: '#123f3b', brim: '#e0831f' })],
+    ['bosun', 'Bosun', 3, suit('#7a8b3c', '#5c6a2a', '#ffffff', { collar: '#2c3216', cuff: '#2c3216', belt: '#2c3216', skin: '#a86b43', hair: '#17131a', seam: '#c9ced6', brim: '#d9dee8', shoe: '#2a2320', sole: '#6b4a2f', tache: true, pad: '#e2483a', edge: '#7a1710' })],
+    ['third-officer', 'Third Officer', 4, shirt({ bars: 1, skin: '#e7b88c', hair: '#6b3d1f', pad: '#1f9e8f', edge: '#0d4f47' })],
+    ['second-officer', 'Second Officer', 5, shirt({ bars: 2, suit: '#274a86', shade: '#1b3563', cuff: '#1b3563', tie: '#f6f7f9', skin: '#c48a5c', pad: '#f6c945', edge: '#7a5a00' })],
+    ['chief-officer', 'Chief Officer', 6, shirt({ bars: 3, suit: '#23263a', shade: '#171929', leg: '#23263a', cuff: GOLD, tie: '#f6f7f9', skin: '#a86b43', hair: '#3a2a22', tache: true, pad: '#e2483a', edge: '#7a1710' })],
+    ['captain', 'Captain', 7, shirt({ bars: 4, hair: '#8c919c', beard: true })],
+    ['yanjee', 'Yanjee', 8]
+  ] },
+  { name: 'Engine', best: 'in the engine room', ranks: [
+    ['engine-cadet', 'Engine Cadet', 0, suit('#b9c0cc', '#8f97a6', '#ffd23f', { ears: '#e2483a', skin: '#e7b88c', hair: '#3a2415', collar: PURPLE, cuff: PURPLE, belt: PURPLE })],
+    ['wiper', 'Wiper', 1, suit('#8a5a3a', '#684127', '#7cc24a', { ears: '#30343f', skin: '#c48a5c', collar: '#3d2516', cuff: '#3d2516', belt: '#3d2516', rag: '#ffffff' })],
+    ['oiler', 'Oiler', 2, suit('#3a6b45', '#294d32', '#ffd23f', { ears: '#30343f', skin: '#a86b43', collar: '#16301c', cuff: '#16301c', belt: '#16301c', rag: '#e2483a' })],
+    ['fitter', 'Fitter', 3, suit('#4b5263', '#353a48', '#e2483a', { ears: '#ffd23f', skin: '#d9a273', hair: '#2a1a12', collar: '#1d2029', cuff: '#1d2029', belt: '#8a5a3a', tache: true })],
+    ['electrician', 'Electrician', 3.5, suit('#e3b62c', '#b58d14', '#2f6fd0', { ears: '#30343f', skin: '#8f5a38', hair: '#17131a', collar: '#16142b', cuff: '#16142b', belt: '#16142b', bolt: true })],
+    ['fourth-engineer', 'Fourth Engineer', 4, suit('#f1f2f5', '#c6ccd6', '#3fae6a', { ears: '#30343f', bars: 1, bar: PURPLE, skin: '#e7b88c', hair: '#6b3d1f', collar: PURPLE, cuff: PURPLE })],
+    ['third-engineer', 'Third Engineer', 5, suit('#c9b28a', '#a08a63', '#ffffff', { ears: '#e2483a', bars: 2, bar: PURPLE, skin: '#c48a5c', collar: PURPLE, cuff: PURPLE, belt: '#4a3a22', pad: '#3fae6a', edge: '#1c5b34', brim: '#d9dee8' })],
+    ['second-engineer', 'Second Engineer', 6, suit('#7b4aa0', '#593376', '#ffffff', { ears: '#ffd23f', bars: 3, bar: '#3c1457', skin: '#a86b43', hair: '#3a2a22', tache: true, collar: '#3c1457', cuff: '#3c1457', belt: '#3c1457', pad: '#ffd23f', edge: '#7a5a00', brim: '#d9dee8' })],
+    ['chief-engineer', 'Chief Engineer', 7, shirt({ bars: 4, bar: PURPLE, tie: PURPLE, leg: '#3c1457', skin: '#c48a5c', hair: '#5b5f6b', beard: true, band: PURPLE, pad: PURPLE })],
+    ['yanjee-engine', 'Yanjee', 8]
+  ] },
+  { name: 'Galley', best: 'in the galley', ranks: [
+    ['messman', 'Messman', 1, suit('#f6f7f9', '#cdd3dc', '#2a9187', { hat: 'cap', leg: '#30343f', plain: true, tie: '#2a9187', apron: '#2a9187', collar: '#2a9187', cuff: '#f6f7f9', skin: '#c48a5c', brim: '#1d6a63' })],
+    ['chief-cook', 'Chief Cook', 3, suit('#ffffff', '#d5dae3', '#ffffff', { hat: 'cook', leg: '#5a6072', plain: true, apron: '#e9edf3', collar: '#e2483a', cuff: '#ffffff', skin: '#d9a273', hair: '#3a2415', tache: true, buttons: true, pad: '#e2483a', edge: '#7a1710' })]
+  ] }
+];
+const RANKS = [], CREW = {
+  yanjee: { suit: OR, shade: '#c9520f', leg: OR, collar: NV, cuff: NV, belt: NV, skin: '#d9a273', hair: '#1d1b2e', hat: 'cap', cap: NV, seam: '#0a1d3d', brim: OR, shoe: '#fff', sole: OR, badge: true, pad: '#fff', edge: NV, mark: 'badge' }
+};
+DEPTS.forEach((d, n) => d.ranks.forEach((r, i) => { if (r[3]) CREW[r[0]] = r[3]; RANKS.push({ id: r[0], look: r[3] ? r[0] : 'yanjee', name: r[1], the: (r[3] ? 'The ' : '') + r[1], at: r[2], dept: n, i: i, of: d.ranks.length }); }));
+// Who you can be: Yanjee, or anybody in the crew. It changes the look and the name, never how you play.
+const CHARS = [{ id: 'yanjee', name: 'Yanjee' }].concat(RANKS.filter(r => r.look !== 'yanjee'));
+const myself = () => CHARS.filter(k => k.id === S.me)[0] || CHARS[0];
+// ---------- Extras: looks that credits unlock ----------
+// Credits are earned by winning and can't be bought. Nothing here changes how anyone plays.
+// To add one, add a line: a name for saving, what it is called, its price in credits, and its look. New ones go at the end.
+const COURT0 = { deck: C.deck, apron: C.apron, court: C.court, court2: C.court2, kit: C.kit, kit2: C.kit2, sky: ['#2f86c9', '#ffe0b0'], sea: ['#4db7cf', '#1f8bb0', '#0f5f88'], sun: '#fff4d2', isle: '#6b9fb5', word: 'rgba(15,42,85,.55)' };
+Object.assign(C, COURT0);
+const EXTRAS = {
+  skin: [
+    ['', 'Standard', 0, null],
+    ['wave', 'Wave', 80, { pad: '#e9f6fb', edge: '#0f5f88', mark: 'wave' }],
+    ['anchor', 'Anchor', 100, { pad: '#0f2a55', edge: '#f26b1d', mark: 'anchor' }],
+    ['mango', 'Mango', 140, { pad: '#fff3cf', edge: '#2f7a3a', mark: 'mango' }],
+    ['compass', 'Compass', 200, { pad: '#f4ead0', edge: '#7a4a1e', mark: 'compass' }],
+    ['night', 'Night sky', 260, { pad: '#1a1b3f', edge: '#8f7be8', mark: 'night' }],
+    ['gold', 'Gold star', 500, { pad: '#e8b923', edge: '#7a5a00', mark: 'star' }]
+  ],
+  fit: [
+    ['', 'Own clothes', 0, null],
+    ['hivis', 'Hi-vis', 80, { suit: '#c6ee2d', shade: '#9fc416', leg: '#c6ee2d', collar: '#30343f', cuff: '#30343f', belt: '#30343f', cap: '#ff7a1a', brim: '#d95f0c' }],
+    ['stripes', 'Sailor stripes', 120, { suit: '#f6f7f9', shade: '#d5dbe6', leg: '#1c3f7c', collar: '#1c3f7c', cuff: '#1c3f7c', belt: '#16142b', cap: '#1c3f7c', brim: '#122c5a', print: 'stripes' }],
+    ['island', 'Island shirt', 160, { suit: '#1fa3a0', shade: '#178582', leg: '#e9d9a8', collar: '#178582', cuff: '#178582', belt: '#8a5a3a', cap: '#e9d9a8', brim: '#cdb978', print: 'flowers' }],
+    ['midnight', 'Midnight', 220, { suit: '#20243a', shade: '#161929', leg: '#20243a', collar: '#37d6c9', cuff: '#37d6c9', belt: '#37d6c9', cap: '#20243a', brim: '#37d6c9' }],
+    ['galaxy', 'Galaxy', 300, { suit: '#5a37a0', shade: '#432780', leg: '#2c1a57', collar: '#ffd23f', cuff: '#ffd23f', belt: '#ffd23f', cap: '#5a37a0', brim: '#ffd23f', print: 'stars' }],
+    ['golden', 'Golden', 600, { suit: '#e8b923', shade: '#c0930f', leg: '#e8b923', collar: '#ffffff', cuff: '#ffffff', belt: '#7a5a00', cap: '#e8b923', brim: '#ffffff' }]
+  ],
+  court: [
+    ['', 'Blue deck', 0, COURT0],
+    ['clay', 'Clay', 150, { deck: '#8a6a55', apron: '#74402f', court: '#b5502f', court2: '#a4452a', kit: '#e7a07b', kit2: '#db9069', word: 'rgba(70,20,8,.6)' }],
+    ['lagoon', 'Lagoon', 200, { deck: '#c9b27a', apron: '#b89f66', court: '#0f8a7c', court2: '#0c7a6e', kit: '#7adcc0', kit2: '#68cdb0', sky: ['#35a7e0', '#d9f6ee'], sea: ['#7fe3d8', '#2bb7b5', '#0c7f8d'], isle: '#5aa77a', word: 'rgba(5,60,55,.6)' }],
+    ['arctic', 'Arctic', 260, { deck: '#a9bfcd', apron: '#8fa9bb', court: '#3c6fa0', court2: '#346293', kit: '#b7dcec', kit2: '#a6cfe2', sky: ['#7fb0cf', '#eaf4f8'], sea: ['#9cc7d6', '#4d8ba3', '#234f6b'], sun: '#ffffff', isle: '#f2fafd' }],
+    ['sunset', 'Sunset', 340, { deck: '#6a5480', apron: '#57436d', court: '#7a3f8f', court2: '#6b357f', kit: '#f0a98a', kit2: '#e59a7a', sky: ['#5b3a8c', '#ff9a5c'], sea: ['#e08a6a', '#8a4f86', '#3b2a63'], sun: '#ffe08a', isle: '#6b4378', word: 'rgba(70,20,70,.6)' }],
+    ['floodlit', 'Night match', 420, { deck: '#2f4f74', apron: '#264465', court: '#1b3f8c', court2: '#173677', kit: '#4cc0e0', kit2: '#3dadcd', sky: ['#070b1f', '#24396b'], sea: ['#1d3a63', '#122647', '#0a1530'], sun: '#eef3ff', isle: '#101c38' }]
+  ]
+};
+const extra = (slot, id) => EXTRAS[slot].filter(k => k[0] === id)[0] || EXTRAS[slot][0];
+// What someone wears over their character. A captain's cap and a cook's hat stay as they are.
+function wear(L, fit, pad, skin) {
+  const o = Object.assign({}, L, fit || {}); if (fit) { o.apron = o.rag = undefined; if (L.hat === 'officer' || L.hat === 'cook') { o.cap = L.cap; o.brim = L.brim; } else o.seam = 'rgba(22,20,43,.22)'; }
+  return Object.assign(o, pad, skin || {});
+}
+function setCourt() { Object.assign(C, COURT0, extra('court', S.court)[3]); if (W) { paintBackground(); fpLayout(); } }
+// The purse lives on this device. Anything odd in what was saved counts as nothing, and the game goes on.
+const ownable = id => Object.keys(EXTRAS).some(s => EXTRAS[s].some(k => k[0] && k[0] === id));
+let purse = null;
+function bank() {
+  const s = store.get('-bank') || purse || {}, list = (v, f) => Array.isArray(v) ? v.filter((k, i) => typeof k === 'string' && f(k) && v.indexOf(k) === i) : [];
+  purse = { c: typeof s.c === 'number' && s.c > 0 && isFinite(s.c) ? Math.min(99999, Math.floor(s.c)) : 0, own: list(s.own, ownable), beat: list(s.beat, id => RANKS.some(r => r.id === id)) };
+  return purse;
+}
+function saveBank(b) { purse = b; store.set('-bank', b); }
+const owns = id => !id || bank().own.indexOf(id) >= 0;
+// Winning pays 20, and 10 more for each step of difficulty. The first win against a rank adds 25. A loss pays one for each point you won. Short games pay half.
+function payFor(r, won, points, to) {
+  const half = to < 11 ? 0.5 : 1, b = bank(), first = won && b.beat.indexOf(r.id) < 0;
+  const base = Math.round((won ? 20 + 10 * r.at : Math.min(10, points)) * half);
+  if (first) b.beat.push(r.id); b.c = Math.min(99999, b.c + base + (first ? 25 : 0)); saveBank(b);
+  return { base: base, first: first ? 25 : 0 };
+}
+// Two of the same on court: the far one wears other colours.
+const away = L => L === CREW.yanjee ? Object.assign({}, L, { suit: '#1c3f7c', shade: '#122c5a', leg: '#1c3f7c', collar: OR, cuff: OR, belt: OR, cap: OR, seam: '#b5490d', brim: '#1c3f7c', sole: '#1c3f7c', pad: '#ffd23f', edge: '#7a5a00' })
+  : Object.assign({}, L, { suit: '#ec6aa6', shade: '#c24580', leg: L.plain ? L.leg : '#ec6aa6', cuff: '#fff', cap: L.hat === 'officer' ? '#ffd9e8' : '#ec6aa6', brim: L.hat === 'officer' ? L.brim : '#c24580', apron: L.apron && '#c24580', pad: '#ffffff', edge: '#c24580' });
+CREW.me = CREW.yanjee; CREW.foe = CREW.cadet;
+function dress() {
+  CREW.me = wear(CREW[myself().id], extra('fit', S.fit)[3], paddle().look, extra('skin', S.skin)[3]);
+  CREW.foe = foe().look === myself().id ? away(CREW[foe().look]) : CREW[foe().look];
+}
+const foe = () => RANKS.filter(r => r.id === S.rank)[0] || RANKS[0];
+const rankIn = (dept, i) => RANKS.filter(r => r.dept === dept && r.i === i)[0];
+function oval(x, y, rx, ry, fill, stroke, w) {
+  c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = w; c.stroke(); }
+}
+function ink(path, fill, w) { if (fill) { c.fillStyle = fill; c.fill(path); } c.strokeStyle = INK; c.lineWidth = w || 6; c.lineJoin = 'round'; c.stroke(path); }
+function rod(pts, col, w, cap) { limb(pts, w, col, cap); }
+function badge(x, y, r) {
+  c.save(); c.translate(x, y); oval(0, 0, r, r, NV, INK, r * 0.12); oval(0, 0, r * 0.59, r * 0.59, null, OR, r * 0.37); c.fillStyle = '#fff';
+  [45, 135, 225, 315].forEach(a => { c.save(); c.rotate(a * Math.PI / 180); c.fillRect(r * 0.41, -r * 0.13, r * 0.37, r * 0.26); c.restore(); });
+  rod([-r * .33, 0, -r * .12, 0, -r * .04, -r * .2, r * .07, r * .2, r * .16, 0, r * .33, 0], OR, r * 0.08); c.restore();
+}
+const mirror = fn => { fn(); c.save(); c.translate(600, 0); c.scale(-1, 1); fn(); c.restore(); };
+
+function star(x, y, r, col) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
+function printed(L) {                                          // the pattern on an outfit, inside the shirt's outline
+  if (L.print === 'stripes') { c.fillStyle = '#1c3f7c'; for (let y = 408; y < 500; y += 19) c.fillRect(230, y, 140, 8); }
+  else if (L.print === 'flowers') [[268, 424], [318, 412], [336, 446], [290, 458], [262, 486], [322, 482]].forEach((p, n) => { for (let i = 0; i < 5; i++) ell(p[0] + 7 * Math.cos(i * 1.257), p[1] + 7 * Math.sin(i * 1.257), 5.4, 5.4, n % 2 ? '#ffd23f' : '#ff7d6b'); ell(p[0], p[1], 4, 4, '#fff'); });
+  else if (L.print === 'stars') [[270, 420, 10], [322, 414, 8], [334, 450, 11], [290, 448, 7], [266, 480, 9], [316, 482, 8]].forEach(p => star(p[0], p[1], p[2], '#ffd23f'));
+}
+function paddleArt(L, edge) {
+  const top = L.shape === 'long' ? -250 : -205, wide = L.shape === 'long' ? 56 : 62;
+  c.fillStyle = INK; c.fillRect(-13, -66, 26, 92); c.fillStyle = edge; c.fillRect(-8, -60, 16, 82);
+  c.beginPath();
+  if (L.shape === 'round') c.ellipse(0, -130, 70, 76, 0, 0, Math.PI * 2);
+  else { c.moveTo(-34, top); c.lineTo(34, top); c.quadraticCurveTo(wide, top, wide, top + 29); c.lineTo(wide, -96); c.quadraticCurveTo(wide - 2, -62, 22, -56); c.lineTo(-22, -56); c.quadraticCurveTo(2 - wide, -62, -wide, -96); c.lineTo(-wide, top + 29); c.quadraticCurveTo(-wide, top, -34, top); }
+  c.closePath();
+  c.fillStyle = L.pad; c.fill(); c.lineJoin = 'round'; c.lineWidth = 17; c.strokeStyle = INK; c.stroke(); c.lineWidth = 8; c.strokeStyle = edge; c.stroke();
+  if (L.mark === 'badge') badge(0, -136, 36);
+  else if (L.mark === 'bolt') { c.beginPath(); c.moveTo(14, -188); c.lineTo(-30, -124); c.lineTo(-4, -124); c.lineTo(-16, -76); c.lineTo(30, -142); c.lineTo(4, -142); c.closePath(); c.fillStyle = '#ffd23f'; c.fill(); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); }
+  else if (L.mark === 'wave') { c.lineCap = 'round'; [[-162, '#1f8bb0'], [-130, '#0f5f88'], [-98, '#1f8bb0']].forEach(k => { c.strokeStyle = k[1]; c.lineWidth = 12; c.beginPath(); c.moveTo(-36, k[0]); c.quadraticCurveTo(-24, k[0] - 22, -12, k[0]); c.quadraticCurveTo(0, k[0] + 20, 12, k[0]); c.quadraticCurveTo(24, k[0] - 22, 36, k[0]); c.stroke(); }); }
+  else if (L.mark === 'anchor') { c.lineCap = 'round'; c.strokeStyle = '#fff'; c.lineWidth = 10; c.beginPath(); c.arc(0, -168, 10, 0, 7); c.moveTo(0, -156); c.lineTo(0, -92); c.moveTo(-18, -142); c.lineTo(18, -142); c.moveTo(-34, -118); c.quadraticCurveTo(-28, -90, 0, -90); c.quadraticCurveTo(28, -90, 34, -118); c.stroke(); }
+  else if (L.mark === 'mango') { c.save(); c.translate(0, -128); c.rotate(.5); ell(0, 0, 30, 41, INK); ell(0, 0, 26, 37, '#ffb52e'); ell(8, 9, 15, 22, '#ff8a2e'); c.restore(); c.fillStyle = '#3f9a4b'; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(18, -164); c.quadraticCurveTo(36, -190, 46, -164); c.quadraticCurveTo(34, -152, 18, -164); c.fill(); c.stroke(); }
+  else if (L.mark === 'compass') { c.strokeStyle = '#7a4a1e'; c.lineWidth = 5; c.beginPath(); c.arc(0, -130, 40, 0, 7); c.stroke(); [[0, '#c9401f'], [1, '#7a4a1e'], [2, '#7a4a1e'], [3, '#7a4a1e']].forEach(k => { c.save(); c.translate(0, -130); c.rotate(k[0] * Math.PI / 2); c.fillStyle = k[1]; c.beginPath(); c.moveTo(0, -46); c.lineTo(10, -9); c.lineTo(0, 0); c.lineTo(-10, -9); c.fill(); c.restore(); }); }
+  else if (L.mark === 'night') { ell(-10, -134, 26, 26, '#f3ecc4'); ell(2, -142, 23, 23, L.pad); [[26, -170, 8], [30, -112, 6], [-28, -176, 5], [8, -92, 7]].forEach(k => star(k[0], k[1], k[2], '#fff')); }
+  else if (L.mark === 'star') { star(0, -130, 44, INK); star(0, -130, 36, '#fff6cf'); }
+  else if (L.mark === 'dots') { c.fillStyle = '#fff'; [[0, -130], [-32, -130], [32, -130], [-16, -158], [16, -158], [-16, -102], [16, -102]].forEach(d => { c.beginPath(); c.arc(d[0], d[1], 9, 0, 7); c.fill(); }); }
+  else if (L.mark === 'stripes') { c.lineCap = 'butt'; c.strokeStyle = '#fff'; c.lineWidth = 15; [-206, -166, -126].forEach(y => { c.beginPath(); c.moveTo(-40, y + 22); c.lineTo(0, y - 8); c.lineTo(40, y + 22); c.stroke(); }); }
+}
+
+function toque(L) { [[226, 92, 50, 44], [374, 92, 50, 44], [300, 66, 66, 54]].forEach(p => oval(p[0], p[1], p[2], p[3], L.cap, INK, 10)); [[226, 92, 47, 41], [374, 92, 47, 41], [300, 70, 64, 52]].forEach(p => oval(p[0], p[1], p[2], p[3], L.cap)); ink(A.band, L.cap, 5); rod([262, 84, 266, 112], '#c9ced6', 5); rod([338, 84, 334, 112], '#c9ced6', 5); }
+
+// o: {front, legs:[[a,b],[a,b]] swing and knee bend, hand:[x,y] paddle hand, ang, off:[x,y] free hand, side, bob, tilt, mood}
+function crew(L, o) {
+  const hipY = 516, S = o.side;                     // S: +1 when the paddle arm is on the right of the picture
+  const leg = (hx, a, b) => {
+    const kx = hx + 62 * Math.sin(a), ky = hipY + 62 * Math.cos(a), s = a - b * Math.sign(a || 1) * 0.8;
+    const lift = b * 26, fx = kx + 62 * Math.sin(s), fy = ky + 62 * Math.cos(s) - lift, p = [hx, hipY, kx, ky - lift * .4, fx, fy];
+    rod(p, INK, 52); rod(p, L.leg, 41);
+    if (!L.plain) rod([kx + (fx - kx) * .32, ky + (fy - ky) * .32, kx + (fx - kx) * .46, ky + (fy - ky) * .46], REF, 41, 'butt');
+    c.save(); c.translate(fx, fy + 13); if (o.front) { c.scale(hx < 300 ? -.95 : .95, .95); ink(A.shoe, L.shoe, 5); rod([-21, 5, 38, 5], L.sole, 7, 'butt'); } else { ink(A.heel, L.shoe, 5); rod([-19, 6, 19, 6], L.sole, 8, 'butt'); }
+    c.restore();
+  };
+  const arm = (sx, h, paddle, bend) => {
+    const sy = 404; let dx = h[0] - sx, dy = h[1] - sy; const d = Math.hypot(dx, dy) || 1, m = Math.min(d, 118); dx *= m / d; dy *= m / d;
+    const hx = sx + dx, hy = sy + dy, k = Math.sqrt(Math.max(0, 60 * 60 - m * m / 4)) * bend, ex = sx + dx / 2 - dy / m * k, ey = sy + dy / 2 + dx / m * k;
+    const p = [sx, sy, ex, ey, hx, hy];
+    if (paddle) {
+      c.save(); c.translate(hx, hy); c.rotate(o.ang);
+      paddleArt(L, L.edge);
+      c.restore();
+    }
+    rod(p, INK, 43); rod(p, L.suit, 32);
+    rod([ex + (hx - ex) * .66, ey + (hy - ey) * .66, ex + (hx - ex) * .84, ey + (hy - ey) * .84], L.cuff, 33, 'butt');
+    if (!L.plain) rod([ex + (hx - ex) * .2, ey + (hy - ey) * .2, ex + (hx - ex) * .34, ey + (hy - ey) * .34], REF, 32, 'butt');
+    oval(hx, hy, 18, 18, L.skin, INK, 5);
+  };
+  const pSx = 300 + 44 * S, oSx = 300 - 44 * S;
+  c.save(); c.translate(0, o.bob);
+  if (!o.front) arm(pSx, o.hand, true, -S);
+  leg(274, o.legs[0][0], o.legs[0][1]); leg(326, o.legs[1][0], o.legs[1][1]);
+  ink(A.pants, L.leg, 5);
+  c.save(); c.translate(300, 516); c.rotate(o.tilt); c.translate(-300, -516);
+  ink(A.neck, L.skin, 5);
+  if (o.front) arm(oSx, o.off, false, S); else arm(oSx, o.off, false, S);
+  ink(A.torso, L.suit, 5);
+  c.save(); c.clip(A.torso); c.save(); c.globalAlpha *= .55; c.fillStyle = L.shade; c.fillRect(319, 382, 80, 200); c.restore(); if (L.print) printed(L);
+  if (!L.plain && !L.print) rod([250, 468, 350, 468], REF, 13, 'butt');
+  rod([250, 500, 350, 500], INK, 24, 'butt'); rod([250, 500, 350, 500], L.belt, 17, 'butt'); c.restore(); ink(A.torso, null, 5);
+  if (o.front) {
+    ink(A.collarL, L.collar, 3.5); ink(A.collarR, L.collar, 3.5);
+    if (L.apron) { c.save(); c.clip(A.torso); c.fillStyle = L.apron; c.fillRect(266, 438, 68, 90); c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(266, 438, 68, 90); c.restore(); rod([268, 438, 274, 402], L.apron, 7); rod([332, 438, 326, 402], L.apron, 7); ink(A.torso, null, 5); }
+    else if (L.tie) {
+      c.fillStyle = L.tie; c.beginPath(); c.moveTo(293, 412); c.lineTo(307, 412); c.lineTo(310, 470); c.lineTo(300, 484); c.lineTo(290, 470); c.fill();
+    } else rod([300, 434, 300, 490], INK, 3);
+    if (L.bars) [262, 338].forEach(x => { c.fillStyle = L.bar || NV; c.fillRect(x - 19, 394, 38, 18); c.fillStyle = GOLD; for (let i = 0; i < L.bars; i++) c.fillRect(x - 2.5 + (i - (L.bars - 1) / 2) * 8.5, 396, 5, 14); });
+    if (L.buttons) [[288, 418], [312, 418], [288, 432], [312, 432]].forEach(p => oval(p[0], p[1], 4, 4, INK));
+    if (L.bolt) { c.fillStyle = INK; c.beginPath(); c.moveTo(284, 424); c.lineTo(268, 446); c.lineTo(278, 446); c.lineTo(271, 464); c.lineTo(290, 440); c.lineTo(279, 440); c.fill(); }
+    if (L.badge) badge(272, 442, 17);
+    c.fillStyle = REF; c.fillRect(288, 490, 24, 19); c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(288, 490, 24, 19);
+    if (L.rag) { c.fillStyle = L.rag; c.beginPath(); c.moveTo(318, 496); c.lineTo(340, 496); c.lineTo(346, 540); c.lineTo(332, 532); c.lineTo(320, 544); c.fill(); c.stroke(); }
+  } else { if (L.apron) { rod([262, 462, 338, 462], INK, 15, 'butt'); rod([262, 462, 338, 462], L.apron, 8, 'butt'); oval(286, 462, 13, 8, L.apron, INK, 4); oval(314, 462, 13, 8, L.apron, INK, 4); } ink(A.collarB, L.collar, 4); if (L.badge) badge(300, 441, 25); }
+  // head
+  c.save(); c.translate(300, 372); c.rotate(-o.tilt * .6 + (o.nod || 0)); c.translate(-300, -372);
+  oval(184, 262, 18.5, 26, L.skin, INK, 5); oval(416, 262, 18.5, 26, L.skin, INK, 5);
+  ink(A.face, L.skin, 5);
+  if (o.front) {
+    const down = o.mood === 'sad', wink = o.mood === 'wink';
+    if (L.beard) ink(A.beard, L.hair, 4);
+    const eye = () => {
+      oval(250, 265, 25, 34, '#fff'); oval(247, 269, 20, 29, '#5a3417'); oval(247, 268, 8, 12, INK); oval(255, 256, 7.5, 7.5, '#fff'); oval(242, 280, 3.5, 3.5, '#fff');
+      c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 8; c.stroke(A.lid);
+    };
+    if (wink) { eye(); c.save(); c.translate(600, 0); c.scale(-1, 1); c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 7; c.stroke(A.wink); c.restore(); } else mirror(eye);
+    mirror(() => { c.strokeStyle = L.hair; c.lineWidth = L.beard ? 9 : 6.6; c.lineCap = 'round'; c.save(); if (down) { c.translate(250, 210); c.rotate(-.35); c.translate(-250, -210); } c.stroke(A.brow); c.restore(); });
+    mirror(() => { c.save(); c.globalAlpha *= .4; oval(232, 305, 17, 8, '#ff7a6b'); c.restore(); });
+    rod([302.6, 299.4, 296, 307.3], 'rgba(60,20,0,.35)', 4);
+    if (down) { c.strokeStyle = INK; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(300, 358, 20, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+    else { ink(A.mouth, '#7a1f2b', 4.6); c.fillStyle = '#fff'; c.fill(A.teeth); oval(300, 345.6, 11.9, 5.3, '#e2626f'); }
+    if (L.tache) ink(A.tache, L.hair, 4);
+    ink(A.hairBack, L.hair, 5); if (L.hat !== 'officer') ink(A.fringe, L.hair, 5);
+    if (L.hat === 'cook') toque(L);
+    else
+    if (L.hat === 'helmet') { ink(A.helmet, L.cap, 5); rod([262, 62, 258, 150], L.seam, 7); rod([338, 62, 342, 150], L.seam, 7); rod([300, 52, 300, 150], L.seam, 9); ink(A.brim, L.brim, 5); }
+    else if (L.hat === 'officer') { ink(A.officer, L.cap, 5); c.fillStyle = INK; c.save(); c.clip(A.officer); c.fillRect(150, 126, 300, 52); c.restore(); ink(A.officer, null, 5); ink(A.brim, L.brim, 5); if (L.band) rod([186, 146, 300, 132, 414, 146], L.band, 20); rod([190, 160, 300, 146, 410, 160], GOLD, 8); oval(300, 120, 20, 20, GOLD, INK, 4); }
+    else { ink(A.cap, L.cap, 5); rod([300, 75, 300, 154], L.seam, 4); oval(300, 72, 9, 9, L.cap, INK, 3); ink(A.brim, L.brim, 5); if (L.badge) badge(300, 104, 27.5); }
+    if (L.ears) [180, 420].forEach(x => { oval(x, 250, 22, 36, L.ears, INK, 5); oval(x, 250, 9, 20, 'rgba(255,255,255,.35)'); });
+  } else {
+    ink(A.nape, L.hair, 5);
+    if (L.hat === 'cap') {
+      ink(A.capBack, L.cap, 5); rod([300, 76, 300, 140], L.seam, 5); oval(300, 72, 9, 9, L.cap, INK, 3);
+      c.beginPath(); c.ellipse(300, 188, 38, 30, 0, Math.PI, 0); c.closePath(); c.fillStyle = L.hair; c.fill(); c.strokeStyle = INK; c.lineWidth = 5; c.stroke();
+      rod([254, 190, 346, 190], INK, 17, 'butt'); rod([256, 190, 344, 190], L.brim, 10, 'butt');
+    } else if (L.hat === 'helmet') { ink(A.helmet, L.cap, 5); rod([262, 62, 256, 172], L.seam, 7); rod([338, 62, 344, 172], L.seam, 7); rod([300, 52, 300, 178], L.seam, 9); rod([166, 176, 300, 190, 434, 176], INK, 15); rod([168, 175, 300, 188, 432, 175], L.brim, 8); }
+    else if (L.hat === 'officer') { c.fillStyle = L.hair; c.fillRect(184, 150, 232, 40); ink(A.officer, L.cap, 5); c.fillStyle = INK; c.save(); c.clip(A.officer); c.fillRect(150, 126, 300, 62); c.restore(); ink(A.officer, null, 5); if (L.band) rod([184, 146, 300, 134, 416, 146], L.band, 16); }
+    else toque(L);
+    if (L.ears) [176, 424].forEach(x => oval(x, 250, 20, 36, L.ears, INK, 5));
+  }
+  c.restore();
+  if (o.front) arm(pSx, o.hand, true, -S);
+  c.restore(); c.restore();
+}
+
+const TALL = 6.1 / 600;      // feet per art unit
+function person(p, look, front, armed, now, mood) {
+  const L = CREW[look], q = cam(p.x, p.y, 0), k = q.k * TALL;
+  const sp = Math.hypot(p.vx, p.vy), run = Math.min(1, sp / 5), ph = p.stride * 1.15, S = front ? -1 : 1;
+  c.save(); c.globalAlpha = 0.3; ell(q.x - 0.4 * q.k, q.y, 1.5 * q.k, 0.48 * q.k, '#04121f'); c.restore();
+  let hand, ang; const o1 = v => 300 + v * S, hits = p.swing < 0.45;
+  if (hits) {
+    const u = Math.min(1, p.swing / 0.2), e = 1 - (1 - u) * (1 - u), b = p.swingSide;
+    hand = [o1(b > 0 ? 160 - 150 * e : -110 + 230 * e), 470 - 160 * e]; ang = S * b * (1.75 - 2.1 * e);
+  } else if (armed) { hand = [o1(165), 440]; ang = S * 1.35; }
+  else { hand = [o1(108), 470 - run * 14 * Math.sin(ph)]; ang = S * 0.5; }
+  let off = [300 - S * (92 + run * 18 * Math.sin(ph)), 494 - run * 30 * Math.abs(Math.sin(ph))];
+  let bob = -run * Math.abs(Math.sin(ph)) * 15 - (1 - run) * (1 + Math.sin(now * 3 + p.i * 2)) * 2.5;
+  if (mood === 'joy') { hand = [o1(120), 306]; ang = S * 0.35; off = [300 - S * 120, 310]; bob = calm ? 0 : -Math.abs(Math.sin(now * 7)) * 34; }
+  const a = 0.5 * Math.sin(ph) * run, st = 0.14 * (1 - run);
+  c.save(); c.translate(q.x, q.y); c.scale(k, k); c.translate(-300, -664);
+  crew(L, { front: front, side: S, hand: hand, ang: ang, off: off, bob: bob, tilt: clamp(p.vx * 0.012, -0.16, 0.16), mood: mood,
+    legs: [[-st + a, run * Math.max(0, Math.sin(ph))], [st - a, run * Math.max(0, -Math.sin(ph))]] });
+  c.restore();
+}
+// your character on a card: a small picture of its own
+function portrait(id, mood) {
+  const el = $(id), was = c, w = 132, h = 150, r = Math.min(2, window.devicePixelRatio || 1);
+  el.width = w * r; el.height = h * r; c = el.getContext('2d'); c.scale(r, r); c.scale(0.222, 0.222); c.translate(-6, 4);
+  const up = mood !== 'sad';
+  crew(CREW.me, { front: true, side: 1, hand: up ? [420, 330] : [400, 500], ang: up ? 0.28 : 2.6, off: up ? [214, 478] : [208, 500], bob: 0, tilt: 0, mood: mood, legs: [[-0.14, 0], [0.14, 0]] });
+  c = was;
+}
+
+function net() {
+  const eye = cam === eyeCam, rim = [], ln = (a, b) => { if (eye) line3(c, a, b); else { const p = cam(a[0], a[1], a[2]), q = cam(b[0], b[1], b[2]); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); } };
+  for (let i = 0; i <= 10; i++) { const x = -11 + 2.2 * i; rim.push([x, 0, PB.netH(x)]); }
+  c.save(); c.globalAlpha = 0.25; flat(c, -11, -1.5, 10.4, 0, '#04121f'); c.restore();
+  poly(c, rim.concat([[11, 0, .1], [-11, 0, .1]]), eye ? 'rgba(22,20,43,.2)' : 'rgba(22,20,43,.5)');
+  c.lineCap = 'butt'; c.strokeStyle = eye ? 'rgba(22,20,43,.3)' : 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.beginPath();
+  for (let i = 0; i <= 44; i++) { const x = -11 + i / 2; ln([x, 0, PB.netH(x)], [x, 0, .1]); }
+  for (let j = 1; j < 6; j++) ln([-11, 0, j / 2], [11, 0, j / 2]);
+  c.stroke();
+  const k = cam(eye ? clamp(FP.x, -11, 11) : 0, 0, 3).k;
+  c.lineWidth = Math.max(3, (eye ? .2 : .28) * k); c.strokeStyle = '#fff'; c.beginPath(); for (let i = 1; i < rim.length; i++) ln(rim[i - 1], rim[i]); c.stroke();
+  c.lineWidth = eye ? Math.max(2, .14 * k) : 3; c.beginPath(); ln([0, 0, 0], [0, 0, PB.netH(0)]); c.stroke();
+  [-11, 11].forEach(x => { if (eye && eyeDepth(x, 0) < NEAR) return; const a = cam(x, 0, 0), b = cam(x, 0, 3.25); limb([a.x, a.y, b.x, b.y], 0.42 * a.k, C.ink); limb([a.x + .08 * a.k, a.y, b.x + .08 * a.k, b.y], 0.1 * a.k, '#6b6f8c'); });
+}
+
+let trail = [], marks = [], floats = [];
+function ballX() { return M ? M.ball.x : 0; }
+function ballSize(k) { return Math.max(4, Math.min(30, 0.3 * k)); }
+function ballArt(x, y, r) {
+  ell(x, y, r + 1.5, r + 1.5, C.ink); ell(x, y, r, r, '#b9d41f'); ell(x + r * 0.14, y - r * 0.14, r * 0.84, r * 0.84, C.ball);
+  c.fillStyle = '#7f9411';
+  [[-.35, -.3], [.3, -.42], [.02, .08], [-.42, .32], [.44, .3], [.02, .6]].forEach(h => { c.beginPath(); c.arc(x + h[0] * r, y + h[1] * r, Math.max(0.6, r * 0.13), 0, 7); c.fill(); });
+}
+function drawBall() {
+  const b = M.ball, q = cam(b.x, b.y, b.z), r = ballSize(q.k);
+  if (M.held) { const p = M.p[M.server], h = cam(p.x, p.y, 0), S = M.server ? -1 : 1; q.x = h.x - S * 0.95 * h.k; q.y = h.y - 1.95 * h.k; }
+  if (!calm) trail.forEach((t, i) => { if (cam === eyeCam && eyeDepth(t.x, t.y) < 1.5) return; const p = cam(t.x, t.y, t.z); c.save(); c.globalAlpha = 0.05 + 0.3 * i / trail.length; ell(p.x, p.y, r * (0.35 + 0.55 * i / trail.length), r * (0.35 + 0.55 * i / trail.length), C.ball); c.restore(); });
+  ballArt(q.x, q.y, r);
+}
+function bubble(x, y, text, col, ink) {
+  c.font = '800 17px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const w = c.measureText(text).width + 22, bx = clamp(x, w / 2 + 6, W - w / 2 - 6);
+  c.fillStyle = col; c.beginPath(); const l = bx - w / 2, r = bx + w / 2, t = y - 14, b = y + 14, q = 9;
+  c.moveTo(l + q, t); c.lineTo(r - q, t); c.quadraticCurveTo(r, t, r, t + q); c.lineTo(r, b - q); c.quadraticCurveTo(r, b, r - q, b);
+  c.lineTo(x + 6, b); c.lineTo(x, b + 7); c.lineTo(x - 6, b); c.lineTo(l + q, b); c.quadraticCurveTo(l, b, l, b - q); c.lineTo(l, t + q); c.quadraticCurveTo(l, t, l + q, t); c.fill();
+  c.fillStyle = ink; c.fillText(text, bx, y + 1);
+}
+
+// after a point the players react, and Yanjee turns round to you
+function mood(i) {
+  if (M.phase !== 'point' || M.pt < 0.45) return '';
+  return M.lostBy !== i ? 'joy' : 'sad';
+}
+// ---------- First person: what Yanjee sees ----------
+// The view stays level: it slides with the player and turns only a little, so it doesn't make anyone seasick.
+const FP = { on: false, f: 300, cy: 200, back: 1.4, ez: 6.3, x: 0, y: 24, yaw: 0, fade: 0, px: 0, py: 0, pa: 0.15, hx: 0, hy: 0, side: 1, sky: null, sea: null, snap: true };
+const NEAR = 0.45;
+const eyeDepth = (x, y) => (FP.y - y) * Math.cos(FP.yaw) + (x - FP.x) * Math.sin(FP.yaw);
+function eyeCam(x, y, z) {
+  const dx = x - FP.x, dy = FP.y - y, s = Math.sin(FP.yaw), o = Math.cos(FP.yaw), d = dy * o + dx * s, k = FP.f / Math.max(0.05, d);
+  return { x: W / 2 + (dx * o - dy * s) * k, y: FP.cy + (FP.ez - (z || 0)) * k, k: k, d: d };
+}
+function fpLayout() {
+  const tall = H >= 480, top = H - 12 - 151;                          // top of the hit buttons
+  // f0 and the first cy are the plain view. The camera settings change what is seen of the court, never the paddle or the controls.
+  const k = S.cam, f0 = FP.f0 = 0.78 * Math.min(W, H); FP.back = tall ? 1.4 : 2.4;
+  FP.f = f0 * [0.7, 0.84, 1, 1.18, 1.38][k.z + 2]; FP.ez = [4.4, 5.3, 6.3, 8.2, 10.5][k.h + 2];
+  FP.cy = Math.max(48, (tall ? Math.min(H * 0.33, top - f0 * 0.95 - 24) : Math.min(H * 0.36, H - 8 - f0 * 0.75)) + k.t * H * 0.055);
+  let g = c.createLinearGradient(0, 0, 0, FP.cy); g.addColorStop(0, C.sky[0]); g.addColorStop(1, C.sky[1]); FP.sky = g;
+  g = c.createLinearGradient(0, FP.cy, 0, FP.cy + FP.f * 0.5); g.addColorStop(0, C.sea[0]); g.addColorStop(.3, C.sea[1]); g.addColorStop(1, C.sea[2]); FP.sea = g;
+}
+function fpMove(dt) {
+  const p = M.p[0], b = M.ball, ty = p.y + FP.back; let yaw = 0;
+  const turn = [0, 0.5, 1, 1.4, 1.7][S.cam.r + 2];
+  if (turn) {
+    if (M.phase === 'serve') yaw = M.server === 0 ? Math.atan2(M.serveTarget().u - p.x, p.y + 14) * 0.6 : Math.atan2(M.p[1].x - p.x, p.y - M.p[1].y) * 0.7;
+    else if (b.y < p.y - 1) yaw = clamp(Math.atan2(b.x - p.x, p.y - b.y + 5) * 0.55, -0.2, 0.2);
+    else yaw = FP.yaw / turn;
+    yaw *= turn;
+  }
+  if (FP.snap) { FP.x = p.x; FP.y = ty; FP.yaw = yaw; FP.snap = false; }
+  const a = 1 - Math.exp(-dt * 13), t = 1 - Math.exp(-dt * 3.2);
+  FP.x += (p.x - FP.x) * a; FP.y += (ty - FP.y) * a; FP.yaw += (yaw - FP.yaw) * t;
+  FP.fade = Math.max(0, FP.fade - dt * 3.5);
+}
+// a line from a to b, cut off where it would pass behind the eye
+function line3(g, a, b) {
+  let da = eyeDepth(a[0], a[1]), db = eyeDepth(b[0], b[1]);
+  if (da < NEAR && db < NEAR) return;
+  const cut = (p, q, dp, dq) => { const u = (NEAR - dp) / (dq - dp); return p.map((v, i) => v + (q[i] - v) * u); };
+  if (da < NEAR) a = cut(a, b, da, db); else if (db < NEAR) b = cut(b, a, db, da);
+  const p = cam(a[0], a[1], a[2]), q = cam(b[0], b[1], b[2]); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y);
+}
+const HULL = (() => { const w = 15.2, e = [[-w, 39.5], [-w, 10], [-w, -10], [-w, -27]]; for (let i = 1; i < 20; i++) { const a = i / 20 * Math.PI; e.push([-w * Math.cos(a), -27 - 19 * Math.pow(Math.sin(a), 0.85)]); } e.push([w, -27], [w, -10], [w, 10], [w, 39.5]); return e; })();
+const POSTS = (() => { const o = []; for (let i = 1; i < HULL.length; i++) { const p = HULL[i - 1], q = HULL[i], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 6)); for (let j = 0; j < n; j++) o.push([p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n]); } return o; })();
+function crate(x, y, w, d, h, a, b) {
+  poly(c, [[x, y, 0], [x + w, y, 0], [x + w, y, h], [x, y, h]], a);
+  const s = FP.x < x ? x : (FP.x > x + w ? x + w : null); if (s !== null) poly(c, [[s, y, 0], [s, y - d, 0], [s, y - d, h], [s, y, h]], b);
+  c.strokeStyle = 'rgba(4,18,31,.28)'; c.lineWidth = 1; c.beginPath(); for (let i = 1; i < 9; i++) line3(c, [x + w * i / 9, y, .3], [x + w * i / 9, y, h - .3]); c.stroke();
+}
+function ship() {
+  const turn = a => W / 2 + FP.f * Math.tan(a - FP.yaw);
+  c.fillStyle = FP.sky; c.fillRect(0, 0, W, FP.cy + 1);
+  ell(turn(0.3), FP.cy - 16 - H * .03, 20, 20, C.sun);
+  c.fillStyle = 'rgba(255,255,255,.55)'; [[-.5, .17, 46], [-.12, .3, 60], [.22, .42, 50], [.62, .22, 70]].forEach(k => { const x = turn(k[0]), y = FP.cy * (1 - k[1] * 1.9); c.beginPath(); c.ellipse(x, y, k[2], 7, 0, 0, 7); c.ellipse(x + k[2] * .2, y - 7, k[2] * .5, 8, 0, 0, 7); c.fill(); });
+  c.fillStyle = C.isle; c.beginPath(); c.moveTo(turn(-.62), FP.cy + 1); c.quadraticCurveTo(turn(-.5), FP.cy - 20, turn(-.38), FP.cy - 9); c.quadraticCurveTo(turn(-.3), FP.cy - 14, turn(-.2), FP.cy + 1); c.fill();
+  c.fillStyle = FP.sea; c.fillRect(0, FP.cy, W, H - FP.cy);
+  c.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 22; i++) { const x = turn(-1.1 + (i * 0.37) % 2.2), y = FP.cy + 3 + (i * 7) % 26; c.fillRect(x, y, 12 + (i * 5) % 20, 1.4); }
+  poly(c, HULL, C.deck);
+  c.save(); c.globalAlpha = .14; for (let y = -40; y < 36; y += 6) { const w = 15 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(0, y + 27) / 19, 2))); flat(c, -w, y, w, y + .18, '#04121f'); } c.restore();
+  // rails, mast, containers, life rings
+  c.strokeStyle = '#eaf3f8'; c.lineCap = 'butt';
+  POSTS.forEach(p => { const d = eyeDepth(p[0], p[1]); if (d < NEAR) return; c.lineWidth = clamp(.16 * FP.f / d, 1, 9); c.beginPath(); line3(c, [p[0], p[1], 0], [p[0], p[1], 3.4]); c.stroke(); });
+  [[1.7, 1.5], [3.4, 3], [.12, 5]].forEach(r => { c.lineWidth = r[1]; c.beginPath(); for (let i = 1; i < HULL.length; i++) line3(c, [HULL[i - 1][0], HULL[i - 1][1], r[0]], [HULL[i][0], HULL[i][1], r[0]]); c.stroke(); });
+  c.strokeStyle = '#f4f6fa'; const mk = cam(0, -41, 0).k; c.lineWidth = 1.1 * mk; c.beginPath(); line3(c, [0, -41, 0], [0, -41, 17]); c.stroke(); c.lineWidth = .6 * mk; c.beginPath(); line3(c, [-3.4, -41, 13], [3.4, -41, 13]); c.stroke();
+  crate(-9.4, -30.5, 6, 4, 3.6, '#f26b1d', '#c9520f'); crate(3.4, -30.5, 6, 4, 3.6, '#2463a8', '#184a80');
+  [-15, 15].forEach(x => [-24, -12, 0, 12].forEach(y => { if (eyeDepth(x, y) < 3) return; const q = cam(x, y, 2.4), r = .8 * q.k; oval(q.x, q.y, r * .6, r, null, INK, r * .62); oval(q.x, q.y, r * .6, r, null, OR, r * .46); }));
+  // court
+  flat(c, -12.6, -26, 12.6, 39, C.apron);
+  flat(c, -10, -22, 10, 22, C.court); flat(c, -10, -7, 10, 7, C.kit); flat(c, -10, -7, 10, 0, C.kit2);
+  const w = .17, L = (x0, y0, x1, y1) => flat(c, x0, y0, x1, y1, '#fff');
+  L(-10, -22, 10, -21.6); L(-10, 21.66, 10, 22); L(-10, -22, -9.66, 22); L(9.66, -22, 10, 22); L(-10, -7 - w, 10, -7 + w); L(-10, 7 - w, 10, 7 + w); L(-w, -22, w, -7); L(-w, 7, w, 22);
+  if (eyeDepth(0, 4.4) > 9) {
+    const a = cam(0, 5.2, 0), b = cam(0, 2.8, 0); c.save(); c.translate((a.x + b.x) / 2, (a.y + b.y) / 2); c.scale(1, (a.y - b.y) / (2.4 * a.k)); c.fillStyle = C.word; c.font = '800 ' + Math.round(2.8 * a.k) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Kitchen', 0, 0); c.restore();
+  }
+}
+// the paddle in Yanjee's hand: waits on the right, meets the ball, swings through on a hit
+function myPaddle(dt, hot, eta) {
+  const p = M.p[0], pl = p.plan, tall = H >= 480, s = clamp(FP.f0 / 304, .7, 2) * .62, foot = tall ? H - 175 : H - 30;
+  const rest = tall ? [W * .84, foot - 62 * s / .62] : [Math.min(W / 2 + FP.f0 * .62, W - 232), H - 62 * s / .62]; let x = rest[0], y = rest[1], a = .16, quick = 9;
+  if (p.swing < .34) {
+    const u = Math.min(1, p.swing / .17), e = 1 - (1 - u) * (1 - u);
+    x = FP.hx - FP.side * 95 * s * e; y = FP.hy - 190 * s * e; a = FP.side * (1.15 - 1.75 * e); quick = 40;
+  } else if (pl && !pl.none && M.phase === 'rally' && M.last === 1 && eta < .62) {
+    const q = eyeCam(pl.bx, pl.by, pl.bz); FP.side = q.x >= W / 2 - 10 ? 1 : -1;
+    const w = clamp((.62 - eta) / .4, 0, 1); x += (clamp(q.x + FP.side * 16, W * .14, W * .88) - x) * w; y += (clamp(q.y, FP.cy + 40, foot - 20) - y) * w; a += (FP.side * 1.15 - a) * w; quick = 16;
+  } else if (M.phase === 'point' && M.pt > .4 && M.lostBy === 1) { y -= 60 * s + (calm ? 0 : Math.abs(Math.sin(clock * 7)) * 34); }
+  else y += Math.sin(clock * 2.4) * (calm ? 0 : 3);
+  if (!FP.px) { FP.px = x; FP.py = y; }
+  const t = 1 - Math.exp(-dt * quick); FP.px += (x - FP.px) * t; FP.py += (y - FP.py) * t; FP.pa += (a - FP.pa) * t;
+  // the head of the paddle is at px, py; the hand follows from the angle
+  const hx = FP.px - Math.sin(FP.pa) * 136 * s, hy = FP.py + Math.cos(FP.pa) * 136 * s, ex = W * (tall ? .74 : .5) + FP.f0 * (tall ? .12 : .5), ey = H + 60;
+  const L = CREW.me, arm = [hx, hy, ex, ey], at = (u, v) => [hx + (ex - hx) * u, hy + (ey - hy) * u, hx + (ex - hx) * v, hy + (ey - hy) * v];
+  rod(arm, INK, 74 * s); rod(arm, L.suit, 60 * s); const n = 46 * s / Math.hypot(ex - hx, ey - hy), m = n * 1.9; rod(at(n * .5, n * 1.15), L.cuff, 64 * s, 'butt'); if (!L.plain) rod(at(m, m + n * .55), REF, 60 * s, 'butt');
+  c.save(); c.translate(hx, hy); c.scale(s, s); c.rotate(FP.pa);
+  paddleArt(L, hot ? C.ball : L.edge); oval(0, 4, 27, 25, L.skin, INK, 6); for (let i = -1; i < 2; i++) rod([-12, 4 + i * 12, 15, 2 + i * 12], INK, 4);
+  c.restore();
+}
+// a small map of the court: where you stand, the ball, and where it will land
+function miniMap(land, spot) {
+  const top = 86, s = H < 480 ? Math.min(2.2, (H - 175 - top - 12) / 56) : clamp(W / 150, 2.1, 3.2), w = 26 * s, h = 56 * s, X = x => 10 + w / 2 + x * s, Y = y => top + h / 2 + y * s;
+  if (s < 1) return;
+  const box = (x0, y0, x1, y1, col) => { c.fillStyle = col; c.fillRect(X(x0), Y(y0), (x1 - x0) * s, (y1 - y0) * s); };
+  c.save(); c.globalAlpha = .92; box(-13, -28, 13, 28, INK); box(-10, -22, 10, 22, C.court); box(-10, -7, 10, 7, C.kit); c.globalAlpha = 1;
+  box(-10, -.3, 10, .3, '#fff'); box(-.2, -22, .2, -7, 'rgba(255,255,255,.7)'); box(-.2, 7, .2, 22, 'rgba(255,255,255,.7)');
+  const dot = (x, y, r, col, line) => oval(clamp(X(x), 12, 8 + w), clamp(Y(y), top + 2, top + h - 2), r, r, col, line || INK, 1.5);
+  if (spot) dot(spot.x, spot.y, 4.5, null, OR);
+  if (land) dot(land.x, land.y, 3.5, null, '#fff');
+  if (M.phase === 'serve' && M.server === 0) { const g = M.serveTarget(), ok = M.serveOk(g.v); const e = M.evenSide(); c.fillStyle = 'rgba(228,255,60,.3)'; c.fillRect(X(e ? -10 : 0), Y(-22), 10 * s, 15 * s); dot(g.u, -g.v, 4.5, ok ? C.ball : '#ffb08a'); }
+  dot(M.p[1].x, M.p[1].y, 4, '#ffd23f'); dot(M.p[0].x, M.p[0].y, 4.5, OR, '#fff'); if (!M.held) dot(M.ball.x, M.ball.y, 2.6, C.ball);
+  c.restore();
+}
+function chip(x, y, text, col, tint) { c.font = '800 15px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(text).width + 18; x = clamp(x, w / 2 + 8, W - w / 2 - 8); c.lineCap = 'round'; c.strokeStyle = col; c.lineWidth = 25; c.beginPath(); c.moveTo(x - w / 2 + 12, y); c.lineTo(x + w / 2 - 12, y); c.stroke(); c.fillStyle = tint; c.fillText(text, x, y + 1); }
+function drawFirst(now, dt) {
+  cam = eyeCam; fpMove(dt);
+  const you = M.p[0], opp = M.p[1], b = M.ball, pl = you.plan, coming = M.phase === 'rally' && M.last === 1, tall = H >= 480;
+  ship();
+  if (M.phase === 'serve' && M.server === 0) {
+    const g = M.serveTarget(), ok = M.serveOk(g.v), even = M.evenSide(), col = ok ? C.ball : '#ffb08a';
+    c.save(); c.globalAlpha = .28; flat(c, even ? -10 : 0, -22, even ? 0 : 10, -7, C.ball); c.restore();
+    const q = eyeCam(g.u, -g.v, 0), r = 1.5 * q.k; c.fillStyle = ok ? 'rgba(228,255,60,.35)' : 'rgba(255,176,138,.3)'; c.fillRect(q.x - r, q.y - 4.6 * q.k, r * 2, 4.6 * q.k);
+    groundRing(g.u, -g.v, 1.5, C.ink, 6); groundRing(g.u, -g.v, 1.5, col, 4, col);
+  }
+  if (M.intent && M.intent.aim !== null) { const S = M.SHOT[M.intent.type]; groundRing(M.intent.aim * S.u, -S.v, 1.4, C.ball, 3, 'rgba(228,255,60,.4)'); }
+  const land = coming && M.bounced === 0 && pl && pl.land && pl.land.y > 0 ? pl.land : null, out = land && !M.landsIn(land) && M.level.guide;
+  if (land) groundRing(land.x, land.y, 1, out ? '#ffb08a' : '#fff', 4, 'rgba(255,255,255,.3)');
+  const spot = coming && !M.auto && M.level.guide && pl && !pl.none && M.t < pl.at && !out && Math.hypot(pl.x - you.x, pl.y - you.y) > 1 ? pl : null;
+  marks = marks.filter(k => now - k.t < .5);
+  marks.forEach(k => { const u = (now - k.t) / .5; c.save(); c.globalAlpha = 1 - u; groundRing(k.x, k.y, .3 + u * 1.1, '#fff', 3); c.restore(); });
+  const sd = eyeDepth(b.x, b.y);
+  if (!M.held && sd > NEAR) { const q = eyeCam(b.x, b.y, 0), r = .34 * q.k * (1 + b.z * .03); c.save(); c.globalAlpha = .5; ell(q.x, q.y, Math.max(3, r), Math.max(1.5, r * FP.ez / q.d), '#04121f'); c.restore(); }
+  const eta = coming && pl && !pl.none ? pl.at - M.t : 9, blocked = coming && (M.need() || (M.bounced === 0 && M.inKitchen(you)));
+  const near = coming && pl && !pl.none && Math.hypot(pl.x - you.x, pl.y - you.y) < 3.6, hot = coming && ((M.reachable(you) && !blocked) || (near && eta < .32 && eta > -.2 && !(blocked && M.reachable(you))));
+  const q = eyeCam(b.x, b.y, b.z), late = coming && q.d < 9, mine = () => { if (!M.held && q.d > NEAR) drawBall(); };
+  const items = [[opp.y, () => person(opp, 'foe', true, false, now, mood(1))], [0, net]];
+  if (!late && !M.held) items.push([b.y, mine]); if (M.held && M.server === 1) items.push([opp.y + .01, drawBall]);
+  items.sort((a, z) => a[0] - z[0]).forEach(i => i[1]());
+  if (out) { const o = eyeCam(land.x, land.y, 0); if (o.d > NEAR) bubble(o.x, clamp(o.y - 26, 90, H - 250), 'Going out', C.ink, '#fff'); }
+  myPaddle(dt, hot, eta);
+  if (late) mine();
+  if (M.held && M.server === 0) {       // the ball waits in the other hand
+    const x = tall ? W * .3 : W / 2 - FP.f0 * .42, y = tall ? H - 232 : H - 62, s = clamp(FP.f0 / 304, .7, 2) * .62; rod([x, y + 10, x - 30, H + 40], INK, 74 * s); rod([x, y + 10, x - 30, H + 40], CREW.me.suit, 60 * s); rod([x - 2, y + 34 * s, x - 5, y + 62 * s], CREW.me.cuff, 64 * s, 'butt'); oval(x, y, 30 * s, 27 * s, CREW.me.skin, INK, 4); ballArt(x, y - 24 * s, 15 * s / .62);
+  }
+  // timing ring: closes on the ball and turns yellow when it's time to hit
+  const seen = !M.held && q.d > NEAR && q.x > 12 && q.x < W - 12 && q.y > 8 && q.y < H - 8;
+  if (coming && seen && !out && eta < .95 && eta > -.25) { const r = Math.max(4, .3 * q.k) + 7 + clamp(eta - .1, 0, 1) * 95; oval(q.x, q.y, r, r, null, C.ink, hot ? 9 : 5); oval(q.x, q.y, r, r, null, hot ? C.ball : '#fff', hot ? 5 : 2.5); }
+  if (blocked && M.bounced === 0 && !out) bubble(seen ? q.x : W / 2, clamp((seen ? q.y : FP.cy) - Math.max(4, .3 * q.k) - 34, 100, H), 'Let it bounce', '#fff', C.ink);
+  // a ball you can't see: an arrow at the edge points to it
+  if (M.phase === 'rally' && !M.held && !seen && (coming ? b.y < you.y + 1 : q.d > NEAR)) {
+    const x = clamp(q.d > NEAR ? q.x : (b.x > you.x ? W : 0), 30, W - 30), y = clamp(q.d > NEAR ? q.y : FP.cy, tall ? 104 : 30, FP.cy + FP.f0 * .8), a = q.y < 8 && q.d > NEAR ? -Math.PI / 2 : (b.x > FP.x ? 0 : Math.PI);
+    c.save(); c.translate(x, y); ballArt(0, 0, 10); c.rotate(a); c.beginPath(); c.moveTo(27, 0); c.lineTo(15, -10); c.lineTo(15, 10); c.closePath(); c.fillStyle = C.ball; c.strokeStyle = C.ink; c.lineWidth = 3; c.stroke(); c.fill(); c.restore();
+  }
+  // which way to run: an orange arrow lying on the deck in front of you
+  if (spot) {
+    const dx = pl.x - you.x, dy = pl.y - you.y, d = Math.hypot(dx, dy), l = clamp(d, 2, 7) * 9;
+    c.save(); c.translate(W / 2, tall ? H - 222 : H - 44); c.scale(1, .62); c.rotate(Math.atan2(dy, dx)); c.beginPath(); c.moveTo(-l / 2, -9); c.lineTo(l / 2 - 8, -9); c.lineTo(l / 2 - 8, -22); c.lineTo(l / 2 + 20, 0); c.lineTo(l / 2 - 8, 22); c.lineTo(l / 2 - 8, 9); c.lineTo(-l / 2, 9); c.closePath(); c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = C.ink; c.stroke(); c.fillStyle = OR; c.fill(); c.restore();
+  }
+  miniMap(land, spot);
+  if (M.phase !== 'serve') { const v = you.y, x = tall ? 88 : 128, y = H - 190; if (M.inKitchen(you)) chip(x, y, 'In the kitchen', C.ink, '#9fe0f5'); else if (v < 9.5) chip(x, y, 'Kitchen line', C.ink, '#fff'); }
+  floats = floats.filter(f => now - f.t < .8);
+  floats.forEach(f => { const u = (now - f.t) / .8; c.save(); c.globalAlpha = 1 - u * u; bubble(W / 2, FP.cy + FP.f0 * .42 - (calm ? 0 : u * 26), f.text, f.text === 'Perfect' ? C.ball : '#fff', C.ink); c.restore(); });
+  if (FP.fade > 0) { c.save(); c.globalAlpha = FP.fade; c.fillStyle = C.ink; c.fillRect(0, 0, W, H); c.restore(); }
+  return hot;
+}
+
+function draw(now, dt) {
+  if (!sideCam || !bg) return;
+  FP.on = !!S.view && (mode !== 'menu' || !$('cam').hidden);
+  if (FP.on) { c.setTransform(dpr, 0, 0, dpr, 0, 0); return drawFirst(now, dt); }
+  cam = sideCam;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const you = M.p[0], opp = M.p[1], b = M.ball, playing = mode === 'play';
+  const coming = playing && M.phase === 'rally' && M.last === 1;
+
+  // where to serve, where you aim, where the ball will land
+  if (playing && M.phase === 'serve' && M.server === 0) {
+    const g = M.serveTarget(), ok = M.serveOk(g.v), even = M.evenSide();
+    c.save(); c.globalAlpha = 0.2; flat(c, even ? -10 : 0, -22, even ? 0 : 10, -7, C.ball); c.restore();
+    groundRing(g.u, -g.v, 1.5, C.ink, 7); groundRing(g.u, -g.v, 1.5, ok ? C.ball : '#ffb08a', 4, ok ? 'rgba(228,255,60,.45)' : 'rgba(242,107,29,.5)');
+  }
+  if (playing && M.intent && M.intent.aim !== null) { const S = M.SHOT[M.intent.type]; groundRing(M.intent.aim * S.u, -S.v, 1.3, C.ball, 3); }
+  if (coming && M.bounced === 0 && you.plan && you.plan.land && you.plan.land.y > 0) {
+    const l = you.plan.land, out = !M.landsIn(l) && M.level.guide;
+    groundRing(l.x, l.y, 0.9, out ? '#ffb08a' : '#fff', 3, 'rgba(255,255,255,.18)');
+    if (out) { const q = cam(l.x, l.y, 0); bubble(q.x, q.y - 26, 'Going out', '#16142b', '#fff'); }
+  }
+  if (coming && !M.auto && M.level.guide && you.plan && !you.plan.none && M.t < you.plan.at && (!you.plan.land || M.landsIn(you.plan.land)) && Math.hypot(you.plan.x - you.x, you.plan.y - you.y) > 1.2)
+    groundRing(you.plan.x, you.plan.y, 0.8, C.ink, 2, OR);
+  marks = marks.filter(k => now - k.t < 0.5);
+  marks.forEach(k => { const u = (now - k.t) / 0.5; c.save(); c.globalAlpha = 1 - u; groundRing(k.x, k.y, 0.3 + u * 1.1, '#fff', 2); c.restore(); });
+  // your reach: lights up when it's time to hit
+  let hot = false;
+  if (coming) {
+    const eta = you.plan && !you.plan.none ? you.plan.at - M.t : 9, blocked = M.need() || (M.bounced === 0 && M.inKitchen(you));
+    hot = (M.reachable(you) && !blocked) || (eta < 0.32 && eta > -0.2 && !(blocked && M.reachable(you)));
+    groundRing(you.x, you.y, 2.1, hot ? C.ball : 'rgba(255,255,255,.4)', hot ? 4 : 2, hot ? 'rgba(228,255,60,.25)' : null);
+  }
+  const s = cam(b.x, b.y, 0); c.save(); c.globalAlpha = 0.45; const sr = ballSize(s.k) * (1 + b.z * 0.03); ell(s.x, s.y, sr, sr * 0.55, '#04121f'); c.restore();
+
+  const items = [[opp.y, () => person(opp, 'foe', true, false, now, mood(1))], [0, net], [M.held ? M.p[M.server].y + 0.01 : b.y, drawBall], [you.y, () => person(you, 'me', mood(0) !== '', !!M.intent, now, mood(0))]];
+  items.sort((p, q) => p[0] - q[0]).forEach(i => i[1]());
+
+  if (coming && M.bounced === 0 && (M.need() || M.inKitchen(you)) && !(you.plan && you.plan.land && !M.landsIn(you.plan.land))) {
+    const q = cam(you.x, you.y, 0); bubble(q.x, q.y - 7.1 * q.k, 'Let it bounce', '#fff', C.ink);
+  }
+  floats = floats.filter(f => now - f.t < 0.8);
+  floats.forEach(f => { const u = (now - f.t) / 0.8; c.save(); c.globalAlpha = 1 - u * u; bubble(f.x, f.y - (calm ? 0 : u * 26), f.text, f.text === 'Perfect' ? C.ball : '#fff', C.ink); c.restore(); });
+  return hot;
+}
+
+// ---------- Sound: small made-up tones, no files ----------
+let actx = null, muted = store.get('-mute') === true;
+function audio() {
+  if (muted) return null;
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (actx.state === 'suspended' && actx.resume) actx.resume();
+  return actx;
+}
+function tone(f, d, type, f2, vol, delay) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0005, t + d);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+}
+const snd = {
+  hit: soft => { tone(soft ? 760 : 1120, 0.07, 'triangle', soft ? 420 : 520, soft ? 0.12 : 0.22); tone(soft ? 1500 : 2300, 0.03, 'square', 900, 0.04); },
+  bounce: () => tone(420, 0.06, 'sine', 240, 0.12),
+  net: () => tone(180, 0.16, 'triangle', 90, 0.14),
+  good: () => [660, 880].forEach((f, i) => tone(f, 0.14, 'triangle', 0, 0.09, 0.12 + i * 0.1)),
+  bad: () => [330, 247].forEach((f, i) => tone(f, 0.18, 'triangle', 0, 0.09, 0.12 + i * 0.12)),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0, 0.1, i * 0.12))
+};
+function muteIcon() {
+  $('mute').setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+  $('mute').innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="#fff"/><path d="' + (muted ? 'm16 9 6 6m0-6-6 6' : 'M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13') + '" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+}
+
+// ---------- Words ----------
+const WHY = {   // [when you did it, when the computer did it]
+  out: ['Your shot landed out.', 'Their shot landed out.'],
+  net: ['Your shot hit the net.', 'Their shot hit the net.'],
+  short: ['The serve must land past the kitchen line.', 'Their serve landed in the kitchen.'],
+  wrongbox: ['The serve must land in the diagonal box.', 'Their serve missed the diagonal box.'],
+  double: ['The ball bounced twice on your side.', 'The ball bounced twice on their side.'],
+  noreturn: ['You didn\u2019t return the serve.', 'They didn\u2019t return your serve.'],
+  twobounce: ['Two-bounce rule: let the serve and the return bounce first.', 'They didn\u2019t let it bounce.'],
+  kitchen: ['Kitchen fault: you hit it out of the air while in the kitchen.', 'They volleyed in the kitchen.'],
+  momentum: ['Kitchen fault: you stepped in right after a volley.', 'They stepped into the kitchen after a volley.']
+};
+const TIPS = {
+  out: 'Many of your shots went out. Tap closer to the moment the ball reaches you, and aim less wide.',
+  net: 'The net cost you the most points. Tap closer to the moment the ball reaches you.',
+  short: 'Your serves fell short most often. Tap a little later, when the ring is deep in the box.',
+  wrongbox: 'Keep the serve ring nearer the middle of the box.',
+  double: 'Most lost points were balls that got past you. Tap as soon as the ring round your player lights up.',
+  noreturn: 'Serves got past you most often. Wait for the bounce, then tap Drive.',
+  twobounce: 'The two-bounce rule cost you the most points. While the label says Let it bounce, wait.',
+  kitchen: 'Kitchen faults cost you the most points. Stand just behind the light blue area to hit balls out of the air.',
+  momentum: 'After hitting the ball out of the air, stop before you step into the kitchen.'
+};
+let callT = 0, hitNow = false;
+function say(big, why, secs) { $('callBig').textContent = big; $('callWhy').textContent = why || ''; $('call').className = 'on'; callT = secs; }
+
+// ---------- Match flow ----------
+let M = null, mode = 'menu', S = store.get('-set') || {};
+// The choice used to be a number, for the Cadet, the Bosun or the Captain. An old one still counts.
+const rankOf = s => RANKS.some(r => r.id === s.rank) ? s.rank : ['cadet', 'bosun', 'captain'][s.level] || 'cadet';
+const meOf = s => CHARS.some(k => k.id === s.me) ? s.me : 'yanjee';
+// The first person camera: height, zoom, tilt and turning, each from -2 to 2. Someone who asked their phone for less motion starts with no turning.
+const CAM0 = () => ({ h: 0, z: 0, t: 0, r: calm ? -2 : 0 });
+const camOf = s => { const o = CAM0(), k = s.cam || {}; Object.keys(o).forEach(n => { if (typeof k[n] === 'number' && k[n] >= -2 && k[n] <= 2) o[n] = Math.round(k[n]); }); return o; };
+const wornOf = (s, slot) => typeof s[slot] === 'string' && EXTRAS[slot].some(k => k[0] === s[slot]) && owns(s[slot]) ? s[slot] : '';
+const paddleOf = s => PADDLES.some(p => p.id === s.paddle) ? s.paddle : 'all';
+S = { rank: rankOf(S), dept: 0, me: meOf(S), cam: camOf(S), skin: wornOf(S, 'skin'), fit: wornOf(S, 'fit'), court: wornOf(S, 'court'), tab: 0, paddle: paddleOf(S), run: S.pad && S.run ? 1 : 0, view: S.view ? 1 : 0, to: S.to === 5 ? 5 : 11, pad: 1 };   // pad: chosen since there are running controls on screen
+const LEVEL_HINT = [
+  'Slow ball, and the game holds your swing until it is legal to hit.',
+  'A bit quicker and steadier. Your swing is still held until it is legal.',
+  'Quicker again. Kitchen and two-bounce faults count from here.',
+  'A steady opponent. The last step with a spot to show you where to stand.',
+  'No spot to guide you, and no warning when a ball is going out.',
+  'Quicker feet, and few easy points.',
+  'Attacks high balls and rarely misses.',
+  'Full speed and very few mistakes. Win here to meet Yanjee.',
+  'The last match: the quickest feet and the fewest mistakes of all.'
+];
+const screens = ['start', 'how', 'cam', 'shop', 'paused', 'over'];
+let howFrom = 'start';
+function show(id) { screens.forEach(k => { $(k).hidden = k !== id; }); if (id) $(id).scrollTop = 0; }
+function board() {
+  for (let i = 0; i < 2; i++) { $('s' + i).textContent = M.score[i]; $('r' + i).className = 'row' + (M.server === i ? ' srv' : ''); }
+}
+function controls(on) { $('shots').hidden = !on; $('pad').hidden = !on; padUp(); }
+function demo() { mode = 'menu'; M = PB.Match({ demo: true, level: 3, to: 99 }); trail = []; $('hud').hidden = true; controls(false); $('call').className = ''; show('start'); }
+function begin(saved) {
+  mode = 'play'; trail = []; marks = []; floats = []; keys = {}; court = null; padUp(); padDrop();
+  M = PB.Match({ level: foe().at, front: S.view ? 2.4 : 0, arm: S.view ? 4.2 : 0, paddle: S.paddle, auto: !!S.run, to: S.to, score: saved && saved.score, server: saved && saved.server });
+  $('myName').textContent = myLabel(); $('oppName').textContent = foe().name; $('hud').hidden = false; controls(true); show('');
+  board(); events();
+}
+function labels() {
+  const serving = M.phase === 'serve' && M.server === 0;
+  const a = serving ? 'Serve' : 'Drive', b = serving ? (padUsed ? 'press on green' : 'tap on green') : 'fast, deep';
+  if ($('driveLab').textContent !== a || $('driveSub').textContent !== b) { $('driveLab').textContent = a; $('driveSub').textContent = b; }
+  const off = M.phase === 'serve';
+  $('bDink').className = 'shot' + (hitNow ? ' hot' : '') + (off ? ' off' : '') + (downBtn === 'dink' ? ' down' : ''); $('bLob').className = 'shot' + (hitNow ? ' hot' : '') + (off ? ' off' : '') + (downBtn === 'lob' ? ' down' : '');
+  const go = serving && M.serveOk(M.serveTarget().v);
+  $('bDrive').className = 'shot main' + (go || hitNow ? ' hot' : '') + (serving && !go ? ' wait' : '') + (M.phase === 'serve' && !serving ? ' off' : '') + (downBtn === 'drive' ? ' down' : '');
+}
+function finish() {
+  mode = 'over'; padWait = 0.7; const won = M.winner === 0, d = M.stats, next = rankIn(foe().dept, foe().i + 1);
+  $('hud').hidden = true; controls(false); $('call').className = '';
+  $('oTitle').textContent = won ? 'You win' : foe().the + ' wins';
+  $('oSub').textContent = won ? (next ? 'Play ' + next.the.replace('The', 'the') + ' next.' : 'You beat the hardest opponent ' + DEPTS[foe().dept].best + '.') : 'Close it out next time.';
+  $('o0').textContent = M.score[0]; $('o1').textContent = M.score[1];
+  const best = Math.max(store.get('-rally') || 0, d.longest), k = Object.keys(d.lost).sort((a, b) => d.lost[b] - d.lost[a])[0];
+  store.set('-rally', best);
+  $('oStats').innerHTML = [['Longest rally', d.longest + ' shots'], ['Your best rally so far', best + ' shots'], ['Perfectly timed shots', d.perfect]].map(r => '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
+  $('oTip').textContent = k ? TIPS[k] : '';
+  {
+    const q = payFor(foe(), won, M.score[0], M.to); $('oCred').textContent = q.base + q.first ? '+' + (q.base + q.first) + ' credits' : '';
+    $('oWhy').textContent = !(q.base + q.first) ? 'Win points to earn credits, even when you lose.' : q.first ? q.base + ' for the win and ' + q.first + ' for your first win against ' + foe().the.replace('The', 'the') + '.' : won ? 'Harder ranks pay more.' : 'For the points you won.';
+  }
+  paintPurse(); portrait('picOver', won ? 'wink' : 'sad'); show('over'); if (won) snd.win(); else snd.bad();
+}
+function events() {
+  const ev = M.ev; M.ev = [];
+  ev.forEach(e => {
+    const now = clock;
+    if (e.k === 'hit') { trail = []; if (mode === 'play') snd.hit(e.type === 'dink'); }
+    if (e.k === 'bounce') { marks.push({ x: e.x, y: e.y, t: now }); if (mode === 'play') snd.bounce(); }
+    if (mode !== 'play') return;
+    if (e.k === 'net' || e.k === 'cord') snd.net();
+    if (e.k === 'hit' && e.who === 0 && S.view) { FP.hx = clamp(FP.px, W * .1, W * .9); FP.hy = FP.py; }
+    if (e.k === 'timing') { const q = sideCam(M.p[0].x, M.p[0].y, 0); floats.push({ x: q.x, y: q.y - 7.2 * q.k, text: e.text, t: now }); }
+    if (e.k === 'ready') {
+      FP.snap = true; FP.fade = 1;
+      const a = M.score[e.server], b = M.score[1 - e.server], left = !M.evenSide();
+      say(a + ' \u2013 ' + b, e.server === 0 ? 'Your serve, from the ' + (left ? 'left' : 'right') + (padUsed ? '. Stick aims, press A on green.' : '. Stick aims, tap Serve on green.') : foe().the + ' serves. Let it bounce.', e.server === 0 ? 2.6 : 1.4);
+    }
+    if (e.k === 'end') {
+      const mine = e.who === 1, scorer = e.point ? e.server : -1;
+      say(e.point ? (scorer === 0 ? 'Your point' : 'Their point') : (mine ? 'Your serve' : 'Side out'), WHY[e.why][e.who], 2.2);
+      if (mine) snd.good(); else snd.bad();
+      board();
+    }
+    if (e.k === 'over') finish();
+  });
+}
+
+// ---------- Input ----------
+let keys = {}, court = null, downBtn = null, btnStart = null, pad = { id: null, x: 0, y: 0 };
+const live = () => mode === 'play';
+function pushStick() {
+  if (!M) return;
+  let x = 0, y = 0, k = false;
+  if (keys.l) x--; if (keys.r) x++; if (keys.u) y--; if (keys.d) y++;
+  if (x || y) k = true;
+  if (court && court.moved) { x = clamp(court.dx / 46, -1, 1); y = clamp(court.dy / 46, -1, 1); k = false; }
+  let p = pad.x || pad.y; if (p) { x = pad.x; y = pad.y; k = false; } else if (gp.x || gp.y) { p = 1; x = gp.x; y = gp.y; k = false; }   // gp: a real controller
+  M.stick = { x: x, y: y, keys: k, pad: !!p };
+}
+// The thumbstick. The knob follows the thumb in any direction, and how far it is pushed sets the speed.
+// Moves are followed on the whole window, so a thumb that slides off the ring keeps hold of the stick.
+const reach = () => $('pad').getBoundingClientRect().width * 0.29;       // how far the knob travels, in pixels
+function padSet(x, y) {
+  if (x === pad.x && y === pad.y) return;
+  pad.x = x; pad.y = y;
+  const r = x || y ? reach() : 0;
+  $('knob').style.transform = 'translate(' + (x * r).toFixed(1) + 'px,' + (y * r).toFixed(1) + 'px)';
+  pushStick();
+}
+function padUp() { pad.id = null; $('pad').className = ''; padSet(0, 0); }
+function padAt(e) {
+  const b = $('pad').getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+  const d = Math.hypot(dx, dy), far = Math.min(1, d / reach());
+  if (far < 0.13) padSet(0, 0); else padSet(dx / d * far, dy / d * far);
+}
+$('pad').addEventListener('pointerdown', e => {
+  if (!live()) return;
+  e.preventDefault(); audio(); pad.id = e.pointerId; $('pad').className = 'on';
+  try { $('pad').setPointerCapture(e.pointerId); } catch (x) {}
+  padAt(e);
+});
+window.addEventListener('pointermove', e => { if (pad.id !== null && e.pointerId === pad.id) padAt(e); });
+['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, e => { if (pad.id !== null && e.pointerId === pad.id) padUp(); }));
+cv.addEventListener('pointerdown', e => {
+  if (!live() || court) return;
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  court = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, aim: M.serveAim, serve: M.phase === 'serve' && M.server === 0, m: M };
+});
+cv.addEventListener('pointermove', e => {
+  if (!court || e.pointerId !== court.id) return;
+  court.dx = e.clientX - court.x; court.dy = e.clientY - court.y;
+  if (Math.hypot(court.dx, court.dy) > 9) court.moved = true;
+  if (court.serve) { if (court.moved) M.serveAim = clamp(court.aim + court.dx / 70, -1, 1); }
+  else pushStick();
+});
+function courtUp(e) {
+  if (!court || e.pointerId !== court.id) return;
+  const k = court; court = null;
+  if (live() && k.serve && !k.moved && k.m === M && M.phase === 'serve' && e.type === 'pointerup') { audio(); M.press('drive'); }
+  pushStick();
+}
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => cv.addEventListener(n, courtUp));
+
+[['bDink', 'dink'], ['bDrive', 'drive'], ['bLob', 'lob']].forEach(d => {
+  const el = $(d[0]); let id = null;
+  el.addEventListener('pointerdown', e => {
+    if (!live() || id !== null) return;
+    e.preventDefault(); id = e.pointerId; try { el.setPointerCapture(id); } catch (x) {}
+    btnStart = e.clientX; downBtn = d[1]; audio(); M.press(d[1]);
+  });
+  el.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - btnStart;
+    if (M.intent) M.intent.aim = Math.abs(dx) > 9 ? clamp(dx / 48, -1, 1) : null;
+  });
+  const up = e => { if (e.pointerId !== id) return; id = null; if (downBtn === d[1]) downBtn = null; M.release(); };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, up));
+  el.addEventListener('click', e => { if (e.detail === 0 && live()) { M.press(d[1]); M.release(); } });   // screen readers and Enter
+});
+
+const MAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
+const SHOTKEY = { ' ': 'drive', j: 'drive', J: 'drive', k: 'dink', K: 'dink', l: 'lob', L: 'lob' };
+window.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && !e.repeat) { if (mode === 'play') pause(); else if (mode === 'pause' && !$('paused').hidden) resume(); return; }
+  if (!live()) return;
+  if (MAP[e.key]) { e.preventDefault(); keys[MAP[e.key]] = 1; if (M.phase !== 'serve') pushStick(); }
+  else if (SHOTKEY[e.key]) { e.preventDefault(); if (!e.repeat) { downBtn = SHOTKEY[e.key]; audio(); M.press(downBtn); pushStick(); } }
+});
+window.addEventListener('keyup', e => {
+  if (MAP[e.key]) { keys[MAP[e.key]] = 0; pushStick(); }
+  else if (SHOTKEY[e.key] && live()) { e.preventDefault(); if (downBtn === SHOTKEY[e.key]) downBtn = null; M.release(); }
+});
+// stop pinch and double-tap zoom, including inside chat apps' own browsers
+['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.screen'))) e.preventDefault(); }, { passive: false });
+[cv, $('shots'), $('pad')].forEach(el => el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ---------- Menus ----------
+function seg(id, key) {
+  const bs = Array.prototype.slice.call($(id).querySelectorAll('button'));
+  const paint = () => { bs.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S[key]))); };
+  bs.forEach(b => b.addEventListener('click', () => { S[key] = +b.dataset.v; store.set('-set', S); if (key === 'dept') changeDept(); if (key === 'view') paintView(); if (key === 'tab') { asking = ''; shopSay(''); paintShop(); } paint(); }));
+  paint(); return paint;
+}
+// The rank: two arrows, easier and harder. Changing crew keeps you as close as it can to the same difficulty.
+function paintRank() {
+  dress(); const r = foe(); $('foeName').textContent = r.name; $('foeNo').textContent = (r.i + 1) + ' of ' + r.of; $('levelHint').textContent = LEVEL_HINT[Math.floor(r.at)] || '';
+  $('easier').className = r.i ? '' : 'end'; $('harder').className = r.i < r.of - 1 ? '' : 'end';
+}
+function pickRank(r) { if (!r) return; S.rank = r.id; store.set('-set', S); paintRank(); }
+function stepRank(by) { pickRank(rankIn(foe().dept, foe().i + by)); }
+function changeDept() {
+  const was = foe(); if (was.dept === S.dept) return;
+  pickRank(RANKS.filter(r => r.dept === S.dept).sort((a, b) => Math.abs(a.at - was.at) - Math.abs(b.at - was.at) || a.at - b.at)[0]);
+}
+function paintPaddle() {
+  const p = paddle(); dress(); $('padName').textContent = p.name; $('padNoteS').textContent = p.note; portrait('picStart', 'wink');
+}
+const myLabel = () => foe().look === myself().id ? 'You' : myself().name;      // the same on both sides: say which is you
+function paintMe() { dress(); $('meName').textContent = myself().name; portrait('picStart', 'wink'); }
+function stepMe(by) { S.me = CHARS[(CHARS.indexOf(myself()) + by + CHARS.length) % CHARS.length].id; store.set('-set', S); paintMe(); }
+function stepPaddle(by) { S.paddle = PADDLES[(PADDLES.indexOf(paddle()) + by + PADDLES.length) % PADDLES.length].id; store.set('-set', S); paintPaddle(); }
+// ---------- The shop ----------
+const SLOTS = ['skin', 'fit', 'court'], ITEMS = 8;
+let shopFrom = 'start', asking = '';
+const shopSlot = () => SLOTS[S.tab] || 'skin';
+function paintPurse() { const n = String(bank().c); ['purse', 'purseStart', 'purseOver'].forEach(id => { $(id).textContent = n; }); }
+function shopPicture(i, slot, k) {
+  const el = $('picIt' + i), was = c, r = Math.min(2, window.devicePixelRatio || 1), w = 84, h = 84;
+  el.width = w * r; el.height = h * r; c = el.getContext('2d'); c.scale(r, r);
+  if (slot === 'skin') { c.translate(42, 79); c.scale(0.29, 0.29); paddleArt(Object.assign({}, paddle().look, k[3] || {}), (k[3] || paddle().look).edge); }
+  else if (slot === 'fit') { c.scale(0.168, 0.168); c.translate(-50, -50); c.translate(0, 0); crew(wear(CREW[myself().id], k[3], paddle().look, extra('skin', S.skin)[3]), { front: true, side: 1, hand: [405, 450], ang: 0.5, off: [208, 494], bob: 0, tilt: 0, mood: '', legs: [[-0.14, 0], [0.14, 0]] }); }
+  else {
+    const q = Object.assign({}, COURT0, k[3]), B = (x, y, a, b, col) => { c.fillStyle = col; c.fillRect(x, y, a, b); }, T = (x0, x1, y0, y1, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(42 - x0, y0); c.lineTo(42 + x0, y0); c.lineTo(42 + x1, y1); c.lineTo(42 - x1, y1); c.fill(); };
+    B(0, 0, w, 15, q.sky[0]); B(0, 9, w, 10, q.sky[1]); B(0, 18, w, 66, q.sea[1]); T(20, 44, 22, 84, q.deck); T(15, 33, 27, 80, q.court); T(19.5, 26, 40, 58, q.kit); T(19, 21, 44, 48, '#ffffff'); ell(66, 12, 4, 4, q.sun);
+  }
+  c = was;
+}
+function paintShop() {
+  const slot = shopSlot(), list = EXTRAS[slot], across = W >= 600 ? 4 : 2, rows = ['segShop']; paintPurse();
+  for (let i = 0; i < ITEMS; i++) {
+    const k = list[i], b = $('it' + i); b.hidden = !k; if (!k) continue;
+    const have = owns(k[0]), on = S[slot] === k[0];
+    shopPicture(i, slot, k); $('itn' + i).textContent = k[1];
+    $('itt' + i).textContent = on ? 'In use' : have ? 'Yours' : k[2] + ' credits';
+    b.className = 'item' + (on ? ' on' : have ? '' : ' shut') + (asking && asking === k[0] ? ' ask' : ''); b.setAttribute('aria-pressed', String(on));
+  }
+  for (let i = 0; i < list.length; i += across) { const r = []; for (let j = i; j < Math.min(list.length, i + across); j++) r.push('it' + j); rows.push(r.join(' ')); }
+  PADROWS.shop = rows.concat(['shopBack']);
+}
+function shopSay(t) { $('shopMsg').textContent = t; }
+function shopPress(i) {
+  const slot = shopSlot(), k = EXTRAS[slot][i]; if (!k) return;
+  const b = bank();
+  if (!owns(k[0])) {
+    if (b.c < k[2]) { asking = ''; shopSay(k[1] + ' costs ' + k[2] + ' credits. You need ' + (k[2] - b.c) + ' more.'); return paintShop(); }
+    if (asking !== k[0]) { asking = k[0]; shopSay('Unlock ' + k[1] + ' for ' + k[2] + ' credits? Press it again.'); return paintShop(); }
+    b.c -= k[2]; b.own.push(k[0]); saveBank(b); snd.good(); shopSay(k[1] + ' is yours, and in use now.');
+  } else shopSay(k[1] + ' is in use now.');
+  asking = ''; S[slot] = k[0]; store.set('-set', S);
+  if (slot === 'court') setCourt(); else paintMe();
+  paintShop();
+}
+function openShop(from) { shopFrom = from; asking = ''; shopSay(bank().own.length || bank().c ? 'Pick something you own, or unlock something new.' : 'Win a match to earn your first credits.'); paintShop(); show('shop'); }
+for (let i = 0; i < ITEMS; i++) $('it' + i).addEventListener('click', () => shopPress(i));
+$('shopStart').addEventListener('click', () => openShop('start')); $('shopOver').addEventListener('click', () => openShop('over'));
+$('shopBack').addEventListener('click', () => { paintPurse(); show(shopFrom); });
+// left and right work on a whole row, from the keys and from a controller
+const CAMS = { camH: ['h', ['Lowest', 'Low', 'Eye level', 'High', 'Highest']], camZ: ['z', ['Widest', 'Wide', 'Normal', 'Close', 'Closest']], camT: ['t', ['Far down', 'Down', 'Normal', 'Up', 'Far up']], camR: ['r', ['Off', 'Gentle', 'Normal', 'Strong', 'Strongest']] };
+function paintCam() {
+  Object.keys(CAMS).forEach(id => { const v = S.cam[CAMS[id][0]]; $(id + 'V').textContent = CAMS[id][1][v + 2]; $(id + 'L').className = v > -2 ? '' : 'end'; $(id + 'M').className = v < 2 ? '' : 'end'; });
+  if (W) fpLayout();
+}
+const stepCam = id => by => { const k = CAMS[id][0]; S.cam[k] = clamp(S.cam[k] + by, -2, 2); store.set('-set', S); paintCam(); };
+function paintView() { $('camBtn').hidden = $('pCam').hidden = !S.view; }
+let camFrom = 'start';
+function openCam(from) { camFrom = from; FP.snap = true; FP.fade = 0; show('cam'); }
+$('camBtn').addEventListener('click', () => openCam('start')); $('pCam').addEventListener('click', () => openCam('paused'));
+$('camDone').addEventListener('click', () => show(camFrom));
+$('camReset').addEventListener('click', () => { S.cam = CAM0(); store.set('-set', S); paintCam(); });
+const STEP = { camH: stepCam('camH'), camZ: stepCam('camZ'), camT: stepCam('camT'), camR: stepCam('camR'), me: stepMe, rank: stepRank, paddle: stepPaddle }, ENDS = { camH: ['camHL', 'camHM'], camZ: ['camZL', 'camZM'], camT: ['camTL', 'camTM'], camR: ['camRL', 'camRM'], me: ['mePrev', 'meNext'], rank: ['easier', 'harder'], paddle: ['padPrev', 'padNext'] };
+function arrows(id) {
+  const less = ENDS[id][0], more = ENDS[id][1];
+  $(less).addEventListener('click', () => STEP[id](-1)); $(more).addEventListener('click', () => STEP[id](1));
+  $(id).addEventListener('keydown', e => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (by) { e.preventDefault(); STEP[id](by); } });
+}
+S.dept = foe().dept; const paintDept = seg('segDept', 'dept'); paintRank();
+Object.keys(STEP).forEach(arrows); paintPaddle(); paintMe(); paintCam(); paintView(); seg('segShop', 'tab'); paintPurse(); Object.assign(C, extra('court', S.court)[3]);
+seg('segRun', 'run'); seg('segTo', 'to'); seg('segView', 'view');
+function pause() { if (mode !== 'play') return; mode = 'pause'; keys = {}; court = null; downBtn = null; M.release(); padUp(); padDrop(); pushStick(); show('paused'); }
+function resume() { mode = 'play'; show(''); last = 0; }
+$('play').addEventListener('click', () => { audio(); begin(); });
+$('again').addEventListener('click', () => begin());
+$('menu').addEventListener('click', demo);
+$('quit').addEventListener('click', demo);
+$('pause').addEventListener('click', pause);
+$('resume').addEventListener('click', resume);
+$('howBtn').addEventListener('click', () => { howFrom = 'start'; show('how'); });
+$('pHow').addEventListener('click', () => { howFrom = 'paused'; show('how'); });
+$('howBack').addEventListener('click', () => show(howFrom));
+$('mute').addEventListener('click', () => { muted = !muted; store.set('-mute', muted); muteIcon(); if (!muted) snd.hit(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+muteIcon();
+
+// ---------- Xbox and other controllers (the browser's Gamepad API) ----------
+// In play: left stick or d-pad runs and aims the serve, right stick aims a shot, A serves and drives, X dinks, Y lobs, Menu pauses.
+// On a screen: up and down move between rows, left and right change a choice, A presses, B goes back, Menu starts or resumes.
+// Every connected device is read, because some phones list a sensor or a remote as a controller. Whoever holds one plays as
+// the owner of this phone. Written for older phone browsers too.
+const SHOTPAD = { A: 'drive', X: 'dink', Y: 'lob' }, FIRST = { start: 'play', shop: 'it0', cam: 'camHM', how: 'howBack', paused: 'resume', over: 'again' };
+const PADROWS = { start: ['me', 'segDept', 'rank', 'paddle', 'segView', 'camBtn', 'segRun', 'segTo', 'play shopStart', 'howBtn fbStart'], how: ['howBack'], cam: ['camH', 'camZ', 'camT', 'camR', 'camReset camDone'], paused: ['resume', 'pCam', 'pHow', 'quit'], over: ['again shopOver', 'menu fbOver'] };
+const PADS = {}, gp = { x: 0, y: 0, aim: 0, held: '', from: null };
+let padUsed = false, padWait = 0, padAtScreen = '', padRow = 0, padCol = 0, padSaid = '';
+const unhid = el => !!el && !el.hidden && !el.disabled;
+const padScreen = () => screens.filter(k => !$(k).hidden)[0] || '';
+function padRows(id) {
+  return (PADROWS[id] || []).map(r => {
+    if (/^seg/.test(r)) return { seg: true, els: Array.prototype.slice.call($(r).querySelectorAll('button')) };
+    if (STEP[r]) return { step: STEP[r], els: ENDS[r].map($) };
+    return { seg: false, els: r.split(' ').map(k => $(k)).filter(unhid) };
+  }).filter(r => r.els.length);
+}
+function padFocus(rows) {
+  padRow = clamp(padRow, 0, rows.length - 1); const r = rows[padRow]; if (!r) return;
+  padCol = clamp(padCol, 0, r.els.length - 1);
+  try { r.els[padCol].focus({ preventScroll: padAtScreen === 'how' }); } catch (e) { r.els[padCol].focus(); }
+}
+function padEnter(id) {                                       // a screen has just opened: start on its main button
+  padAtScreen = id; padCol = 0; const rows = padRows(id), want = $(FIRST[id]);
+  padRow = 0; rows.forEach((r, i) => { if (r.els.indexOf(want) >= 0) { padRow = i; padCol = r.els.indexOf(want); } });
+  if (rows.length) padFocus(rows);
+}
+const pressed = el => el.getAttribute ? el.getAttribute('aria-pressed') === 'true' : false;
+function padMenu(hit, now, dt) {
+  const id = padScreen(); if (!id) return;
+  if (id !== padAtScreen) padEnter(id);
+  const rows = padRows(id), r = rows[padRow] || rows[0]; if (!r) return;
+  if (id === 'how' && (now.U || now.D)) $('how').scrollTop += (now.D ? 1 : -1) * 620 * dt;
+  if (hit.U || hit.D) { padRow = clamp(padRow + (hit.D ? 1 : -1), 0, rows.length - 1); const n = rows[padRow]; padCol = n.seg ? Math.max(0, n.els.map(pressed).indexOf(true)) : n.step ? 1 : 0; padFocus(rows); }
+  else if ((hit.L || hit.R) && r.step) { padCol = hit.R ? 1 : 0; padFocus(rows); r.step(hit.R ? 1 : -1); }
+  else if (hit.L || hit.R) { const c = clamp(padCol + (hit.R ? 1 : -1), 0, r.els.length - 1); if (c !== padCol) { padCol = c; padFocus(rows); if (r.seg) r.els[c].click(); } }
+  if (padWait > 0) return;
+  if (hit.Menu) { audio(); if (id === 'paused') resume(); else if (id === 'start') $('play').click(); return; }
+  if (hit.B) { const back = { how: 'howBack', cam: 'camDone', shop: 'shopBack', paused: 'resume' }[id]; if (back) $(back).click(); return; }
+  if (hit.A) {
+    const el = r.els[clamp(padCol, 0, r.els.length - 1)]; audio();
+    el.click();
+  }
+}
+function padPlay(hit, now, s) {
+  if (hit.Menu) { padDrop(); pause(); return; }
+  gp.x = s.x; gp.y = s.y; gp.aim = Math.abs(s.rx) > 0.3 ? clamp(s.rx * 1.05, -1, 1) : 0;
+  ['A', 'X', 'Y'].forEach(k => { if (hit[k]) { gp.held = k; downBtn = SHOTPAD[k]; audio(); M.press(SHOTPAD[k], gp.aim || null); } });
+  if (gp.held && M.intent && gp.aim) M.intent.aim = gp.aim;
+  if (gp.held && !now[gp.held]) { if (downBtn === SHOTPAD[gp.held]) downBtn = null; gp.held = ''; M.release(); }
+  pushStick();
+}
+function padDrop() { gp.x = gp.y = gp.aim = 0; if (gp.held) { if (downBtn === SHOTPAD[gp.held]) downBtn = null; gp.held = ''; if (M) M.release(); } pushStick(); }
+// What is held down, by the letters on an Xbox controller. Pads the browser doesn't know number their buttons in two other usual ways.
+function padRead(g) {
+  const b = i => { const k = g.buttons[i]; return !!k && (typeof k === 'number' ? k > 0.5 : !!k.pressed || k.value > 0.5); }, a = i => { const v = +(g.axes && g.axes[i]); return isFinite(v) ? v : 0; };
+  const std = g.mapping === 'standard', few = !std && g.buttons.length <= 11, hat = !std && g.axes && g.axes.length >= 8;
+  const s = { x: a(0), y: a(1), rx: std || !few ? a(2) : a(3) }, d = Math.hypot(s.x, s.y), far = clamp((d - 0.18) / 0.74, 0, 1);
+  if (far > 0) { s.x = s.x / d * far; s.y = s.y / d * far; } else s.x = s.y = 0;
+  const up = (std && b(12)) || (hat && a(7) < -0.5), dn = (std && b(13)) || (hat && a(7) > 0.5), lf = (std && b(14)) || (hat && a(6) < -0.5), rt = (std && b(15)) || (hat && a(6) > 0.5);
+  if (up || dn || lf || rt) { const x = (rt ? 1 : 0) - (lf ? 1 : 0), y = (dn ? 1 : 0) - (up ? 1 : 0), l = Math.hypot(x, y) || 1; s.x = x / l; s.y = y / l; }
+  s.down = { A: b(0), B: b(1), X: std || few ? b(2) : b(3), Y: std || few ? b(3) : b(4), Menu: std ? b(9) : few ? b(7) : b(11) || b(9) };
+  return s;
+}
+function pollPads(dt) {
+  let list = null; const nav = window.navigator;
+  if (padWait > 0) padWait -= dt;
+  try { list = nav && nav.getGamepads ? nav.getGamepads() : null; } catch (e) { return padTell('This page isn\u2019t allowed to read a controller.'); }
+  const here = {}; let any = false;
+  for (let i = 0; list && i < list.length; i++) {
+    const g = list[i]; if (!g || g.connected === false || !g.buttons || g.buttons.length < 4 || !g.axes || g.axes.length < 2) continue;
+    here[i] = any = true;
+    const s = padRead(g), now = s.down, fresh = !PADS[i] || PADS[i].id !== g.id, p = fresh ? (PADS[i] = { id: g.id, was: now, rep: 0 }) : PADS[i], was = p.was, hit = {};
+    const on = (v, k) => v > (was[k] ? 0.35 : 0.6);
+    now.U = on(-s.y, 'U'); now.D = on(s.y, 'D'); now.L = on(-s.x, 'L'); now.R = on(s.x, 'R'); p.was = now;
+    Object.keys(now).forEach(k => { hit[k] = now[k] && !was[k]; });
+    if (fresh && g.mapping !== 'standard') continue;          // learn how an unknown pad rests before trusting its buttons
+    if (fresh) Object.keys(now).forEach(k => { hit[k] = false; });
+    // a button always takes over; a stick only on a pad the browser knows, so a resting sensor or a little drift can't
+    if (['A', 'B', 'X', 'Y', 'Menu'].some(k => hit[k]) || (g.mapping === 'standard' && !padUsed && Math.hypot(s.x, s.y) > 0.4)) { if (!padUsed) { padUsed = true; padAtScreen = ''; document.body.classList.add('padnav'); } if (gp.from !== i) { padDrop(); gp.from = i; } }
+    if (gp.from !== i || !padUsed) continue;
+    if (mode === 'play') { if (padAtScreen) { padAtScreen = ''; const a = document.activeElement; if (a && a.blur) a.blur(); } padPlay(hit, now, s); continue; }
+    // holding a direction repeats it
+    const dir = ['U', 'D', 'L', 'R'].filter(k => now[k])[0]; if (!dir || hit[dir]) p.rep = 0.42; else if ((p.rep -= dt) < 0) { p.rep = 0.11; if (padAtScreen !== 'how') hit[dir] = true; }
+    padMenu(hit, now, dt);
+  }
+  Object.keys(PADS).forEach(i => { if (here[i]) return; delete PADS[i]; if (String(gp.from) === i) { gp.from = null; if (padUsed) { padDrop(); pause(); } } });   // it went off in the middle of a game
+  padTell(any ? (padUsed ? 'Controller ready. A presses, left and right change a choice.' : 'Controller found. Press A to use it.') : '');
+}
+function padTell(t) { if (t !== padSaid) { padSaid = t; $('padNote').textContent = t; $('padNote').hidden = !t; } }
+window.addEventListener('pointerdown', () => { if (padUsed) { padUsed = false; padDrop(); document.body.classList.remove('padnav'); } }, true);
+
+// ---------- Loop ----------
+let last = 0, acc = 0, clock = 0, slow = 0.016, eased = 0;
+function frame(ms) {
+  requestAnimationFrame(frame);
+  const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0; last = ms;
+  pollPads(dt);
+  if (mode === 'play' || mode === 'menu') {
+    clock += dt; acc += dt * M.level.speed;
+    if (M.phase === 'serve' && M.server === 0 && mode === 'play') M.serveAim = clamp(M.serveAim + (pad.x || gp.x || (keys.r ? 1 : 0) - (keys.l ? 1 : 0)) * dt * 1.6, -1, 1);
+    while (acc > 1 / 120) {
+      acc -= 1 / 120; M.step(1 / 120);
+      if (M.phase === 'over') break;
+    }
+    if (!M.held) { trail.push({ x: M.ball.x, y: M.ball.y, z: M.ball.z }); if (trail.length > 9) trail.shift(); } else trail = [];
+    if (callT > 0) { callT -= dt; if (callT <= 0) $('call').className = ''; }
+    events();
+    if (mode === 'play') labels();
+  }
+  hitNow = draw(clock, dt) === true && mode === 'play';
+  // a phone that can't keep up gets a slightly coarser picture, once or twice, and then it stays that way
+  if (mode === 'play' && dt > 0) { slow = slow * 0.97 + dt * 0.03; if (slow > 0.026 && cap > 1 && clock - eased > 4) { eased = clock; cap = Math.min(dpr, cap) > 1.5 ? 1.5 : 1; slow = 0.016; layout(true); } }
+}
+layout(true); portrait('picStart', 'wink');
+window.addEventListener('resize', () => layout(false));
+window.addEventListener('orientationchange', () => setTimeout(() => layout(false), 250));
+if (document.fonts && document.fonts.ready) {
+  const again = () => { if (sideCam) paintBackground(); };
+  document.fonts.ready.then(again);
+  window.addEventListener('load', () => document.fonts.load('800 20px "Baloo 2"').then(again, () => {}));
+}
+
+// If the page is updated while a game is on, the score carries over.
+const hot = window.claude && window.claude.hot;
+function boot(d) {
+  demo();
+  if (d && d.score && d.S) { S = d.S; S.rank = rankOf(S); S.dept = foe().dept; S.paddle = paddleOf(S); S.me = meOf(S); S.cam = camOf(S); SLOTS.forEach(k => { S[k] = wornOf(S, k); }); S.tab = 0; setCourt(); paintCam(); paintDept(); paintRank(); paintPaddle(); paintMe(); begin(d); pause(); }
+  window.pbReady = true; requestAnimationFrame(frame);
+}
+if (hot && hot.snapshot) hot.snapshot(() => (mode === 'play' || mode === 'pause') && M.winner < 0 ? { score: M.score, server: M.server, S: S } : {});
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+window.pbDebug = { get M() { return M; }, get mode() { return mode; } };
+}
+</script>
+<script data-goatcounter="https://fitmarino.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
