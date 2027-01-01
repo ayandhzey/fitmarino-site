@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>FitMarino Pickleball</title>
-<meta name="description" content="FitMarino Pickleball, a free game for your phone or computer. Play singles on a ship's deck as Yanjee or one of the crew, and beat every rank.">
+<meta name="description" content="FitMarino Pickleball, a free game for your phone or computer. Play singles on a ship's deck as Yanjee or one of the crew, and beat every rank, or play a friend online.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f2a55">
@@ -116,16 +116,28 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
 .rules{margin:0;padding:0;list-style:none}
 .rules li{padding:7px 0;border-top:1px solid #dde3ec;line-height:1.35}
 .rules b{font-weight:800}
+#note{position:absolute;top:96px;top:calc(96px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;padding:0 12px;pointer-events:none}
+#note span{display:inline-block;background:#ffd23f;color:var(--ink);border-radius:8px;padding:5px 12px;font-weight:700;font-size:16px;line-height:1.25}
+.fld{display:block;font-weight:700;margin:12px 0 4px}
+input{font:inherit;font-weight:700;width:100%;min-height:50px;border:2px solid #8d95a8;border-radius:12px;padding:0 14px;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text;touch-action:manipulation;color-scheme:light;-webkit-appearance:none;appearance:none}
+input:focus{outline:3px solid var(--nv);outline-offset:1px;border-color:var(--nv)}
+input::placeholder{color:#6b7184;font-weight:500}
+.or{text-align:center;color:#4b4f63;margin:14px 0 6px !important}
+.join{display:flex}.join input{flex:1;font-size:22px;letter-spacing:.06em}.join button{flex:none;width:96px;min-height:50px;border:0;border-radius:12px;background:var(--nv);color:#fff;font-weight:800;font-size:20px;margin-left:8px}
+.code{font-size:64px;font-size:min(68px,17vw);line-height:1;font-weight:800;color:var(--nv);text-align:center;background:var(--ball);border-radius:16px;padding:20px 0 14px;margin:12px 0;font-variant-numeric:tabular-nums}
+.msg{background:#fde8e4;color:#7d1c10;border-radius:10px;padding:10px 12px;margin:10px 0 0 !important}
+.msg.ok{background:#e8f0fb;color:var(--ink)}
+button[disabled]{opacity:.6}
 #err{background:#fde8e4;color:#7d1c10;border-radius:10px;padding:10px 12px}
 @media (max-height:480px){
-  #call{top:62px;left:auto;width:31%;padding:0 10px}#call b{font-size:32px}#call span{font-size:15px}
+  #note{top:12px}#call{top:62px;left:auto;width:31%;padding:0 10px}#call b{font-size:32px}#call span{font-size:15px}
 }
 /* an ordinary phone held upright: a tighter first screen, so Play shows without scrolling */
 @media (max-height:820px) and (max-width:599px){
   #start{padding:8px}#start .card{padding:12px 16px}#start .pic{width:88px;height:100px;margin:-4px 4px 0 -8px}#start #me{margin-top:5px}#start h1{font-size:27px}
   #start .opt{margin-top:6px}#start .seg,#start .pick{padding:3px}#start .seg button{min-height:40px}#start .pick button{min-height:44px}
   #start .hint{font-size:15px;line-height:1.25;min-height:38px}#start .big{min-height:50px;margin-top:10px}#start .big.alt{min-height:44px;margin-top:8px;font-size:17px}#start .go .shopb{margin-top:10px}
-  .duo{display:flex;justify-content:space-between;flex-wrap:wrap}.duo .big{width:49%}#start .duo .big{width:49%}#start .duo .fb,#over .duo .fb{font-size:15px}
+  .duo{display:flex;justify-content:space-between;flex-wrap:wrap}.duo .big{width:49%}#start .duo .big{width:49%}#start .duo .fb,#over .duo .fb{font-size:15px}#start .duo .fb{width:100%}
 }
 /* sideways on a phone the first screen goes two across, so the ranks and Play show together */
 @media (max-height:480px) and (min-width:600px){
@@ -134,7 +146,7 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
   #start .card{max-width:780px;padding:10px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
   #start .top,#start .hint,#start #err{width:100%}#start h1{font-size:25px}
   #start .opt{width:49%;margin-top:6px}#start .hint{min-height:0;margin:4px 0 0 !important}
-  #start .big{width:32%;margin-top:8px;min-height:48px}#start .go{width:44%}#start .go .big{width:auto}#start .go .shopb{width:40%;margin-top:8px}#start .duo{width:55%}.item{width:24.4%}.duo{display:flex;justify-content:space-between}.duo .big{width:49%}#start .duo .big{width:49%;font-size:16px}#over .fb{font-size:16px}
+  #start .big{width:24%;margin-top:8px;min-height:48px}#start .go{width:39%}#start .go .big{width:auto}#start .go .shopb{width:42%;margin-top:8px}#start .duo{width:60%}#start .duo .fb{font-size:14px !important;padding:2px 4px}.item{width:24.4%}.duo{display:flex;justify-content:space-between}.duo .big{width:49%}#start .duo .big{width:32.4%;font-size:16px}#over .fb{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){#call,#knob{transition:none}}
 </style>
@@ -154,6 +166,7 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
     </div>
   </div>
 
+  <div id="note" role="status" hidden><span id="noteText"></span></div>
   <div id="call" role="status"><b id="callBig"></b><span id="callWhy"></span></div>
 
   <div id="pad" aria-hidden="true" hidden>
@@ -179,7 +192,36 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
       <p class="hint" id="padNote" role="status" hidden></p>
       <p id="err" role="alert" hidden></p>
       <div class="go"><button class="big" id="play" type="button">Play</button><button class="big alt shopb" id="shopStart" type="button">Shop<small><i class="coin"></i><span id="purseStart">0</span></small></button></div>
-      <div class="duo"><button class="big alt" id="howBtn" type="button">How to play</button><a class="big alt fb" id="fbStart" href="https://www.facebook.com/profile.php?id=61597619168941" target="_blank" rel="noopener">Follow FitMarino on Facebook</a></div>
+      <button class="big alt" id="rejoin" type="button" hidden>Back to your match</button>
+      <div class="duo"><button class="big alt" id="friend" type="button">Play a friend online</button>
+      <button class="big alt" id="howBtn" type="button">How to play</button>
+      <a class="big alt fb" id="fbStart" href="https://www.facebook.com/profile.php?id=61597619168941" target="_blank" rel="noopener">Follow FitMarino on Facebook</a></div>
+    </div>
+  </div>
+
+  <div class="screen" id="online" hidden>
+    <div class="card">
+      <h2>Play a friend</h2>
+      <p>You each play on your own phone. One of you makes a game, and the other types in its code.</p>
+      <label class="fld" for="nick">Your name</label>
+      <input id="nick" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your friend sees this">
+      <div class="opt"><span class="lab" id="lTo2">Game to</span><div class="seg" id="segTo2" role="group" aria-labelledby="lTo2"><button type="button" data-v="11">11 points</button><button type="button" data-v="5">5, quick</button></div></div>
+      <button class="big" id="make" type="button">Make a game</button>
+      <p class="or" id="lCode">or type your friend’s code</p>
+      <div class="join"><input id="code" type="text" inputmode="numeric" maxlength="9" autocomplete="off" aria-labelledby="lCode" placeholder="6 numbers"><button id="join" type="button">Join</button></div>
+      <p class="msg" id="netMsg" role="alert" hidden></p>
+      <button class="big alt" id="onBack" type="button">Back</button>
+    </div>
+  </div>
+
+  <div class="screen" id="wait" hidden>
+    <div class="card">
+      <h2>Your game code</h2>
+      <div class="code" id="codeBig"></div>
+      <p>Send it to your friend. They open <b>fitmarino.com/pickleball</b>, tap <b>Play a friend online</b> and type it in. Or send the link, and the code is filled in for them.</p>
+      <button class="big" id="share" type="button">Send the link</button>
+      <p class="msg ok" id="waitMsg" role="status">Waiting for your friend to join.</p>
+      <button class="big alt" id="waitBack" type="button">Cancel this game</button>
     </div>
   </div>
 
@@ -200,6 +242,7 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
         <li><b>Opponents:</b> pick Deck, Engine or Galley, then use the arrows beside the rank. Each rank is harder than the one before it. Yanjee comes last, after the Captain and the Chief Engineer.</li>
         <li><b>Paddles:</b> Power hits faster drives, but they are harder to keep in. Control puts dinks and lobs where you want them, but its drives are slower. Long reach gets to wider balls and is a little less exact. The All-rounder has no weak side.</li>
         <li><b>Runs for me:</b> pick this on the first screen and your player runs to the ball. The thumbstick still takes over while you push it.</li>
+        <li><b>A friend online:</b> tap Play a friend online on the first screen. Kitchen and two-bounce faults count. On a slow connection, the ball you hit floats a little while your friend’s answer comes back. The ball coming to you always flies at its true speed.</li>
         <li><b>Keyboard:</b> arrow keys or WASD to run and aim, Space to serve and drive, K to dink, L to lob, P to pause.</li>
         <li><b>Xbox controller:</b> left stick or d-pad to run and to aim the serve. A serves and drives, X dinks, Y lobs. Push the right stick left or right to aim a shot. Menu pauses. On these screens, A presses and B goes back.</li>
       </ul>
@@ -240,6 +283,7 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
   <div class="screen" id="paused" hidden>
     <div class="card">
       <h2>Paused</h2>
+      <p id="pauseMsg" hidden></p>
       <button class="big" id="resume" type="button">Keep playing</button>
       <button class="big alt" id="pCam" type="button" hidden>Camera</button>
       <button class="big alt" id="pHow" type="button">How to play</button>
@@ -301,6 +345,8 @@ var PB = (function () {
     n = Math.max(0, Math.min(TOP, +n || 0)); const i = Math.min(TOP - 1, Math.floor(n)), f = n - i, a = LEVELS[i], b = LEVELS[i + 1], o = { help: n < 2, guide: n <= 3 };
     Object.keys(a).forEach(k => { o[k] = f === 0 ? a[k] : f === 1 ? b[k] : a[k] + (b[k] - a[k]) * f; }); return o;
   }
+  // Online, both players get this pace and the full rules. Nobody is run by the computer.
+  const FRIEND = { name: 'Friend', speed: 0.86, run: 13, react: 0.1, sweep: 2.2, help: false, guide: true, bonus: 0.05 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const netH = x => 34 / 12 + (2 / 12) * Math.min(1, Math.abs(x) / HALF);
   const sgn = i => (i === 0 ? 1 : -1);
@@ -344,7 +390,7 @@ var PB = (function () {
 
   function Match(o) {
     const m = {
-      to: o.to || 11, level: levelAt(o.level), levelNo: o.level || 0,
+      to: o.to || 11, remote: !!o.remote, level: o.remote ? FRIEND : levelAt(o.level), levelNo: o.level || 0,
       auto: o.auto !== false, demo: !!o.demo, front: o.front || 0.7, paddle: PADDLES[o.paddle] || PADDLES.all, arm: 0, rnd: o.rnd || Math.random,
       score: o.score ? o.score.slice() : [0, 0], server: o.server || 0,
       phase: 'serve', t: 0, pt: 0, winner: -1, ev: [],
@@ -356,7 +402,7 @@ var PB = (function () {
     };
     m.arm = (o.arm || REACH) + (m.paddle.arm || 0);
     const gauss = () => { let s = 0; for (let k = 0; k < 6; k++) s += m.rnd(); return (s - 3) * 1.41; };
-    const best = levelAt(7), skill = i => (i === 0 && !m.demo) ? null : (m.demo ? best : m.level);
+    const best = levelAt(7), skill = i => (m.remote || (i === 0 && !m.demo)) ? null : (m.demo ? best : m.level);
     const need = () => m.n < 3 && m.bounced === 0;       // two-bounce rule: hits 2 and 3 wait for a bounce
     const inKitchen = p => p.y * sgn(p.i) <= KIT + 0.05;  // the line belongs to the kitchen
     const evt = (k, d) => { const e = d || {}; e.k = k; m.ev.push(e); };
@@ -366,10 +412,11 @@ var PB = (function () {
 
     m.setup = function () {
       const s = m.server, r = 1 - s, right = m.evenSide() ? 1 : -1;
-      m.phase = 'serve'; m.pt = 0; m.n = 0; m.bounced = 0; m.held = true; m.intent = null; m.netted = false; m.serveAim = 0;
+      m.phase = 'serve'; m.pt = 0; m.n = 0; m.bounced = 0; m.held = true; m.intent = null; m.netted = false; m.serveAim = 0; m.flight = null; m.freeze = 0;
       const ps = m.p[s], pr = m.p[r];
       ps.x = 3.6 * right * sgn(s); ps.y = 22.9 * sgn(s);
       pr.x = 5 * right * sgn(r); pr.y = 23.6 * sgn(r);
+      if (m.remote) m.seen = { x: m.p[1].x, y: m.p[1].y, vx: 0, vy: 0, t: m.t };
       m.p.forEach(p => { p.vx = p.vy = 0; p.plan = null; p.swing = 9; p.volleyT = -9; });
       hold();
       evt('ready', { server: s });
@@ -395,8 +442,10 @@ var PB = (function () {
       b.vx = a.vx; b.vy = a.vy; b.vz = a.vz;
       m.phase = 'rally'; m.held = false; m.n = 1; m.last = m.server; m.bounced = 0; m.hitT = m.t; m.netted = false;
       m.p[m.server].swing = 0; m.p[m.server].swingSide = 1;
+      if (m.remote) tidy(b);
       evt('hit', { who: m.server, type: 'serve', q: 1 });
       afterHit(m.server);
+      if (m.remote) launched('serve', 1);
     };
 
     function afterHit(i) {
@@ -471,10 +520,11 @@ var PB = (function () {
       const a = aimBall(b, u * s, -Math.max(1.6, v) * s, T, over);
       const wob = (0.024 + e * 0.2) * sc;
       a.vz *= 1 + gauss() * wob + wob * 0.35;
-      b.vx = a.vx; b.vy = a.vy; b.vz = a.vz;
+      b.vx = a.vx; b.vy = a.vy; b.vz = a.vz; if (m.remote) tidy(b);
       m.n++; m.last = i; m.bounced = 0; m.hitT = m.t; m.netted = false;
       if (i === 0 && q > 0.97) m.stats.perfect++;
       afterHit(i);
+      if (m.remote) launched(type, q);
     }
 
     // The rally ends: `who` broke a rule or missed.
@@ -489,6 +539,7 @@ var PB = (function () {
         if (m.score[sv] >= m.to && m.score[sv] - m.score[1 - sv] >= 2) m.winner = sv;
       } else m.server = 1 - sv;
       evt('end', { who: who, why: why, point: point, server: sv, serve: m.n === 1 });
+      if (m.remote && !m.told) m.send({ k: 'end', who: who, why: why });
     }
     m._fault = fault; m._strike = strike;
 
@@ -505,6 +556,83 @@ var PB = (function () {
         if (v <= KIT + R) return fault(hitter, 'short');
         if (u * want < -R) return fault(hitter, 'wrongbox');
       }
+    }
+
+    // ---- a friend on another phone ----
+    // The ball's whole flight follows from how it was hit, so only hits and the end of a rally are sent.
+    // The player the ball is coming to decides what happens to it: they hit it, or their phone makes the call.
+    // So every ball you receive flies at its true speed, however slow the connection is. Only the ball going
+    // away from you is drawn a little slower, by the time the answer needs to come back.
+    m.send = o.send || (() => {});
+    m.lag = 0.3;                 // how long an answer takes to come back, in match seconds
+    m.away = false;              // the friend paused or has no signal
+    function tidy(b) { ['x', 'y', 'z', 'vx', 'vy', 'vz'].forEach(k => { b[k] = Math.round(b[k] * 1e4) / 1e4; }); }
+    function launched(type, q) {
+      const b = m.ball, p = m.p[0];
+      fly(m.lag);
+      m.send({ k: 'hit', type: type, n: m.n, q: Math.round(q * 100) / 100, b: [b.x, b.y, b.z, b.vx, b.vy, b.vz], p: [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100] });
+    }
+    // Works out the flight of the ball you just hit, when it can be met and when the rally would be over.
+    function fly(lag) {
+      const b = Object.assign({}, m.ball), f = { path: [], t: 0, u: 0, i: 0, lag: lag, meet: 0, over: 0 }; let k = 0;
+      for (let i = 0; i < 600; i++) {
+        const e = stepBall(b, 1 / 120);
+        f.path.push({ x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz, e: e });
+        if (e === 'bounce' && !f.over) {
+          k++; const v = -b.y, want = m.evenSide() ? -1 : 1;
+          if (k > 1 || v < 0 || Math.abs(b.x) > HALF + R || v > BASE + R || (m.n === 1 && (v <= KIT + R || b.x * want < -R))) f.over = (i + 1) / 120;
+        }
+      }
+      if (!f.over) f.over = 4;
+      const pl = m.p[1].plan; f.meet = Math.min(f.over, pl && !pl.none ? pl.at - m.t : f.over);
+      m.flight = f;
+    }
+    function glide(dt) {
+      const f = m.flight; f.t += dt;
+      let k = 1;                                                        // speed of the picture
+      if (m.phase === 'rally') {
+        if (f.u < f.meet) k = clamp((f.meet - f.u) / Math.max(0.01, f.meet + f.lag - f.t), 0.03, 1);
+        else if (m.away || f.u >= f.over) k = 0;
+        else if (f.t < f.meet + f.lag + 0.3) k = 0.25;                  // the answer is due about now
+      }
+      f.u += dt * k;
+      while (f.i < f.path.length && (f.i + 1) / 120 <= f.u) {
+        const q = f.path[f.i++], b = m.ball;
+        b.vx = q.vx; b.vy = q.vy; b.vz = q.vz;
+        if (q.e === 'net' || q.e === 'cord') { m.netted = q.e === 'net'; evt(q.e); }
+        if (q.e === 'bounce') { m.bounced++; evt('bounce', { x: q.x, y: q.y }); }
+      }
+      const a = f.path[Math.max(0, f.i - 1)], z = f.path[Math.min(f.i, f.path.length - 1)], w = clamp(f.u * 120 - f.i, 0, 1);
+      if (f.i) { m.ball.x = a.x + (z.x - a.x) * w; m.ball.y = a.y + (z.y - a.y) * w; m.ball.z = a.z + (z.z - a.z) * w; }
+    }
+    m.waiting = () => m.phase === 'rally' && !!m.flight && m.flight.t > m.flight.over + m.flight.lag + 1.2;
+    // What the friend's phone sent. Places are already turned round to your side of the net.
+    m.hear = function (e) {
+      if (e.k === 'end') {
+        if (m.phase !== 'rally') m.phase = 'rally';
+        m.told = true; fault(e.who, e.why); m.told = false; return;
+      }
+      const b = m.ball, p = m.p[1];
+      m.phase = 'rally'; m.held = false; m.flight = null; m.n = e.n; m.last = 1; m.bounced = 0; m.hitT = m.t; m.netted = false;
+      b.x = e.b[0]; b.y = e.b[1]; b.z = e.b[2]; b.vx = e.b[3]; b.vy = e.b[4]; b.vz = e.b[5];
+      m.seen = { x: e.p[0], y: e.p[1], vx: 0, vy: 0, t: m.t };
+      p.swing = 0; p.swingSide = (p.x - b.x) >= -0.2 ? 1 : -1;
+      evt('hit', { who: 1, type: e.type, q: e.q });
+      afterHit(1);
+    };
+    // After a reload: your own ball is on its way and the answer is still to come.
+    m.resend = function (e) {
+      const b = m.ball;
+      m.phase = 'rally'; m.held = false; m.n = e.n; m.last = 0; m.bounced = 0; m.hitT = m.t; m.p[0].x = e.p[0]; m.p[0].y = e.p[1];
+      b.x = e.b[0]; b.y = e.b[1]; b.z = e.b[2]; b.vx = e.b[3]; b.vy = e.b[4]; b.vz = e.b[5];
+      afterHit(0); fly(m.lag);
+    };
+    function friendMoves(dt) {
+      const p = m.p[1], g = m.seen, a = Math.min(0.35, m.t - g.t);
+      let x = g.x + g.vx * a - p.x, y = g.y + g.vy * a - p.y; const d = Math.hypot(x, y), w = d > 0.05 ? Math.min(22, d * 8) / d : 0, e = Math.min(1, dt * 14);
+      p.vx += (x * w - p.vx) * e; p.vy += (y * w - p.vy) * e;
+      p.x = clamp(p.x + p.vx * dt, -14, 14); p.y = clamp(p.y + p.vy * dt, -26.5, -1.3);
+      p.stride += Math.hypot(p.vx, p.vy) * dt; p.swing += dt;
     }
 
     // ---- your buttons ----
@@ -578,6 +706,7 @@ var PB = (function () {
     }
 
     function move(p, dt) {
+      if (m.remote && p.i === 1) return friendMoves(dt);
       const i = p.i, s = sgn(i), sk = skill(i);
       let tx = 0, ty = 0, sp = sk ? sk.run : 13;
       const st = m.stick, sm = Math.hypot(st.x, st.y);
@@ -602,7 +731,7 @@ var PB = (function () {
       let v = (p.y + p.vy * dt) * s;
       v = clamp(v, 1.3, 26.5);
       if (m.t - p.volleyT < 0.5 && m.phase === 'rally' && v <= KIT + 0.05) {
-        if (sk || m.auto && sm <= 0.15 || m.level.help) v = Math.max(v, Math.min(p.y * s, KIT + 0.3));
+        if (sk || m.remote || m.auto && sm <= 0.15 || m.level.help) v = Math.max(v, Math.min(p.y * s, KIT + 0.3));
         else { p.y = v * s; return fault(i, 'momentum'); }
       }
       p.y = v * s;
@@ -622,10 +751,12 @@ var PB = (function () {
         }
         return;
       }
+      if (m.freeze > 0) { m.freeze -= dt; if (m.p[0].plan) m.p[0].plan.at += dt; m.hitT += dt; return; }   // a moment to get ready after a break
       if (m.phase === 'rally') {
         if (skill(0)) brainSwing(0); else yourSwing();
-        if (m.phase === 'rally') brainSwing(1);
+        if (m.phase === 'rally' && !m.remote) brainSwing(1);
       }
+      if (m.flight) { glide(dt); return next(); }
       const e = stepBall(m.ball, dt);
       if (e === 'net') { m.netted = true; evt('net'); }
       else if (e === 'cord') {
@@ -633,14 +764,210 @@ var PB = (function () {
         const j = 1 - m.last; if (m.phase === 'rally') m.p[j].plan = makePlan(j);
       } else if (e === 'bounce') onBounce();
       if (m.phase === 'rally' && m.t - m.hitT > 6) fault(1 - m.last, 'double');
+      next();
+    };
+    function next() {
       if (m.phase === 'point' && m.pt > 2.3) {
         if (m.winner >= 0) { m.phase = 'over'; evt('over'); } else m.setup();
       }
-    };
+    }
     m.setup();
     return m;
   }
   return { Match: Match, PADDLES: PADDLES, LEVELS: LEVELS, levelAt: levelAt, stepBall: stepBall, aimBall: aimBall, netH: netH, KIT: KIT, BASE: BASE, HALF: HALF, REACH: REACH, R: R };
+})();
+</script>
+<script>
+/* ===================== THE CONNECTION: two phones sharing one match through Firebase Realtime Database =====================
+   Plain web requests and one event stream, no library. Nothing here runs until someone taps "Play a friend online",
+   so a game against the crew never needs the internet.
+   One match is one entry under its 6-number code:
+     h, g        the two players: an anonymous device code (u) and the typed name (n)
+     p/h, p/g    what each phone last sent: s the last hit or call, m where the player is running, b a signal every few seconds
+   database.rules.json lets each phone write only its own part, and nobody else can read a match once two people are in it. */
+var PBNET = (function () {
+  const CFG = window.FM_ONLINE || {
+    apiKey: 'AIzaSyB-SZe92p_xdYPSQgNEzvLgn76DM5dYAvk',          // the web key of Ian's Firebase project, also used by the leaderboard
+    db: 'https://fitmarino-31bb2-default-rtdb.asia-southeast1.firebasedatabase.app'   // Firebase console > Realtime Database > Data, at the top
+  };
+  const VERSION = 1, KEY = 'fm-pb-auth';                       // its own device code, apart from the leaderboard's
+  const now = () => Date.now();
+  let auth = null, asking = null;
+  try { auth = JSON.parse(localStorage.getItem(KEY)); } catch (e) { auth = null; }
+
+  function ask(method, url, body, type, ms, cb) {
+    const x = new XMLHttpRequest(); let over = false;
+    const end = s => { if (over) return; over = true; let j = null; try { j = JSON.parse(x.responseText); } catch (e) { j = null; } cb(s, j); };
+    x.onload = () => end(x.status); x.onerror = () => end(0); x.ontimeout = () => end(0); x.onabort = () => end(0);
+    try { x.open(method, url, true); x.timeout = ms; if (body !== null) x.setRequestHeader('Content-Type', type); x.send(body); } catch (e) { end(0); }
+    return x;
+  }
+  // An anonymous sign-in, kept on this phone. cb(true or false)
+  function signIn(fresh, cb) {
+    if (!fresh && auth && auth.exp > now() + 120000) return cb(true);
+    if (asking) { asking.push(cb); return; }
+    asking = [cb];
+    const done = a => {
+      if (a) { auth = a; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+      const l = asking; asking = null; l.forEach(f => f(!!a));
+    };
+    const start = () => ask('POST', (CFG.id || 'https://identitytoolkit.googleapis.com') + '/v1/accounts:signUp?key=' + CFG.apiKey, '{"returnSecureToken":true}', 'application/json', 15000, (s, j) =>
+      done(s === 200 && j && j.idToken ? { uid: j.localId, id: j.idToken, refresh: j.refreshToken, exp: now() + (+j.expiresIn || 3600) * 1000 } : null));
+    if (!auth || !auth.refresh) return start();
+    ask('POST', (CFG.tok || 'https://securetoken.googleapis.com') + '/v1/token?key=' + CFG.apiKey, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refresh), 'application/x-www-form-urlencoded', 15000, (s, j) => {
+      if (s === 200 && j && j.id_token) done({ uid: j.user_id, id: j.id_token, refresh: j.refresh_token, exp: now() + (+j.expires_in || 3600) * 1000 });
+      else if (s >= 400 && s < 500) start();                   // that device code is gone: take a new one
+      else done(null);
+    });
+  }
+  const url = (path, quiet) => CFG.db + '/pb' + path + '.json?' + (CFG.ns ? 'ns=' + CFG.ns + '&' : '') + (quiet ? 'print=silent&' : '') + 'auth=' + auth.id;
+  // One request to the database. A refusal is tried once more with a new sign-in. cb(status, answer): 0 no connection, 401 not allowed
+  // A browser asks the server's leave before each PATCH, which can cost one more round trip. 'QUICK' sends the same change as
+  // a plain POST with an override, which needs no asking. A link uses it only after one such signal has come back.
+  function db(method, path, body, ms, cb, again) {
+    const quick = method === 'QUICK';
+    signIn(!!again, ok => {
+      if (!ok) return cb(0, null);
+      ask(quick ? 'POST' : method, url(path, method !== 'GET') + (quick ? '&x-http-method-override=PATCH' : ''), body === undefined ? null : JSON.stringify(body), quick ? 'text/plain' : 'application/json', ms, (s, j) => {
+        if (s === 401 && !again && !quick && auth.exp < now() + 600000) return db(method, path, body, ms, cb, true);
+        cb(s, j);
+      });
+    });
+  }
+
+  // Asks whether online play is switched on: the sign-in works and the database lets this phone look at an unused code. cb(problem)
+  function check(cb) {
+    signIn(false, ok => { if (!ok) return cb(''); db('GET', '/r/000000', undefined, 12000, s => cb(s === 200 ? '' : (s ? 'closed' : 'silent'))); });
+  }
+
+  // Makes a game. cb(problem, link)
+  function make(name, to, cb) {
+    let tries = 0;
+    const again = s => { if (++tries < 4) setTimeout(go, s === 401 ? 2100 : 800); else cb(s === 401 ? 'refused' : (s === -1 ? 'offline' : 'silent')); };   // 401: the code is in use, or the last game was made a moment ago
+    const go = () => {
+      const code = String(100000 + Math.floor(Math.random() * 900000));
+      signIn(false, ok => {
+        if (!ok) return again(-1);
+        const up = {}; up['r/' + code] = { v: VERSION, to: to, f: Math.random() < 0.5 ? 0 : 1, t: { '.sv': 'timestamp' }, h: { u: auth.uid, n: name } }; up['u/' + auth.uid] = { '.sv': 'timestamp' };
+        db('PATCH', '', up, 12000, s => {
+          if (s >= 200 && s < 300) return cb('', Link(code, 'h'));
+          if (s === 404 || s === 423) return cb('closed');
+          again(s);
+        });
+      });
+    };
+    go();
+  }
+  // Joins a game. cb(problem, link)
+  function join(code, name, cb, late, tries) {
+    const n = (tries || 0) + 1, retry = l => { if (n < 4) setTimeout(() => join(code, name, cb, l, n), 800); else cb('offline'); };
+    db('GET', '/r/' + code, undefined, 12000, (s, j) => {
+      if (s === 401) return cb('full');
+      if (s !== 200) return retry(late);
+      if (!j) return cb('none');
+      if (j.v !== VERSION) return cb('version');
+      if (j.g && j.g.u === auth.uid) return cb('', Link(code, 'g'));        // the join went through, only its answer got lost
+      if (j.h && j.h.u === auth.uid) return cb('own');
+      if (late) return cb('old');
+      db('PUT', '/r/' + code + '/g', { u: auth.uid, n: name }, 12000, t => {
+        if (t >= 200 && t < 300) return cb('', Link(code, 'g'));
+        retry(t === 401);
+      });
+    });
+  }
+  // Goes back to a match after the page was closed. cb(problem, link)
+  function back(code, side, cb, tries) {
+    const n = (tries || 0) + 1;
+    db('GET', '/r/' + code, undefined, 12000, (s, j) => {
+      if (s === 401 || (s === 200 && !(j && j[side] && j[side].u === auth.uid && j.g))) return cb('over');
+      if (s !== 200) { if (n < 4) setTimeout(() => back(code, side, cb, n), 800); else cb('offline'); return; }
+      cb('', Link(code, side));
+    });
+  }
+
+  // The live link to one match.
+  function Link(code, side) {
+    const L = { code: code, side: side, room: null, onroom: null, heard: now(), rtt: 0, closed: false, gone: false };
+    const mine = '/r/' + code + '/p/' + side;
+    let es = null, fails = 0, timer = null, shot = null, shotBusy = false, move = null, moveBusy = false, beatNo = 0, beatAt = 0, beatBusy = false, probe = 0, quick = false, opened = now();
+
+    function put(path, data, patch) {
+      const keys = path.split('/').filter(k => k);
+      if (!keys.length && !patch) { L.room = data; return; }
+      if (!L.room) L.room = {};
+      let o = L.room; const last = patch ? null : keys.pop();
+      keys.forEach(k => { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
+      if (patch) Object.keys(data || {}).forEach(k => { if (k.indexOf('/') >= 0) put(path + '/' + k, data[k]); else o[k] = data[k]; }); else o[last] = data;
+    }
+    function open(fresh) {
+      if (L.closed) return;
+      shut(); opened = now();
+      signIn(fresh, ok => {
+        if (L.closed) return;
+        if (!ok) return again();
+        const s = es = new EventSource(url('/r/' + code));
+        const take = patch => e => {
+          if (s !== es) return;
+          let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+          L.heard = now(); fails = 0;
+          const first = d.path === '/' && !patch; if (first && !d.data && L.room) L.gone = true;
+          put(d.path, d.data, patch);
+          const b = L.room && L.room.p && L.room.p[side] && L.room.p[side].b;
+          if (probe && b && +String(b).split(',')[0] === probe) quick = true;
+          if (beatAt && b && +String(b).split(',')[0] === beatNo) { const x = (now() - beatAt) / 1000; beatAt = 0; L.rtt = L.rtt ? L.rtt + (x - L.rtt) * (x > L.rtt ? 0.6 : 0.25) : x; }
+          if (L.onroom) L.onroom(first);
+        };
+        s.addEventListener('put', take(false)); s.addEventListener('patch', take(true));
+        s.addEventListener('keep-alive', () => { if (s === es) L.heard = now(); });
+        s.addEventListener('auth_revoked', () => { if (s === es) open(true); });
+        s.addEventListener('cancel', () => { if (s === es) open(true); });
+        s.onerror = () => { if (s === es) again(); };
+      });
+    }
+    function shut() { clearTimeout(timer); if (es) { const s = es; es = null; s.close(); } }
+    function again() {
+      if (L.closed) return;
+      shut(); fails++;
+      if (fails === 4) db('GET', '/r/' + code, undefined, 12000, (s, j) => { if (!L.closed && (s === 401 || (s === 200 && !j))) { L.gone = true; if (L.onroom) L.onroom(false); } });
+      timer = setTimeout(() => open(false), Math.min(4000, 400 * Math.pow(2, fails - 1)));
+    }
+    const write = (o, ms, cb, how) => {
+      const m = how || (quick ? 'QUICK' : 'PATCH');
+      db(m, mine, o, ms, s => { if (L.closed) return; if (s >= 400 && m === 'QUICK') quick = false; cb(s >= 200 && s < 300, s); });
+    };
+    // Hits and calls are sent until the database has them. Only the newest matters, because each one carries the score.
+    function pump() {
+      if (shotBusy || !shot || L.closed) return;
+      const k = shot; shotBusy = true;
+      write({ s: k }, Math.max(3000, Math.min(9000, L.rtt * 4000)), ok => {
+        shotBusy = false; if (ok && shot === k) shot = null;
+        if (ok) pump(); else setTimeout(pump, 400);
+      });
+    }
+    L.shot = (i, d) => { shot = { i: i, d: d }; pump(); };
+    L.move = t => {
+      move = t; if (moveBusy || shotBusy || L.closed) return;    // old places are dropped, and a hit never waits behind them
+      moveBusy = true; move = null; write({ m: t }, 5000, () => { moveBusy = false; if (move) { const k = move; move = null; L.move(k); } });
+    };
+    L.beat = (state, game, now_) => {
+      if (beatBusy && !now_) return;
+      beatBusy = true; beatNo++; beatAt = now(); const first = !probe; if (first) probe = beatNo;
+      write({ b: beatNo + ',' + state + ',' + Math.round(L.rtt * 1000) + ',' + game + ',' + Math.max(0, L.paddle | 0) + ',' + Math.max(0, L.who | 0) + ',' + Math.max(0, L.skin | 0) + ',' + Math.max(0, L.fit | 0) }, 8000, ok => { beatBusy = false; if (first && !ok) L.beat(state, game, true); }, first ? 'QUICK' : '');
+    };
+    // Looks after the stream: signals come back every few seconds, so a long silence means it is broken.
+    L.check = () => { if (!L.closed && now() - L.heard > 10000 && now() - opened > 9000 && es) { fails++; open(false); } };
+    L.wake = () => { if (!L.closed) { L.heard = now(); open(false); pump(); } };
+    L.up = () => now() - L.heard < 9500;
+    L.close = bye => {
+      if (L.closed) return;
+      if (bye) db('PATCH', mine, { b: (beatNo + 1) + ',2,0,0' }, 8000, () => {});
+      L.closed = true; shut();
+    };
+    L.remove = () => { L.closed = true; shut(); db('DELETE', '/r/' + code, undefined, 8000, () => {}); };
+    open(false);
+    return L;
+  }
+  return { check: check, make: make, join: join, back: back, ready: () => !!(CFG.db && CFG.apiKey && window.XMLHttpRequest && window.EventSource) };
 })();
 </script>
 <script>
@@ -922,6 +1249,11 @@ function payFor(r, won, points, to) {
 const away = L => L === CREW.yanjee ? Object.assign({}, L, { suit: '#1c3f7c', shade: '#122c5a', leg: '#1c3f7c', collar: OR, cuff: OR, belt: OR, cap: OR, seam: '#b5490d', brim: '#1c3f7c', sole: '#1c3f7c', pad: '#ffd23f', edge: '#7a5a00' })
   : Object.assign({}, L, { suit: '#ec6aa6', shade: '#c24580', leg: L.plain ? L.leg : '#ec6aa6', cuff: '#fff', cap: L.hat === 'officer' ? '#ffd9e8' : '#ec6aa6', brim: L.hat === 'officer' ? L.brim : '#c24580', apron: L.apron && '#c24580', pad: '#ffffff', edge: '#c24580' });
 CREW.me = CREW.yanjee; CREW.foe = CREW.cadet;
+// the friend you play online: the character, the paddle and the extras their phone tells of
+function dressFriend(who, pad, skin, fit) {
+  const k = CHARS[who] || CHARS[0], L = CREW[k.id];
+  CREW.friend = wear(k.id === myself().id ? away(L) : L, (EXTRAS.fit[fit] || [])[3], (PADDLES[pad] || PADDLES[0]).look, (EXTRAS.skin[skin] || [])[3]);
+}
 function dress() {
   CREW.me = wear(CREW[myself().id], extra('fit', S.fit)[3], paddle().look, extra('skin', S.skin)[3]);
   CREW.foe = foe().look === myself().id ? away(CREW[foe().look]) : CREW[foe().look];
@@ -1263,7 +1595,7 @@ function drawFirst(now, dt) {
   const eta = coming && pl && !pl.none ? pl.at - M.t : 9, blocked = coming && (M.need() || (M.bounced === 0 && M.inKitchen(you)));
   const near = coming && pl && !pl.none && Math.hypot(pl.x - you.x, pl.y - you.y) < 3.6, hot = coming && ((M.reachable(you) && !blocked) || (near && eta < .32 && eta > -.2 && !(blocked && M.reachable(you))));
   const q = eyeCam(b.x, b.y, b.z), late = coming && q.d < 9, mine = () => { if (!M.held && q.d > NEAR) drawBall(); };
-  const items = [[opp.y, () => person(opp, 'foe', true, false, now, mood(1))], [0, net]];
+  const items = [[opp.y, () => person(opp, N && mode !== 'menu' ? 'friend' : 'foe', true, false, now, mood(1))], [0, net]];
   if (!late && !M.held) items.push([b.y, mine]); if (M.held && M.server === 1) items.push([opp.y + .01, drawBall]);
   items.sort((a, z) => a[0] - z[0]).forEach(i => i[1]());
   if (out) { const o = eyeCam(land.x, land.y, 0); if (o.d > NEAR) bubble(o.x, clamp(o.y - 26, 90, H - 250), 'Going out', C.ink, '#fff'); }
@@ -1328,7 +1660,7 @@ function draw(now, dt) {
   }
   const s = cam(b.x, b.y, 0); c.save(); c.globalAlpha = 0.45; const sr = ballSize(s.k) * (1 + b.z * 0.03); ell(s.x, s.y, sr, sr * 0.55, '#04121f'); c.restore();
 
-  const items = [[opp.y, () => person(opp, 'foe', true, false, now, mood(1))], [0, net], [M.held ? M.p[M.server].y + 0.01 : b.y, drawBall], [you.y, () => person(you, 'me', mood(0) !== '', !!M.intent, now, mood(0))]];
+  const items = [[opp.y, () => person(opp, N && mode !== 'menu' ? 'friend' : 'foe', true, false, now, mood(1))], [0, net], [M.held ? M.p[M.server].y + 0.01 : b.y, drawBall], [you.y, () => person(you, 'me', mood(0) !== '', !!M.intent, now, mood(0))]];
   items.sort((p, q) => p[0] - q[0]).forEach(i => i[1]());
 
   if (coming && M.bounced === 0 && (M.need() || M.inKitchen(you)) && !(you.plan && you.plan.land && !M.landsIn(you.plan.land))) {
@@ -1415,7 +1747,9 @@ const LEVEL_HINT = [
   'Full speed and very few mistakes. Win here to meet Yanjee.',
   'The last match: the quickest feet and the fewest mistakes of all.'
 ];
-const screens = ['start', 'how', 'cam', 'shop', 'paused', 'over'];
+const screens = ['start', 'how', 'cam', 'shop', 'paused', 'over', 'online', 'wait'];
+let N = null;                          // the match with a friend, or null against the crew
+const them = () => N ? N.you : foe().the;
 let howFrom = 'start';
 function show(id) { screens.forEach(k => { $(k).hidden = k !== id; }); if (id) $(id).scrollTop = 0; }
 function board() {
@@ -1425,8 +1759,11 @@ function controls(on) { $('shots').hidden = !on; $('pad').hidden = !on; padUp();
 function demo() { mode = 'menu'; M = PB.Match({ demo: true, level: 3, to: 99 }); trail = []; $('hud').hidden = true; controls(false); $('call').className = ''; show('start'); }
 function begin(saved) {
   mode = 'play'; trail = []; marks = []; floats = []; keys = {}; court = null; padUp(); padDrop();
-  M = PB.Match({ level: foe().at, front: S.view ? 2.4 : 0, arm: S.view ? 4.2 : 0, paddle: S.paddle, auto: !!S.run, to: S.to, score: saved && saved.score, server: saved && saved.server });
-  $('myName').textContent = myLabel(); $('oppName').textContent = foe().name; $('hud').hidden = false; controls(true); show('');
+  if (N) {
+    M = PB.Match({ remote: true, front: S.view ? 2.4 : 0, arm: S.view ? 4.2 : 0, paddle: S.paddle, auto: !!S.run, to: N.to, score: saved && saved.score, server: saved ? saved.server : (N.first + N.game + N.side) % 2, send: tell });
+    netLag();
+  } else M = PB.Match({ level: foe().at, front: S.view ? 2.4 : 0, arm: S.view ? 4.2 : 0, paddle: S.paddle, auto: !!S.run, to: S.to, score: saved && saved.score, server: saved && saved.server });
+  $('myName').textContent = N ? N.me : myLabel(); $('oppName').textContent = N ? N.you : foe().name; $('hud').hidden = false; controls(true); show('');
   board(); events();
 }
 function labels() {
@@ -1441,14 +1778,17 @@ function labels() {
 function finish() {
   mode = 'over'; padWait = 0.7; const won = M.winner === 0, d = M.stats, next = rankIn(foe().dept, foe().i + 1);
   $('hud').hidden = true; controls(false); $('call').className = '';
-  $('oTitle').textContent = won ? 'You win' : foe().the + ' wins';
-  $('oSub').textContent = won ? (next ? 'Play ' + next.the.replace('The', 'the') + ' next.' : 'You beat the hardest opponent ' + DEPTS[foe().dept].best + '.') : 'Close it out next time.';
+  $('oTitle').textContent = won ? 'You win' : them() + ' wins';
+  $('again').hidden = false; $('again').disabled = false; $('again').textContent = N ? 'Rematch' : 'Play again'; $('menu').textContent = N ? 'Leave' : 'Change opponent';
+  $('oSub').textContent = N ? (won ? 'Good game against ' + N.you + '.' : 'Ask for a rematch.') : won ? (next ? 'Play ' + next.the.replace('The', 'the') + ' next.' : 'You beat the hardest opponent ' + DEPTS[foe().dept].best + '.') : 'Close it out next time.';
   $('o0').textContent = M.score[0]; $('o1').textContent = M.score[1];
   const best = Math.max(store.get('-rally') || 0, d.longest), k = Object.keys(d.lost).sort((a, b) => d.lost[b] - d.lost[a])[0];
   store.set('-rally', best);
   $('oStats').innerHTML = [['Longest rally', d.longest + ' shots'], ['Your best rally so far', best + ' shots'], ['Perfectly timed shots', d.perfect]].map(r => '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
   $('oTip').textContent = k ? TIPS[k] : '';
-  {
+  $('shopOver').hidden = !!N;
+  if (N) { $('oCred').textContent = ''; $('oWhy').textContent = 'Matches against a friend don\u2019t earn credits.'; }
+  else {
     const q = payFor(foe(), won, M.score[0], M.to); $('oCred').textContent = q.base + q.first ? '+' + (q.base + q.first) + ' credits' : '';
     $('oWhy').textContent = !(q.base + q.first) ? 'Win points to earn credits, even when you lose.' : q.first ? q.base + ' for the win and ' + q.first + ' for your first win against ' + foe().the.replace('The', 'the') + '.' : won ? 'Harder ranks pay more.' : 'For the points you won.';
   }
@@ -1467,7 +1807,7 @@ function events() {
     if (e.k === 'ready') {
       FP.snap = true; FP.fade = 1;
       const a = M.score[e.server], b = M.score[1 - e.server], left = !M.evenSide();
-      say(a + ' \u2013 ' + b, e.server === 0 ? 'Your serve, from the ' + (left ? 'left' : 'right') + (padUsed ? '. Stick aims, press A on green.' : '. Stick aims, tap Serve on green.') : foe().the + ' serves. Let it bounce.', e.server === 0 ? 2.6 : 1.4);
+      say(a + ' \u2013 ' + b, e.server === 0 ? 'Your serve, from the ' + (left ? 'left' : 'right') + (padUsed ? '. Stick aims, press A on green.' : '. Stick aims, tap Serve on green.') : them() + ' serves. Let it bounce.', e.server === 0 ? 2.6 : 1.4);
     }
     if (e.k === 'end') {
       const mine = e.who === 1, scorer = e.point ? e.server : -1;
@@ -1569,15 +1909,17 @@ window.addEventListener('keyup', e => {
 ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('.screen'))) e.preventDefault(); }, { passive: false });
 [cv, $('shots'), $('pad')].forEach(el => el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
-document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('contextmenu', e => { if (!(e.target && e.target.tagName === 'INPUT')) e.preventDefault(); });   // a name or a code can still be pasted
 
 // ---------- Menus ----------
 function seg(id, key) {
   const bs = Array.prototype.slice.call($(id).querySelectorAll('button'));
   const paint = () => { bs.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S[key]))); };
-  bs.forEach(b => b.addEventListener('click', () => { S[key] = +b.dataset.v; store.set('-set', S); if (key === 'dept') changeDept(); if (key === 'view') paintView(); if (key === 'tab') { asking = ''; shopSay(''); paintShop(); } paint(); }));
+  paints.push(paint);
+  bs.forEach(b => b.addEventListener('click', () => { S[key] = +b.dataset.v; store.set('-set', S); if (key === 'dept') changeDept(); if (key === 'view') paintView(); if (key === 'tab') { asking = ''; shopSay(''); paintShop(); } paints.forEach(f => f()); }));
   paint(); return paint;
 }
+const paints = [];
 // The rank: two arrows, easier and harder. Changing crew keeps you as close as it can to the same difficulty.
 function paintRank() {
   dress(); const r = foe(); $('foeName').textContent = r.name; $('foeNo').textContent = (r.i + 1) + ' of ' + r.of; $('levelHint').textContent = LEVEL_HINT[Math.floor(r.at)] || '';
@@ -1594,8 +1936,8 @@ function paintPaddle() {
 }
 const myLabel = () => foe().look === myself().id ? 'You' : myself().name;      // the same on both sides: say which is you
 function paintMe() { dress(); $('meName').textContent = myself().name; portrait('picStart', 'wink'); }
-function stepMe(by) { S.me = CHARS[(CHARS.indexOf(myself()) + by + CHARS.length) % CHARS.length].id; store.set('-set', S); paintMe(); }
-function stepPaddle(by) { S.paddle = PADDLES[(PADDLES.indexOf(paddle()) + by + PADDLES.length) % PADDLES.length].id; store.set('-set', S); paintPaddle(); }
+function stepMe(by) { if (N) return; S.me = CHARS[(CHARS.indexOf(myself()) + by + CHARS.length) % CHARS.length].id; store.set('-set', S); paintMe(); }
+function stepPaddle(by) { if (N) return; S.paddle = PADDLES[(PADDLES.indexOf(paddle()) + by + PADDLES.length) % PADDLES.length].id; store.set('-set', S); paintPaddle(); }
 // ---------- The shop ----------
 const SLOTS = ['skin', 'fit', 'court'], ITEMS = 8;
 let shopFrom = 'start', asking = '';
@@ -1662,31 +2004,253 @@ function arrows(id) {
 }
 S.dept = foe().dept; const paintDept = seg('segDept', 'dept'); paintRank();
 Object.keys(STEP).forEach(arrows); paintPaddle(); paintMe(); paintCam(); paintView(); seg('segShop', 'tab'); paintPurse(); Object.assign(C, extra('court', S.court)[3]);
-seg('segRun', 'run'); seg('segTo', 'to'); seg('segView', 'view');
-function pause() { if (mode !== 'play') return; mode = 'pause'; keys = {}; court = null; downBtn = null; M.release(); padUp(); padDrop(); pushStick(); show('paused'); }
-function resume() { mode = 'play'; show(''); last = 0; }
+seg('segRun', 'run'); seg('segTo', 'to'); seg('segView', 'view'); seg('segTo2', 'to');
+function pause() { if (mode !== 'play') return; mode = 'pause'; keys = {}; court = null; downBtn = null; M.release(); padUp(); padDrop(); pushStick(); $('pauseMsg').hidden = !N; if (N) { $('pauseMsg').textContent = N.you + ' sees that you paused.'; } $('quit').textContent = N ? 'Leave the match' : 'End this game'; show('paused'); if (N) netSignal(); }
+function resume() { mode = 'play'; show(''); last = 0; if (N) netResume(); }
 $('play').addEventListener('click', () => { audio(); begin(); });
-$('again').addEventListener('click', () => begin());
-$('menu').addEventListener('click', demo);
-$('quit').addEventListener('click', demo);
+$('again').addEventListener('click', () => { if (N) netRematch(); else begin(); });
+$('menu').addEventListener('click', () => { if (N) netLeave(); else demo(); });
+$('quit').addEventListener('click', () => { if (N) netLeave(); else demo(); });
 $('pause').addEventListener('click', pause);
 $('resume').addEventListener('click', resume);
 $('howBtn').addEventListener('click', () => { howFrom = 'start'; show('how'); });
 $('pHow').addEventListener('click', () => { howFrom = 'paused'; show('how'); });
 $('howBack').addEventListener('click', () => show(howFrom));
 $('mute').addEventListener('click', () => { muted = !muted; store.set('-mute', muted); muteIcon(); if (!muted) snd.hit(true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); if (N) { if (!document.hidden) N.link.wake(); netSignal(); } });
 muteIcon();
+
+// ---------- A friend on another phone ----------
+// Scores and sides travel as the maker of the game (0) and the one who joined (1). On each phone, player 0 is its owner.
+const PROBLEM = {
+  offline: 'The online service can\u2019t be reached. Check your internet and try again. Playing the crew still works.',
+  closed: 'Playing a friend online isn\u2019t ready yet. Please try again another day. You can play the crew now.',
+  silent: 'Online play isn\u2019t answering. It may not be ready yet, or your internet is weak. You can play the crew now.',
+  refused: 'The online service didn\u2019t accept the game. Try again in a minute.',
+  none: 'No game has that code. Check the numbers with your friend.',
+  full: 'That game already has two players.',
+  own: 'That is your own game. Your friend types the code in on their phone.',
+  old: 'That code has run out. Ask your friend for a new one.',
+  version: 'One of you has an older copy of the game. Both refresh the page, then try again.',
+  over: 'That match is over.',
+  name: 'Type your name first.',
+  badname: 'Use letters, numbers, spaces and . \' _ - in your name.',
+  code: 'The code has 6 numbers.'
+};
+const WAIT_MIN = 15, LOST_SEC = 180;
+let netTimer = null, netBusy = false;
+const cleanName = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 16), goodName = /^[A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF .'_-]+$/;
+function netSay(k, ok) { const el = $('netMsg'); el.hidden = !k; el.className = 'msg' + (ok ? ' ok' : ''); el.textContent = PROBLEM[k] || k || ''; }
+function netBusyOn(on) { netBusy = on; $('make').disabled = on; $('join').disabled = on; }
+function netOpen(code) {
+  mode = 'menu'; $('nick').value = $('nick').value || store.get('-name') || ''; if (code) $('code').value = code.slice(0, 3) + ' ' + code.slice(3);
+  netBusyOn(false); netSay(code ? 'Your friend\u2019s code is filled in. Check your name, then tap Join.' : '', true); show('online');
+  if (!PBNET.ready()) return netSay('offline');
+  PBNET.check(p => {
+    if (!p || netBusy || N || $('online').hidden) return;
+    netSay(p); if (p === 'closed') { $('make').disabled = true; $('join').disabled = true; }
+  });
+}
+function netName() {
+  const n = cleanName($('nick').value); if (!n) { netSay('name'); return ''; } if (!goodName.test(n)) { netSay('badname'); return ''; }
+  store.set('-name', n); return n;
+}
+function netTry(text, go) {
+  netBusyOn(true); netSay(text, true); audio();
+  go((problem, link) => {
+    if ($('online').hidden) { if (link) { if (link.side === 'h') link.remove(); else link.close(true); } netBusyOn(false); return; }   // they went back meanwhile
+    netBusyOn(false); if (problem) return netSay(problem);
+    netSay(''); netStart(link);
+  });
+}
+$('friend').addEventListener('click', () => netOpen(''));
+$('onBack').addEventListener('click', () => { netSay(''); show('start'); });
+$('make').addEventListener('click', () => {
+  const n = netName(); if (!n || netBusy) return;
+  netTry('Making your game.', cb => PBNET.make(n, S.to, cb));
+});
+function netJoin() {
+  const n = netName(); if (!n || netBusy) return;
+  const code = $('code').value.replace(/\D/g, ''); if (code.length !== 6) return netSay('code');
+  netTry('Joining.', cb => PBNET.join(code, n, cb));
+}
+$('join').addEventListener('click', netJoin);
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); netJoin(); } });
+$('rejoin').addEventListener('click', () => {
+  const r = store.get('-room'); if (!r || netBusy) return;
+  netOpen(''); netTry('Going back to your match.', cb => PBNET.back(r.code, r.side, (p, l) => { if (p === 'over') store.set('-room', null); cb(p, l); }));
+});
+const shareUrl = () => { const l = window.location; return (l && /(^|\.)fitmarino\.com$/.test(l.hostname) ? l.origin + l.pathname : 'https://fitmarino.com/pickleball/') + '#' + N.code; };
+$('share').addEventListener('click', () => {
+  if (!N) return;
+  const text = 'Play me at FitMarino Pickleball. The code is ' + N.code.slice(0, 3) + ' ' + N.code.slice(3) + '.', link = shareUrl(), nav = window.navigator || {};
+  const copied = () => { $('waitMsg').textContent = 'Link copied. Paste it in a message to your friend.'; }, shown = () => { $('waitMsg').textContent = 'Send your friend this link: ' + link; };
+  const copy = () => { if (nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text + ' ' + link).then(copied, shown); else shown(); };
+  if (nav.share) nav.share({ text: text, url: link }).catch(e => { if (!e || e.name !== 'AbortError') copy(); }); else copy();
+});
+$('waitBack').addEventListener('click', () => netLeave());
+
+function netStart(link) {
+  const side = link.side === 'h' ? 0 : 1;
+  link.paddle = PADDLES.indexOf(paddle()); link.who = CHARS.indexOf(myself()); ['skin', 'fit'].forEach(k => { link[k] = EXTRAS[k].indexOf(extra(k, S[k])); }); dressFriend(0, 0, 0, 0);
+  N = { link: link, code: link.code, side: side, me: '', you: '', to: 11, first: 0, game: 0, want: 0, seq: 0, inbox: [], lastHit: null, on: false, theirs: { s: 0, r: 0, g: 0 }, heardYou: Date.now(), sig: '', since: Date.now(), moved: [0, 0, 0, 0], movedAt: 0, odd: 0, ready: false, paused: 0 };
+  link.onroom = netRoom;
+  if (!side) { $('codeBig').textContent = link.code.slice(0, 3) + ' ' + link.code.slice(3); $('waitMsg').textContent = 'Waiting for your friend to join.'; show('wait'); }
+  else netSay('Joined. Getting the match.', true);
+  clearInterval(netTimer); netTimer = setInterval(netTick, 500); netSignal();
+}
+// Something changed in the match's entry.
+function netRoom() {
+  if (!N) return;
+  const r = N.link.room;
+  if (N.link.gone || !r) { if (N.link.gone) netEnd('gone'); return; }
+  if (!r.h || !r.g) return;
+  const key = N.side ? 'h' : 'g', p = (r.p && r.p[key]) || {};
+  if (!N.on) return netBegin(r, p);
+  const sig = (p.b || '') + '|' + (p.m || '') + '|' + (p.s ? p.s.i : ''); if (sig !== N.sig) { N.sig = sig; N.heardYou = Date.now(); }
+  const b = String(p.b || '').split(',');
+  N.theirs = { s: +b[1] || 0, r: Math.min(8000, +b[2] || 0), g: +b[3] || 0 };
+  if (b.length > 5) dressFriend(+b[5], +b[4], +b[6], +b[7]);
+  if (N.theirs.s === 2) return netEnd('left');
+  const e = netRead(p.s, true); if (e && e.i > N.seq && !N.inbox.some(k => k.i === e.i)) N.inbox.push(e);
+  if (p.m && p.m !== N.lastM) { N.lastM = p.m; const v = p.m.split(',').map(Number); if (M && M.remote && v.length === 4 && v.every(k => isFinite(k) && Math.abs(k) < 60)) M.seen = { x: -v[0], y: -v[1], vx: -v[2], vy: -v[3], t: M.t }; }
+  netLag(); netNext();
+}
+// Reads a hit or a call. Another phone wrote it, so nothing odd may get through.
+function netRead(s, flip) {
+  if (!s || typeof s.d !== 'string') return null;
+  let d; try { d = JSON.parse(s.d); } catch (e) { return null; }
+  const num = (v, a) => typeof v === 'number' && isFinite(v) && Math.abs(v) <= a, side = v => v === 0 || v === 1;
+  if (!d || !num(d.g, 999) || !Array.isArray(d.a) || d.a.length !== 2 || !d.a.every(v => num(v, 999)) || !side(d.s)) return null;
+  const e = { i: +s.i, g: d.g, score: N.side ? [d.a[1], d.a[0]] : d.a.slice(), server: d.s ^ N.side, k: d.k };
+  if (d.k === 'end') { if (!side(d.w) || !Object.prototype.hasOwnProperty.call(WHY, d.y)) return null; e.who = d.w ^ N.side; e.why = d.y; return e; }
+  if (d.k !== 'hit' || ['serve', 'drive', 'dink', 'lob'].indexOf(d.y) < 0 || !num(d.n, 9999) || !Array.isArray(d.b) || d.b.length !== 6 || !Array.isArray(d.p) || d.p.length !== 2) return null;
+  if (!d.b.every((v, i) => num(v, i < 3 ? 40 : 150)) || !d.p.every(v => num(v, 30)) || d.b[2] < 0) return null;
+  const t = flip ? -1 : 1, b = d.b;
+  e.n = d.n; e.type = d.y; e.q = num(d.q, 1) ? d.q : 0.5; e.b = [b[0] * t, b[1] * t, b[2], b[3] * t, b[4] * t, b[5]]; e.p = [d.p[0] * t, d.p[1] * t];
+  return e;
+}
+function netBegin(r, p) {
+  N.on = true; N.me = cleanName(N.side ? r.g.n : r.h.n) || 'You'; N.you = cleanName(N.side ? r.h.n : r.g.n) || 'Friend'; N.to = r.to === 5 ? 5 : 11; N.first = r.f ? 1 : 0; N.heardYou = Date.now();
+  store.set('-room', { code: N.code, side: N.link.side, you: N.you, at: Date.now() });
+  const mine = netRead(((r.p && r.p[N.link.side]) || {}).s, false), yours = netRead(p.s, true), e = !mine ? yours : (!yours || mine.i > yours.i ? mine : yours);
+  if (e) N.game = e.g;
+  N.want = N.game;
+  if (e && e === mine) {                                         // coming back, and the last word was mine
+    N.seq = e.i; begin({ score: e.score, server: e.server });
+    if (e.k === 'hit') { M.ev = []; M.resend(e); } else netOver(e);
+  } else if (e && e.i > 1) { begin({ score: e.score, server: e.server }); N.seq = e.i - 1; N.ready = true; }
+  else { begin(); say('0 \u2013 0', N.you + (N.side ? '\u2019s game. ' : ' joined. ') + (M.server === 0 ? 'You serve first.' : N.you + ' serves first.'), 2.4); snd.good(); }
+  N.link.onroom(false);
+  if (document.hidden && mode === 'play') pause();
+}
+// This phone's own hit or call goes out.
+function tell(e) {
+  if (!N || !N.on) return;
+  const a = N.side ? [M.score[1], M.score[0]] : M.score, d = { g: N.game, a: a, s: M.server ^ N.side, k: e.k };
+  if (e.k === 'end') { d.w = e.who ^ N.side; d.y = e.why; } else { d.y = e.type; d.n = e.n; d.q = e.q; d.b = e.b; d.p = e.p; }
+  N.seq++; N.link.shot(N.seq, JSON.stringify(d));
+}
+const same = e => e.score[0] === M.score[0] && e.score[1] === M.score[1] && e.server === M.server;
+function netOver(e) { if (Math.max(e.score[0], e.score[1]) >= N.to && Math.abs(e.score[0] - e.score[1]) >= 2) { M.winner = e.score[0] > e.score[1] ? 0 : 1; M.phase = 'over'; M.ev = []; board(); finish(); return true; } return false; }
+// Plays what the friend's phone sent, in order, when this phone has come to that point.
+function netNext() {
+  while (N && N.on && mode === 'play' && N.inbox.length) {
+    const e = N.inbox[0];
+    if (e.i <= N.seq || e.g < N.game) { N.inbox.shift(); continue; }
+    if (e.g > N.game) return;                                    // the next game, and it has not started here yet
+    if (e.k === 'hit' && e.n === 1 && M.phase === 'point') return;  // their serve, while the last point is still being called here
+    N.inbox.shift(); N.seq = e.i;
+    if (e.k === 'hit') {
+      const fits = same(e) && (e.n === 1 ? M.phase === 'serve' : M.phase === 'rally' && M.last === 0 && e.n === M.n + 1);
+      if (!fits) { if (!N.ready) N.odd++; M.score = e.score.slice(); M.server = e.server; M.winner = -1; M.setup(); M.ev = []; board(); }
+      M.hear(e); N.lastHit = e; if (!fits && e.n > 1) { M.p[0].y = Math.max(M.p[0].y, 9); }
+      if (N.ready) { M.freeze = 1.2; say('Get ready', N.you + ' hit the ball to you.', 1.3); N.ready = false; }
+    } else {
+      N.ready = false;
+      if (M.phase === 'rally') { M.hear(e); if (!same(e)) { N.odd++; M.score = e.score.slice(); M.server = e.server; board(); if (M.winner < 0) netOver(e); } }
+      else { M.score = e.score.slice(); M.server = e.server; if (!netOver(e)) M.setup(); }
+    }
+  }
+}
+function netLag() { if (N && M && M.remote) M.lag = clamp((N.link.rtt || 0.25) + (N.theirs.r / 1000 || 0.25) + 0.05, 0.1, 5) * M.level.speed; }
+const netState = () => mode === 'pause' || document.hidden ? 1 : 0;
+function netSignal() { if (N) { N.beatAt = Date.now(); N.link.beat(netState(), N.want, true); } }
+function netResume() {
+  netSignal();
+  N.ready = true;
+  if (M.phase === 'rally' && M.last === 1 && N.lastHit && !N.inbox.length) { M.hear(N.lastHit); M.ev = []; M.freeze = 1.2; say('Get ready', 'The ball comes again from ' + N.you + '.', 1.3); N.ready = false; }
+  else if (!(M.phase === 'rally' && M.last === 0) && !N.inbox.length) N.ready = false;
+  netNext();
+}
+function netNote() {
+  const quiet = (Date.now() - N.heardYou) / 1000; let t = '';
+  if (!N.link.up()) t = 'Your internet dropped. Reconnecting.';
+  else if (N.theirs.s === 1) t = N.you + ' paused.';
+  else if (quiet > 12) t = 'No signal from ' + N.you + '.';
+  else if (M.waiting && M.waiting()) t = 'Waiting for ' + N.you + '\u2019s phone.';
+  else if (M.lag > 2.2) t = 'Slow connection: your shots float longer.';
+  M.away = !N.link.up() || N.theirs.s === 1 || quiet > 12;
+  const show_ = !!t && mode === 'play'; $('note').hidden = !show_; if (show_ && $('noteText').textContent !== t) $('noteText').textContent = t;
+}
+function netTick() {
+  if (!N) return;
+  const t = Date.now(); N.link.check();
+  if (t - (N.beatAt || 0) > 4000) { N.beatAt = t; N.link.beat(netState(), N.want); }
+  if (!N.on) { if (!N.side && t - N.since > WAIT_MIN * 60000) { const w = N.link; N = null; clearInterval(netTimer); w.remove(); netOpen(''); netSay('Your code ran out after ' + WAIT_MIN + ' minutes. Make a new game.', true); } return; }
+  if ((t - N.heardYou) / 1000 > LOST_SEC && N.link.up()) return netEnd('lost');
+  if (mode === 'over' && N.want > N.game) { if (N.theirs.g >= N.want) { N.game = N.want; begin(); } }
+  else if (mode === 'over' && N.theirs.g > N.game && M.winner >= 0) $('oSub').textContent = N.you + ' wants a rematch.';
+  netNote(); netNext();
+}
+// Where you are running, a few times a second at most and only when it changes.
+function netMove() {
+  const t = Date.now(), p = M.p[0], k = N.moved; if (t - N.movedAt < 330 || !(M.phase === 'rally' || (M.phase === 'serve' && M.server === 1))) return;
+  const age = Math.min(0.35, (t - N.movedAt) / 1000), off = Math.hypot(k[0] + k[2] * age - p.x, k[1] + k[3] * age - p.y), dv = Math.hypot(k[2] - p.vx, k[3] - p.vy);
+  if (off < 1 && dv < 3) return;
+  N.movedAt = t; N.moved = [p.x, p.y, p.vx, p.vy]; N.link.move(N.moved.map(v => Math.round(v * 10) / 10).join(','));
+}
+function netRematch() { N.want = N.game + 1; $('again').disabled = true; $('again').textContent = 'Waiting for ' + N.you; netSignal(); netTick(); }
+function netStop() { clearInterval(netTimer); $('note').hidden = true; store.set('-room', null); rejoinButton(); }
+function netLeave() {
+  const n = N; if (!n) return demo(); N = null; netStop();
+  if (!n.on || n.theirs.s === 2) n.link.remove(); else n.link.close(true);
+  demo();
+}
+// The match stops without a winner being decided here.
+function netEnd(why) {
+  const done = mode === 'over' && M.winner >= 0;
+  if (!N.on) { const n = N; N = null; netStop(); n.link.close(false); netOpen(''); return netSay('over'); }
+  const n = N;
+  if (done) { $('oSub').textContent = n.you + (why === 'left' ? ' left.' : ' is not connected any more.'); }
+  else {
+    mode = 'over'; $('hud').hidden = true; controls(false); $('call').className = '';
+    $('oTitle').textContent = why === 'left' ? n.you + ' left' : 'Match stopped'; $('oSub').textContent = why === 'left' ? 'The match ends here.' : (why === 'lost' ? 'There was no signal from ' + n.you + ' for 3 minutes.' : 'The match is no longer online.');
+    $('o0').textContent = M.score[0]; $('o1').textContent = M.score[1]; $('oStats').innerHTML = ''; $('oTip').textContent = $('oCred').textContent = $('oWhy').textContent = ''; $('shopOver').hidden = true; portrait('picOver', 'wink'); show('over');
+  }
+  $('again').hidden = true; $('menu').textContent = 'Done';
+  N = null; netStop(); if (why === 'left') n.link.remove(); else n.link.close(true);
+}
+function rejoinButton() {
+  const r = store.get('-room'), ok = !!(r && r.code && Date.now() - r.at < 3 * 3600000);
+  $('rejoin').hidden = !ok; if (ok) $('rejoin').textContent = 'Back to your match with ' + r.you;
+}
+function netLink() {                                             // a link with a code in it: fitmarino.com/pickleball/#482913
+  const k = window.location && /^#(\d{6})$/.exec(window.location.hash || ''); if (!k || N || mode === 'play' || mode === 'pause') return;
+  try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {}
+  netOpen(k[1]);
+}
+window.addEventListener('hashchange', netLink);
 
 // ---------- Xbox and other controllers (the browser's Gamepad API) ----------
 // In play: left stick or d-pad runs and aims the serve, right stick aims a shot, A serves and drives, X dinks, Y lobs, Menu pauses.
 // On a screen: up and down move between rows, left and right change a choice, A presses, B goes back, Menu starts or resumes.
 // Every connected device is read, because some phones list a sensor or a remote as a controller. Whoever holds one plays as
 // the owner of this phone. Written for older phone browsers too.
-const SHOTPAD = { A: 'drive', X: 'dink', Y: 'lob' }, FIRST = { start: 'play', shop: 'it0', cam: 'camHM', how: 'howBack', paused: 'resume', over: 'again' };
-const PADROWS = { start: ['me', 'segDept', 'rank', 'paddle', 'segView', 'camBtn', 'segRun', 'segTo', 'play shopStart', 'howBtn fbStart'], how: ['howBack'], cam: ['camH', 'camZ', 'camT', 'camR', 'camReset camDone'], paused: ['resume', 'pCam', 'pHow', 'quit'], over: ['again shopOver', 'menu fbOver'] };
+const SHOTPAD = { A: 'drive', X: 'dink', Y: 'lob' }, FIRST = { start: 'play', shop: 'it0', cam: 'camHM', how: 'howBack', paused: 'resume', over: 'again', online: 'make', wait: 'share' };
+const PADROWS = { start: ['me', 'segDept', 'rank', 'paddle', 'segView', 'camBtn', 'segRun', 'segTo', 'play shopStart', 'rejoin', 'friend', 'howBtn fbStart'], how: ['howBack'], cam: ['camH', 'camZ', 'camT', 'camR', 'camReset camDone'], paused: ['resume', 'pCam', 'pHow', 'quit'], over: ['again shopOver', 'menu fbOver'], online: ['nick', 'segTo2', 'make', 'code join', 'onBack'], wait: ['share', 'waitBack'] };
 const PADS = {}, gp = { x: 0, y: 0, aim: 0, held: '', from: null };
-let padUsed = false, padWait = 0, padAtScreen = '', padRow = 0, padCol = 0, padSaid = '';
+let padUsed = false, padWait = 0, padAtScreen = '', padRow = 0, padCol = 0, padSaid = '', typing = null;
 const unhid = el => !!el && !el.hidden && !el.disabled;
 const padScreen = () => screens.filter(k => !$(k).hidden)[0] || '';
 function padRows(id) {
@@ -1702,7 +2266,7 @@ function padFocus(rows) {
   try { r.els[padCol].focus({ preventScroll: padAtScreen === 'how' }); } catch (e) { r.els[padCol].focus(); }
 }
 function padEnter(id) {                                       // a screen has just opened: start on its main button
-  padAtScreen = id; padCol = 0; const rows = padRows(id), want = $(FIRST[id]);
+  padAtScreen = id; padCol = 0; typing = null; const rows = padRows(id), want = $(FIRST[id]);
   padRow = 0; rows.forEach((r, i) => { if (r.els.indexOf(want) >= 0) { padRow = i; padCol = r.els.indexOf(want); } });
   if (rows.length) padFocus(rows);
 }
@@ -1710,6 +2274,7 @@ const pressed = el => el.getAttribute ? el.getAttribute('aria-pressed') === 'tru
 function padMenu(hit, now, dt) {
   const id = padScreen(); if (!id) return;
   if (id !== padAtScreen) padEnter(id);
+  if (typing) return padType(hit);
   const rows = padRows(id), r = rows[padRow] || rows[0]; if (!r) return;
   if (id === 'how' && (now.U || now.D)) $('how').scrollTop += (now.D ? 1 : -1) * 620 * dt;
   if (hit.U || hit.D) { padRow = clamp(padRow + (hit.D ? 1 : -1), 0, rows.length - 1); const n = rows[padRow]; padCol = n.seg ? Math.max(0, n.els.map(pressed).indexOf(true)) : n.step ? 1 : 0; padFocus(rows); }
@@ -1717,11 +2282,23 @@ function padMenu(hit, now, dt) {
   else if (hit.L || hit.R) { const c = clamp(padCol + (hit.R ? 1 : -1), 0, r.els.length - 1); if (c !== padCol) { padCol = c; padFocus(rows); if (r.seg) r.els[c].click(); } }
   if (padWait > 0) return;
   if (hit.Menu) { audio(); if (id === 'paused') resume(); else if (id === 'start') $('play').click(); return; }
-  if (hit.B) { const back = { how: 'howBack', cam: 'camDone', shop: 'shopBack', paused: 'resume' }[id]; if (back) $(back).click(); return; }
+  if (hit.B) { const back = { how: 'howBack', cam: 'camDone', shop: 'shopBack', paused: 'resume', online: 'onBack' }[id]; if (back) $(back).click(); return; }
   if (hit.A) {
     const el = r.els[clamp(padCol, 0, r.els.length - 1)]; audio();
-    el.click();
+    if (el.id === 'nick' || el.id === 'code') { typing = { el: el, set: el.id === 'code' ? '0123456789' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ', max: el.id === 'code' ? 6 : 16, v: el.id === 'code' ? el.value.replace(/\D/g, '') : el.value.toUpperCase() }; if (!typing.v) typing.v = typing.set[0]; padTyped(); netSay('Up and down change the last one. A adds another, left takes one away, B is done.', true); }
+    else el.click();
   }
+}
+// A name or a code without a keyboard: up and down turn the last letter, like an old arcade machine.
+function padTyped() { const t = typing; t.el.value = t.v; try { t.el.setSelectionRange(t.v.length - 1, t.v.length); } catch (e) {} }
+function padType(hit) {
+  const t = typing, n = t.v.length, i = t.set.indexOf(t.v[n - 1]), turn = s => { t.v = t.v.slice(0, -1) + t.set[(i + s + t.set.length) % t.set.length]; };
+  if (hit.U) turn(1); else if (hit.D) turn(i < 0 ? 0 : -1);
+  else if (hit.L && n > 1) t.v = t.v.slice(0, -1);
+  else if ((hit.A || hit.R) && n < t.max) t.v += t.set[0];
+  else if (hit.B || hit.Menu || hit.A) { typing = null; netSay(''); if (t.el.id === 'code') { padCol = 1; padFocus(padRows(padAtScreen)); } return; }
+  else return;
+  padTyped();
 }
 function padPlay(hit, now, s) {
   if (hit.Menu) { padDrop(); pause(); return; }
@@ -1769,7 +2346,7 @@ function pollPads(dt) {
   padTell(any ? (padUsed ? 'Controller ready. A presses, left and right change a choice.' : 'Controller found. Press A to use it.') : '');
 }
 function padTell(t) { if (t !== padSaid) { padSaid = t; $('padNote').textContent = t; $('padNote').hidden = !t; } }
-window.addEventListener('pointerdown', () => { if (padUsed) { padUsed = false; padDrop(); document.body.classList.remove('padnav'); } }, true);
+window.addEventListener('pointerdown', () => { if (padUsed) { padUsed = false; padDrop(); typing = null; document.body.classList.remove('padnav'); } }, true);
 
 // ---------- Loop ----------
 let last = 0, acc = 0, clock = 0, slow = 0.016, eased = 0;
@@ -1787,6 +2364,7 @@ function frame(ms) {
     if (!M.held) { trail.push({ x: M.ball.x, y: M.ball.y, z: M.ball.z }); if (trail.length > 9) trail.shift(); } else trail = [];
     if (callT > 0) { callT -= dt; if (callT <= 0) $('call').className = ''; }
     events();
+    if (N && N.on && mode === 'play') { netNext(); netMove(); }
     if (mode === 'play') labels();
   }
   hitNow = draw(clock, dt) === true && mode === 'play';
@@ -1805,13 +2383,13 @@ if (document.fonts && document.fonts.ready) {
 // If the page is updated while a game is on, the score carries over.
 const hot = window.claude && window.claude.hot;
 function boot(d) {
-  demo();
-  if (d && d.score && d.S) { S = d.S; S.rank = rankOf(S); S.dept = foe().dept; S.paddle = paddleOf(S); S.me = meOf(S); S.cam = camOf(S); SLOTS.forEach(k => { S[k] = wornOf(S, k); }); S.tab = 0; setCourt(); paintCam(); paintDept(); paintRank(); paintPaddle(); paintMe(); begin(d); pause(); }
+  demo(); rejoinButton();
+  if (d && d.score && d.S) { S = d.S; S.rank = rankOf(S); S.dept = foe().dept; S.paddle = paddleOf(S); S.me = meOf(S); S.cam = camOf(S); SLOTS.forEach(k => { S[k] = wornOf(S, k); }); S.tab = 0; setCourt(); paintCam(); paintDept(); paintRank(); paintPaddle(); paintMe(); begin(d); pause(); } else netLink();
   window.pbReady = true; requestAnimationFrame(frame);
 }
-if (hot && hot.snapshot) hot.snapshot(() => (mode === 'play' || mode === 'pause') && M.winner < 0 ? { score: M.score, server: M.server, S: S } : {});
+if (hot && hot.snapshot) hot.snapshot(() => !N && (mode === 'play' || mode === 'pause') && M.winner < 0 ? { score: M.score, server: M.server, S: S } : {});
 if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
-window.pbDebug = { get M() { return M; }, get mode() { return mode; } };
+window.pbDebug = { get M() { return M; }, get mode() { return mode; }, get N() { return N; }, get friend() { return CREW.friend; } };
 }
 </script>
 <script data-goatcounter="https://fitmarino.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
