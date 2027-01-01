@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FitMarino</title>
-<meta name="description" content="Short, no-equipment cabin workouts and real health tips for seafarers, the FitMarino Virtual Walk Challenge 2027 with its weekly leaderboard, a quick BMI calculator, FitMarino Pro coming soon, and the free game Yanjee's Deck Run.">
+<meta name="description" content="Short, no-equipment cabin workouts and real health tips for seafarers, the FitMarino Virtual Walk Challenge 2027 with its weekly leaderboard, a quick BMI calculator, FitMarino Pro coming soon, and the FitMarino Arcade Room with two free games, Yanjee's Deck Run and FitMarino World.">
 <meta property="og:title" content="FitMarino: Strong at sea. Healthy for home.">
 <meta property="og:description" content="Cabin workouts, health tips for life on board, and the January 2027 walk challenge for seafarers.">
 <meta property="og:type" content="website">
@@ -283,13 +283,37 @@ nav li a:hover{color:#fff}
 .meet p{color:var(--soft);margin-top:14px;max-width:56ch}
 @media(max-width:560px){.meet .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}}
 
-/* play */
-.play .pcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;background:var(--panel);border-radius:24px;padding:clamp(20px,4vw,40px)}
-.play img{width:140px;width:clamp(110px,16vw,170px);height:auto}
-.play h2{margin-top:10px}
-.play p{color:var(--soft);margin:12px 0 22px;max-width:52ch}
-.play .pcard+.pcard{margin-top:20px}
-@media(max-width:560px){.play .pcard{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+/* arcade room: one .cab per game, so a new game is one more <article class="cab"> */
+.arc{position:relative;overflow:hidden;background:#123063;color:#fff}
+.arc::before{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background-color:#0b1f42;background-image:linear-gradient(45deg,#1d4a86 25%,transparent 25%,transparent 75%,#1d4a86 75%),linear-gradient(45deg,#1d4a86 25%,transparent 25%,transparent 75%,#1d4a86 75%);background-size:56px 56px;background-position:0 0,28px 28px;border-top:10px solid #f26b1d}
+.arc .wrap{position:relative}
+.arc .top{display:flex;align-items:center;justify-content:center}
+.arc .port{flex:none;width:120px;height:120px;margin:0 40px}
+.sign{position:relative;padding:22px 34px 20px;text-align:center;background:#0a1d3d;border-radius:22px;box-shadow:0 10px 0 rgba(6,19,42,.55)}
+.sign::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border:7px dotted #ffd766;border-radius:22px;pointer-events:none;animation:arc-bulb 1.6s ease-in-out infinite alternate}
+.sign h2{font-size:42px;font-size:clamp(34px,5.4vw,60px);color:#ffe27a;text-shadow:0 3px 0 #c9520f}
+.sign p{margin-top:8px;color:#e4ebf7}
+.cabs{display:flex;flex-wrap:wrap;justify-content:center;margin:36px -14px 0}
+.cab{flex:1 1 270px;max-width:400px;margin:0 14px 30px;padding:0 14px 22px;display:flex;flex-direction:column;background:#f26b1d;border-radius:24px 24px 8px 8px;border-bottom:14px solid #06132a;box-shadow:inset 8px 0 0 rgba(0,0,0,.16),inset -8px 0 0 rgba(0,0,0,.16),0 16px 24px rgba(0,0,0,.35)}
+.cab.b{background:#1f8a94}
+.cab h3{margin:14px 0 12px;padding:12px 10px;text-align:center;font-size:30px;font-weight:800;color:#0a1d3d;background:#fff3c4;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(10,29,61,.14),0 0 18px rgba(255,243,196,.45)}
+.scr{position:relative;display:block;border:12px solid #0a1428;border-radius:18px;overflow:hidden;background:#0a1428}
+.scr svg{display:block;width:100%;height:auto}
+.scr img{position:absolute;width:auto;max-width:none}
+.pan{display:block;width:calc(100% + 40px);height:auto;margin:-4px -20px 0;position:relative}
+.cab .tx{flex:1;display:flex;flex-direction:column;margin-top:14px;padding:16px;background:#0a1d3d;border-radius:12px}
+.cab .tx p{flex:1;color:#dbe4f3;margin-bottom:16px}
+.cab .go{display:flex;align-items:center;justify-content:center;min-height:56px;padding:6px 14px;border-radius:999px;border:2px solid #06132a;text-align:center;text-decoration:none;font-size:20px;font-weight:600;color:#0a1d3d;background:#ffcf4a;background:linear-gradient(#ffe27a,#f2b632);box-shadow:inset 0 2px 0 #fff6cc,0 5px 0 #7a5200;touch-action:manipulation}
+.cab .go:hover{background:#ffe27a}
+.cab .go:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #fff6cc,0 1px 0 #7a5200}
+.arc a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.arc .more{text-align:center}
+.arc .more a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#0a1d3d;border:2px solid #ffd766;color:#fff;font-weight:600;text-decoration:none}
+.arc .more a:hover{background:#06132a}
+@keyframes arc-bulb{from{opacity:1}to{opacity:.5}}
+@media(max-width:860px){.arc .port{display:none}}
+@media(max-width:420px){.sign{padding:20px 22px 18px}.cab h3{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.sign::before{animation:none}}
 
 /* follow */
 .follow{background:var(--deep);color:#fff}
@@ -337,7 +361,7 @@ footer.band{padding-block:24px}
       <li><a href="#bmi">BMI</a></li>
       <li><a href="#app">App</a></li>
       <li><a href="#pro">Pro</a></li>
-      <li><a href="#play">Play</a></li>
+      <li><a href="#arcade">Arcade Room</a></li>
       <li><a href="leaderboard/">Top players</a></li>
       <li><a href="#follow">Follow</a></li>
     </ul>
@@ -549,26 +573,30 @@ footer.band{padding-block:24px}
   </div>
 </section>
 
-<section class="play band" id="play">
-  <div class="wrap">
-    <div class="pcard">
-      <img src="img/walking.webp" width="315" height="640" alt="Yanjee running">
-      <div>
-        <span class="badge">Free game</span>
-        <h2>Yanjee's Deck Run</h2>
-        <p>Help Yanjee run along the ship's deck. Tap to jump over ropes, bollards and hatches, and grab water and mangoes for extra metres. It plays right in your browser, on your phone or computer.</p>
-        <a class="btn o" href="deck-run/">Play now</a>
-      </div>
+<section class="arc band" id="arcade">
+  <div class="wrap" id="play">
+    <div class="top"><svg class="port" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#c9d4e8"/><circle cx="60" cy="60" r="44" fill="#ffb37a"/><circle cx="44" cy="58" r="13" fill="#fff3c4"/><path d="M16.500 66C30 60 45 72 60 66S90 60 103.500 66A44 44 0 0 1 16.500 66Z" fill="#1d4278"/><g fill="#7f8fab"><circle cx="60" cy="9" r="4"/><circle cx="60" cy="111" r="4"/><circle cx="9" cy="60" r="4"/><circle cx="111" cy="60" r="4"/></g></svg><div class="sign"><h2>FitMarino Arcade Room</h2><p>Free games for the crew, on your phone or computer.</p></div><svg class="port" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#c9d4e8"/><circle cx="60" cy="60" r="44" fill="#ffb37a"/><circle cx="76" cy="58" r="13" fill="#fff3c4"/><path d="M16.500 66C30 60 45 72 60 66S90 60 103.500 66A44 44 0 0 1 16.500 66Z" fill="#1d4278"/><g fill="#7f8fab"><circle cx="60" cy="9" r="4"/><circle cx="60" cy="111" r="4"/><circle cx="9" cy="60" r="4"/><circle cx="111" cy="60" r="4"/></g></svg></div>
+    <div class="cabs">
+      <article class="cab">
+        <h3>Yanjee's Deck Run</h3>
+        <a class="scr" href="deck-run/" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 320 220" aria-hidden="true"><rect width="320" height="220" fill="#ffc08a"/><rect width="320" height="52" fill="#ff9d5c"/><circle cx="238" cy="96" r="36" fill="#fff3c4"/><rect y="102" width="320" height="64" fill="#1d4278"/><path d="M204 112h70M214 122h48M20 118h46M90 130h34" stroke="#ffc08a" stroke-width="4" stroke-linecap="round" opacity=".6"/><path d="M0 138H320M0 152H320M22 130V168M86 130V168M150 130V168M214 130V168M278 130V168" stroke="#fff" stroke-width="5" fill="none"/><rect y="166" width="320" height="54" fill="#a8452c"/><path d="M0 184H320M0 203H320" stroke="#7d2f1d" stroke-width="3"/><path d="M226 190V164H220V154H264V164H258V190Z" fill="#0a1d3d"/><rect x="214" y="188" width="56" height="8" rx="3" fill="#0a1d3d"/><g><ellipse cx="206" cy="66" rx="15" ry="12" fill="#ffd23f" stroke="#c9520f" stroke-width="3" transform="rotate(-25 206 66)"/><path d="M214 54q8-10 16-6-4 10-16 6Z" fill="#2f8f4e"/></g><g><rect x="156" y="42" width="18" height="30" rx="5" fill="#dff4ff" stroke="#1d4278" stroke-width="3"/><rect x="160" y="34" width="10" height="8" fill="#1d4278"/><rect x="157" y="54" width="16" height="9" fill="#35c3cf"/></g><path d="M10 116H40M4 140H32M12 160H38" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/></svg><img class="bob" src="img/walking.webp" width="315" height="640" alt="" style="height:58%;left:17%;bottom:12%"></a>
+        <svg class="pan" viewBox="0 0 320 66" aria-hidden="true"><path d="M18 0H302L320 54H0Z" fill="#22375f"/><path d="M0 54H320V60Q320 66 314 66H6Q0 66 0 60Z" fill="#0a1428"/><ellipse cx="82" cy="36" rx="24" ry="9" fill="#0a1428"/><path d="M82 36L76 14" stroke="#c9d4e8" stroke-width="6" stroke-linecap="round"/><circle cx="75" cy="12" r="11" fill="#35c3cf"/><circle cx="71" cy="8" r="3" fill="#fff" opacity=".7"/><g fill="#0a1428"><ellipse cx="186" cy="34" rx="15" ry="9"/><ellipse cx="224" cy="28" rx="15" ry="9"/><ellipse cx="262" cy="34" rx="15" ry="9"/></g><ellipse cx="186" cy="30" rx="12" ry="7" fill="#f26b1d"/><ellipse cx="224" cy="24" rx="12" ry="7" fill="#ffd766"/><ellipse cx="262" cy="30" rx="12" ry="7" fill="#35c3cf"/></svg>
+        <div class="tx">
+          <p>Run along the ship's deck with Yanjee. Tap to jump over ropes, bollards and hatches, and grab water and mangoes for extra metres.</p>
+          <a class="go" href="deck-run/">Play Deck Run</a>
+        </div>
+      </article>
+      <article class="cab b">
+        <h3>FitMarino World</h3>
+        <a class="scr" href="world/" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 320 220" aria-hidden="true"><rect width="320" height="220" fill="#1b4a7a"/><rect width="320" height="70" fill="#123063"/><g fill="#fff"><circle cx="24" cy="22" r="2"/><circle cx="70" cy="44" r="2.500"/><circle cx="118" cy="18" r="2"/><circle cx="160" cy="50" r="2"/><circle cx="292" cy="20" r="2"/></g><circle cx="52" cy="72" r="20" fill="#fff3c4"/><path d="M262 220V66H274V44H312V66H320V220Z" fill="#e8edf6"/><path d="M262 66H320" stroke="#f26b1d" stroke-width="7"/><g fill="#123063"><rect x="272" y="80" width="18" height="14" rx="2"/><rect x="298" y="80" width="18" height="14" rx="2"/><rect x="272" y="108" width="18" height="14" rx="2"/><rect x="298" y="108" width="18" height="14" rx="2"/></g><rect x="134" y="126" width="118" height="94" fill="#1f8a94"/><path d="M150 136V220M168 136V220M186 136V220M204 136V220M222 136V220M240 136V220" stroke="#14656d" stroke-width="5"/><rect x="134" y="126" width="118" height="9" fill="#35c3cf"/><rect y="172" width="116" height="48" fill="#f26b1d"/><path d="M14 180V220M34 180V220M54 180V220M74 180V220M94 180V220" stroke="#c9520f" stroke-width="5"/><rect y="172" width="116" height="8" fill="#ffb37a"/><path d="M118 126V220M132 126V220M118 140H132M118 156H132M118 172H132M118 188H132M118 204H132" stroke="#ffd766" stroke-width="4" fill="none"/><g><rect x="24" y="158" width="66" height="14" rx="3" fill="#0a1d3d"/><rect x="22" y="118" width="10" height="46" rx="4" fill="#7f8fab"/><rect x="82" y="118" width="10" height="46" rx="4" fill="#7f8fab"/><rect x="32" y="120" width="50" height="40" rx="8" fill="#b5532f"/><path d="M40 130l12 6M74 130l-12 6" stroke="#0a1d3d" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="140" r="5" fill="#fff"/><circle cx="66" cy="140" r="5" fill="#fff"/><circle cx="49" cy="141" r="2.500" fill="#0a1d3d"/><circle cx="65" cy="141" r="2.500" fill="#0a1d3d"/><path d="M46 153l5-4 6 4 6-4 5 4" stroke="#0a1d3d" stroke-width="3" fill="none"/></g><path d="M226 92c-14-10-16-16-12-21 4-4 10-3 12 3 2-6 8-7 12-3 4 5 2 11-12 21Z" fill="#ff5a4d" stroke="#fff" stroke-width="3"/></svg><img class="bob" src="img/waving.webp" width="394" height="640" alt="" style="height:38%;left:50%;bottom:42.5%"></a>
+        <svg class="pan" viewBox="0 0 320 66" aria-hidden="true"><path d="M18 0H302L320 54H0Z" fill="#22375f"/><path d="M0 54H320V60Q320 66 314 66H6Q0 66 0 60Z" fill="#0a1428"/><ellipse cx="82" cy="36" rx="24" ry="9" fill="#0a1428"/><path d="M82 36L76 14" stroke="#c9d4e8" stroke-width="6" stroke-linecap="round"/><circle cx="75" cy="12" r="11" fill="#f26b1d"/><circle cx="71" cy="8" r="3" fill="#fff" opacity=".7"/><g fill="#0a1428"><ellipse cx="186" cy="34" rx="15" ry="9"/><ellipse cx="224" cy="28" rx="15" ry="9"/><ellipse cx="262" cy="34" rx="15" ry="9"/></g><ellipse cx="186" cy="30" rx="12" ry="7" fill="#f26b1d"/><ellipse cx="224" cy="24" rx="12" ry="7" fill="#ffd766"/><ellipse cx="262" cy="30" rx="12" ry="7" fill="#35c3cf"/></svg>
+        <div class="tx">
+          <p>Pick crew or officer, then run, jump and climb across twelve ship decks. Look for hearts, and beat the boss at the end of each deck.</p>
+          <a class="go" href="world/">Play FitMarino World</a>
+        </div>
+      </article>
     </div>
-    <div class="pcard">
-      <img src="img/thumbs.webp" width="366" height="640" alt="Yanjee giving a thumbs up">
-      <div>
-        <span class="badge">New game</span>
-        <h2>FitMarino World</h2>
-        <p>Play Yanjee as crew or as an officer, and run, jump and climb across twelve ship decks, from morning to night, up to the bridge. Grab water and mangoes, hop on barrels and gulls, and watch out for steam vents and oil.</p>
-        <a class="btn o" href="world/">Play now</a>
-      </div>
-    </div>
+    <p class="more"><a href="leaderboard/">See the top players</a></p>
   </div>
 </section>
 
