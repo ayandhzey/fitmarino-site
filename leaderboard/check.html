@@ -20,8 +20,12 @@ h1 span{color:var(--or)}
 .sub{margin:0 0 12px;color:#c9d6ee}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-.tabs button{font-weight:800;font-size:17px;min-height:46px;border:3px solid var(--ink);border-radius:14px;background:#e8f0fb;color:var(--nv)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 10px}
+.tabs button{font-weight:800;font-size:17px;min-height:50px;line-height:1.1;padding:4px 6px;border:3px solid var(--ink);border-radius:14px;background:#e8f0fb;color:var(--nv)}
+.when{display:flex;gap:8px;margin:0 0 10px}.when[hidden]{display:none}
+.when button{flex:1;font-weight:700;min-height:44px;border:2px solid #4a6ea5;border-radius:999px;background:none;color:#fff;padding:0 6px}
+.when button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--nv)}
+@media (max-width:400px){.tabs button{font-size:15px}}
 .tabs button[aria-selected=true]{background:var(--or);color:#fff}
 .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;color:#c9d6ee;font-size:15px}
 .bar label{display:inline-flex;gap:6px;align-items:center;min-height:44px}
@@ -59,29 +63,37 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-run" aria-selected="true" type="button">Deck Run</button>
     <button role="tab" id="tab-world" aria-selected="false" type="button">FitMarino World</button>
+    <button role="tab" id="tab-pickle" aria-selected="false" type="button">Pickleball</button>
+  </div>
+  <div class="when" id="when" role="group" aria-label="Which points to show" hidden>
+    <button type="button" id="when-0" aria-pressed="true">This month</button>
+    <button type="button" id="when-1" aria-pressed="false">Last month</button>
+    <button type="button" id="when-2" aria-pressed="false">All time</button>
   </div>
   <div class="bar"><label><input type="checkbox" id="onlyFlagged"> Only scores with a warning</label><button class="refresh" type="button" id="refresh">Refresh</button><span id="count"></span></div>
   <div id="list"><div class="empty">Loading...</div></div>
   <p class="foot">The checks catch scores the game cannot produce. A careful cheater can still send a believable score, so for a prize, ask the winner for a screen recording of a run.</p>
 </main>
-<script src="lb.js"></script>
+<script src="lb.js?v=pb1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const LB = window.FMLB;
-let game = 'run', rows = [], myCode = '';
+let game = 'run', rows = [], myCode = '', span = 0;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mins = s => s >= 90 ? Math.floor(s / 60) + ' min ' + Math.round(s % 60) + ' s' : Math.round(s) + ' s';
 const when = ms => new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
+const rankName = id => (LB.PB_RANKS[id] || ['unknown'])[0];
 function card(r, i, namesByDevice) {
   const fl = LB.flags(game, r);
   const el = (r.at - r.st) / 1000;
   const score = game === 'run' ? (r.s / 1000).toFixed(2) + ' km' : r.s.toLocaleString('en-US') + ' pts';
   const others = (namesByDevice[r.u] || []).filter(n => n !== r.n);
   const facts = [
-    ['Game time', mins(r.gs)], ['Real time since start', mins(el)],
-    [game === 'run' ? 'Water and mangoes' : 'Items', r.it],
+    [game === 'pickle' ? 'Time in won matches' : 'Game time', mins(r.gs)], [game === 'pickle' ? 'Last match took' : 'Real time since start', mins(game === 'pickle' ? r.g : el)],
+    [game === 'run' ? 'Water and mangoes' : game === 'pickle' ? 'Wins' : 'Items', r.it],
+    ...(game === 'pickle' ? [['Hardest rank beaten', rankName(r.t)], ['Last win', rankName(r.f) + ', ' + r.a + ' to ' + r.b + ', ' + r.p + ' pts']] : []),
     ...(game === 'world' ? [['Decks', r.d0 + ' to ' + (r.w ? '12, bridge reached' : r.d)], ['Played as', r.o === 'officer' ? 'Officer' : 'Crew']] : []),
     ['Sent', when(r.at)], ['Device', r.u.slice(-6)],
   ];
@@ -106,7 +118,8 @@ function draw() {
 async function load() {
   if (!LB || !LB.enabled()) { $('list').innerHTML = '<div class="empty">The leaderboard is not set up yet.</div>'; return; }
   $('list').innerHTML = '<div class="empty">Loading...</div>';
-  try { rows = await LB.topAll(game, 60); draw(); }
+  const g = game, w = span;
+  try { const got = await (g === 'pickle' ? LB.pbRows(w === 2 ? '' : LB.pbMonth(Date.now(), w)) : LB.topAll(g, 60)); if (g !== game || w !== span) return; rows = got; draw(); }
   catch (e) { $('list').innerHTML = '<div class="empty">The leaderboard could not be reached. Try Refresh.</div>'; }
 }
 $('list').addEventListener('click', async e => {
@@ -114,15 +127,18 @@ $('list').addEventListener('click', async e => {
   const box = b.closest('.card'), r = rows.find(x => x.id === box.dataset.id); if (!r) return;
   const key = b.dataset.act, val = !r[key];
   b.disabled = true;
-  try { await LB.setMarks(game, r.id, { [key]: val }); r[key] = val; draw(); }
+  try { await (game === 'pickle' ? LB.pbMark(r.id, { [key]: val }) : LB.setMarks(game, r.id, { [key]: val })); r[key] = val; draw(); }
   catch (err) {
     const m = box.querySelector('.msg'); m.hidden = false;
     m.textContent = 'That did not save. These buttons work only on a phone whose check code is in the leaderboard rules.';
     b.disabled = false;
   }
 });
-for (const g of ['run', 'world']) $('tab-' + g).addEventListener('click', () => {
-  game = g; for (const k of ['run', 'world']) $('tab-' + k).setAttribute('aria-selected', String(k === g)); load();
+for (const w of [0, 1, 2]) $('when-' + w).addEventListener('click', () => {
+  span = w; for (const k of [0, 1, 2]) $('when-' + k).setAttribute('aria-pressed', String(k === w)); load();
+});
+for (const g of ['run', 'world', 'pickle']) $('tab-' + g).addEventListener('click', () => {
+  game = g; $('when').hidden = g !== 'pickle'; for (const k of ['run', 'world', 'pickle']) $('tab-' + k).setAttribute('aria-selected', String(k === g)); load();
 });
 $('onlyFlagged').addEventListener('change', draw);
 $('refresh').addEventListener('click', load);

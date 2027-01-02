@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Top players | FitMarino games</title>
-<meta name="description" content="Top players of Yanjee's Deck Run and FitMarino World, the free FitMarino games for seafarers.">
+<meta name="description" content="Top players of Yanjee's Deck Run, FitMarino World and FitMarino Pickleball, the free FitMarino games for seafarers.">
 <meta name="theme-color" content="#0b1f40">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,10 +20,15 @@ a{color:inherit}
 h1{font-size:clamp(34px,9vw,48px);line-height:1.05;margin:10px 0 4px}
 h1 span{color:var(--or)}
 .sub{margin:0 0 14px;color:#c9d6ee}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.tabs button{font:inherit;font-weight:800;font-size:17px;min-height:48px;border:3px solid var(--ink);border-radius:16px;background:#e8f0fb;color:var(--nv);cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.tabs button{font:inherit;font-weight:800;font-size:17px;min-height:52px;line-height:1.1;padding:4px 6px;border:3px solid var(--ink);border-radius:16px;background:#e8f0fb;color:var(--nv);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--or);color:#fff;box-shadow:0 4px 0 var(--ink)}
-.tabs button:focus-visible,.play:focus-visible,.again:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+.when{display:flex;gap:8px;margin:0 0 12px}
+.when[hidden]{display:none}
+.when button{flex:1;font:inherit;font-weight:700;min-height:44px;border:2px solid #4a6ea5;border-radius:999px;background:none;color:#fff;cursor:pointer}
+.when button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--nv)}
+@media (max-width:400px){.tabs button{font-size:15px}}
+.when button:focus-visible,.tabs button:focus-visible,.play:focus-visible,.again:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
 .board{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);overflow:hidden}
 .row{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:9px 14px;border-top:1px solid #dde3ec}
 .row:first-child{border-top:0}
@@ -47,17 +52,22 @@ h1 span{color:var(--or)}
 <main>
   <a class="brand" href="../"><svg width="30" height="30" viewBox="-30 -30 60 60" aria-hidden="true"><circle r="27" fill="#0f2a55" stroke="#16142b" stroke-width="3"/><circle r="16" fill="none" stroke="#f26b1d" stroke-width="10"/><circle r="16" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="7 18.13" transform="rotate(-25)"/><path d="M-9 0h5.6l2.3-5.6 2.9 11.2 2.7-5.6H9" fill="none" stroke="#f26b1d" stroke-width="2.2" stroke-linejoin="round"/></svg>FitMarino</a>
   <h1>Top <span>players</span></h1>
-  <p class="sub">The best score of each player in the free FitMarino games.</p>
+  <p class="sub" id="sub">The best score of each player in the free FitMarino games.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-deck-run" aria-selected="true" type="button">Deck Run</button>
     <button role="tab" id="tab-world" aria-selected="false" type="button">FitMarino World</button>
+    <button role="tab" id="tab-pickleball" aria-selected="false" type="button">Pickleball</button>
+  </div>
+  <div class="when" id="when" role="group" aria-label="Which points to show" hidden>
+    <button type="button" id="when-month" aria-pressed="true">This month</button>
+    <button type="button" id="when-all" aria-pressed="false">All time</button>
   </div>
   <div class="board" id="board" role="tabpanel" aria-live="polite"><div class="empty">Loading the top players...</div></div>
   <a class="play" id="play" href="../deck-run/">Play Deck Run</a>
   <p class="note">Player names and scores are shown here for everyone to see. Every score is checked against the game's own limits, and scores that look wrong are taken off.</p>
   <a class="home" href="../">Back to FitMarino</a>
 </main>
-<script src="lb.js"></script>
+<script src="lb.js?v=pb1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -65,13 +75,24 @@ const LB = window.FMLB;
 const GAMES = {
   'deck-run': { key: 'run', play: '../deck-run/', label: 'Play Deck Run' },
   'world': { key: 'world', play: '../world/', label: 'Play FitMarino World' },
+  'pickleball': { key: 'pickle', play: '../pickleball/', label: 'Play Pickleball' },
 };
 const cache = {};
-let cur = 'deck-run';
+let cur = 'deck-run', when = 'month';
+const SUB = $('sub').textContent;
+// Pickleball counts points over a month in Manila, and over all time.
+const monthName = () => new Date(Date.now() + 8 * 3600000).toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = ms => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
+function pickleHtml(r, i) {
+  const best = LB.PB_RANKS[r.t], meta = (best ? 'Beat the ' + best[0] : '').replace('the Yanjee', 'Yanjee') + ' · ' + r.it + (r.it === 1 ? '\u00a0win' : '\u00a0wins') + ' · ' + day(r.at).replace(/ /g, '\u00a0');
+  return `<div class="row p${i + 1}"><div class="rk">${i + 1}</div>` +
+    `<div><div class="nm">${esc(r.n)}${r.c ? '<span class="ok">Checked</span>' : ''}</div><div class="meta">${esc(meta)}</div></div>` +
+    `<div class="sc">${r.s.toLocaleString('en-US')} <small>pts</small></div></div>`;
+}
 function rowHtml(g, r, i) {
+  if (g === 'pickle') return pickleHtml(r, i);
   const score = g === 'run'
     ? (r.s / 1000).toFixed(2) + ' <small>km</small>'
     : r.s.toLocaleString('en-US') + ' <small>pts</small>';
@@ -86,25 +107,30 @@ function show(name) {
   cur = GAMES[name] ? name : 'deck-run';
   for (const k of Object.keys(GAMES)) $('tab-' + k).setAttribute('aria-selected', String(k === cur));
   $('play').href = GAMES[cur].play; $('play').textContent = GAMES[cur].label;
+  $('when').hidden = cur !== 'pickleball';
+  for (const k of ['month', 'all']) $('when-' + k).setAttribute('aria-pressed', String(k === when));
+  $('sub').textContent = cur !== 'pickleball' ? SUB : when === 'month' ? 'Points for beating the crew in ' + monthName() + '. Everyone starts from zero each month.' : 'All points for beating the crew, since the board began.';
   load();
 }
 async function load() {
-  const name = cur, g = GAMES[name].key, board = $('board');
+  const name = cur, g = GAMES[name].key, board = $('board'), w = when, slot = g === 'pickle' ? g + w : g;
   if (!LB || !LB.enabled()) { board.innerHTML = '<div class="empty">The online leaderboard is being set up. Check back soon.</div>'; return; }
-  if (!cache[g]) board.innerHTML = '<div class="empty">Loading the top players...</div>';
+  if (!cache[slot]) board.innerHTML = '<div class="empty">Loading the top players...</div>';
   try {
-    if (!cache[g] || Date.now() - cache[g].t > 60000) cache[g] = { t: Date.now(), rows: await LB.top(g, 25) };
-    if (name !== cur) return;
-    const rows = cache[g].rows;
+    if (!cache[slot] || Date.now() - cache[slot].t > 60000) cache[slot] = { t: Date.now(), rows: await (g === 'pickle' ? LB.pbTop(w === 'month' ? LB.pbMonth(Date.now()) : '', 25) : LB.top(g, 25)) };
+    if (name !== cur || w !== when) return;
+    const rows = cache[slot].rows;
     board.innerHTML = rows.length ? rows.map((r, i) => rowHtml(g, r, i)).join('')
+      : g === 'pickle' ? '<div class="empty">' + (w === 'month' ? 'No points yet this month.' : 'No points yet.') + ' In the game, open Leaderboard, type a name and win a match to be the first.</div>'
       : '<div class="empty">No scores yet. Play a game with your name typed in to be the first.</div>';
   } catch (e) {
-    if (name !== cur) return;
+    if (name !== cur || w !== when) return;
     board.innerHTML = '<div class="empty">The leaderboard could not be reached right now.<br><button class="again" type="button" id="again">Try again</button></div>';
     $('again').addEventListener('click', load);
   }
 }
 for (const k of Object.keys(GAMES)) $('tab-' + k).addEventListener('click', () => { history.replaceState(null, '', '#' + k); show(k); });
+for (const k of ['month', 'all']) $('when-' + k).addEventListener('click', () => { when = k; show(cur); });
 addEventListener('hashchange', () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
 }

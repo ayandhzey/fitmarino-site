@@ -1,5 +1,5 @@
 // FitMarino shared leaderboard (Firebase Firestore + anonymous sign-in, plain REST calls).
-// Used by Yanjee's Deck Run, FitMarino World, the Top players page and the check page.
+// Used by Yanjee's Deck Run, FitMarino World, FitMarino Pickleball, the Top players page and the check page.
 // Written for older phone browsers too (no ?. ?? or object spread).
 // Nothing is sent unless the player typed a name. Games work the same when this is offline.
 window.FM_FIREBASE = window.FM_FIREBASE || {
@@ -12,7 +12,7 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
   const EMU = CFG.emulator || null;   // { auth: 'http://127.0.0.1:9099', fs: 'http://127.0.0.1:8080' } in tests only
   const AUTH_KEY = 'fm-lb-auth';
   const enabled = () => !!(CFG && CFG.apiKey && CFG.projectId);
-  const COL = { run: 'scores_run', world: 'scores_world' };
+  const COL = { run: 'scores_run', world: 'scores_world', pickle: 'scores_pb' };
 
   // ---------- sign-in (an anonymous device code, kept on this phone) ----------
   const idUrl = p => (EMU ? EMU.auth + '/identitytoolkit.googleapis.com' : 'https://identitytoolkit.googleapis.com') + p + '?key=' + CFG.apiKey;
@@ -89,9 +89,10 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
     return unpack(await r.json());
   }
   async function query(col, where, limit, needAuth = false) {
-    const sq = { from: [{ collectionId: col }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit };
+    const cut = col.lastIndexOf('/');   // pb_months/202701/rows: the list 'rows' inside that month
+    const sq = { from: [{ collectionId: col.slice(cut + 1) }], orderBy: [{ field: { fieldPath: 's' }, direction: 'DESCENDING' }], limit };
     if (where) sq.where = where;
-    const j = await postJson(root() + ':runQuery?key=' + CFG.apiKey, { structuredQuery: sq }, await authHeaders(needAuth));
+    const j = await postJson(root() + (cut < 0 ? '' : '/' + col.slice(0, cut)) + ':runQuery?key=' + CFG.apiKey, { structuredQuery: sq }, await authHeaders(needAuth));
     return j.filter(x => x.document).map(x => unpack(x.document));
   }
   async function countAbove(col, s) {
@@ -257,6 +258,123 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
   async function setMarks(game, id, marks) {
     return commit([{ update: { name: docName(COL[game], id), fields: fields(marks) }, updateMask: { fieldPaths: Object.keys(marks) } }]);
   }
+
+  // ---------- FitMarino Pickleball ----------
+  // Points add up, so each win goes in on its own: into the player's total and into this month's list, together.
+  // A win that can't be sent waits on this phone for up to a day and goes first next time. Months turn at midnight in Manila.
+  // Ranks by the game's own names for them: what the board calls them, and what an 11-point win is worth.
+  // The game and the leaderboard rules hold the same numbers: change all three together.
+  const PB_RANKS = {
+    'cadet': ['Cadet', 5], 'engine-cadet': ['Engine Cadet', 5], 'os': ['Ordinary Seaman', 10], 'wiper': ['Wiper', 10], 'messman': ['Messman', 10],
+    'ab': ['Able Seaman', 20], 'oiler': ['Oiler', 20], 'bosun': ['Bosun', 35], 'fitter': ['Fitter', 35], 'chief-cook': ['Chief Cook', 35],
+    'electrician': ['Electrician', 45], 'third-officer': ['Third Officer', 55], 'fourth-engineer': ['Fourth Engineer', 55],
+    'second-officer': ['Second Officer', 80], 'third-engineer': ['Third Engineer', 80], 'chief-officer': ['Chief Officer', 110], 'second-engineer': ['Second Engineer', 110],
+    'captain': ['Captain', 150], 'chief-engineer': ['Chief Engineer', 150], 'yanjee': ['Yanjee', 200], 'yanjee-engine': ['Yanjee', 200],
+  };
+  const PB_WAIT = 'fm-lb-pb-wait', PB_DAY = 86400000, PB_SEC = 4;   // PB_SEC: the fewest seconds a played point can take
+  let skew = 0;   // how far this phone's clock is from the server's
+  // '202701' for the month that holds this moment in Manila; back = 1 for the month before.
+  function pbMonth(ms, back) {
+    const d = new Date(ms + 8 * 3600000), m = d.getUTCFullYear() * 12 + d.getUTCMonth() - (back || 0);
+    return String(Math.floor(m / 12) * 100 + m % 12 + 1);
+  }
+  const pbCol = m => (m ? 'pb_months/' + m + '/rows' : COL.pickle);
+  function pbStart() {
+    const run = startRun('pickle');
+    if (run) run.ready.then(r => { if (r && r.st) { run.heard = Date.now(); skew = Date.parse(r.st) - run.heard; } });
+    return run;
+  }
+  function pbQueue() { try { const q = JSON.parse(ls.get(PB_WAIT) || '[]'); return Array.isArray(q) ? q.filter(e => e && e.r && e.st && e.w) : []; } catch (e) { return []; } }
+  let pbHeld = null;   // the same list, for a browser that keeps nothing
+  const pbList = () => pbHeld || pbQueue();
+  function pbKeep(q) { q = q.slice(-20); const t = JSON.stringify(q); ls.set(PB_WAIT, t); pbHeld = ls.get(PB_WAIT) === t ? null : q; }
+  // Sends one win. Resolves to sent, waiting (no connection) or lost (the server will not take it).
+  async function pbSend(e) {
+    const a = await token().catch(() => null);
+    if (!a) return { state: 'waiting' };
+    if (a.uid !== e.u) return { state: 'lost' };
+    const k = nameKey(e.n), id = a.uid + '_' + k, began = Date.parse(e.st), now = Date.now() + skew, w = e.w;
+    if (now - began > PB_DAY) return { state: 'lost' };
+    const months = [pbMonth(now), pbMonth(now), pbMonth(began), pbMonth(began + PB_DAY)];   // the first again, in case another tab was quicker
+    let why = '';
+    for (let i = 0; i < months.length; i++) {
+      if (i > 1 && months.indexOf(months[i]) < i) continue;
+      const col = pbCol(months[i]);
+      try {
+        const all = await getDoc(COL.pickle, id), mon = await getDoc(col, id);
+        if (all && all.r === e.r) return { state: 'sent', s: mon ? mon.s : 0, all: all.s, month: months[i] };   // it did arrive; only the answer was lost
+        if (all && all.st >= began) return { state: 'lost' };
+        const add = old => {
+          const doc = { n: cleanName(e.n), k, u: a.uid, r: e.r, st: { ts: e.st }, h: !!(all && all.h), c: false, v: 1,
+            s: (old ? old.s : 0) + w.p, it: (old ? old.it : 0) + 1, gs: (old ? old.gs : 0) + w.g,
+            t: old && PB_RANKS[old.t] && PB_RANKS[old.t][1] >= PB_RANKS[w.f][1] ? old.t : w.f, f: w.f, a: w.a, b: w.b, to: w.to, p: w.p, g: w.g };
+          return doc;
+        };
+        const write = (c, old) => ({ update: { name: docName(c, id), fields: fields(add(old)) }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: !!old } });
+        await commit([write(COL.pickle, all), write(col, mon)]);
+        return { state: 'sent', s: (mon ? mon.s : 0) + w.p, all: (all ? all.s : 0) + w.p, month: months[i] };
+      } catch (x) {
+        if (!x.status || x.status === 401 || x.status === 408 || x.status === 429 || x.status >= 500) return { state: 'waiting' };
+        why = String(x.message || x);
+      }
+    }
+    return { state: 'lost', why };
+  }
+  // Sends everything that waits, oldest first, one at a time. Stops at the first that can't get through.
+  let pbLine = Promise.resolve();
+  function pbFlush(want) {
+    pbLine = pbLine.then(async () => {
+      let mine = { state: 'waiting' };
+      for (;;) {
+        const e = pbList()[0]; if (!e) break;
+        const r = await pbSend(e).catch(() => ({ state: 'waiting' }));
+        if (r.state === 'waiting') break;
+        pbKeep(pbList().filter(x => x.r !== e.r));
+        if (e.r === want) mine = r;
+      }
+      return mine;
+    });
+    return pbLine;
+  }
+  // Call when a match against the computer is won. w = { f: rank, a, b: the score, to, p: points, g: seconds played }.
+  // Resolves to { state: 'sent', s: this month, all, rank } or { state: 'waiting' | 'late' | 'lost' | 'badname' | 'off' }.
+  async function pbWin(run, name, w) {
+    if (!enabled()) return { state: 'off' };
+    if (!nameOk(name) || !PB_RANKS[w.f]) return { state: 'badname' };
+    const ok = run && await Promise.race([run.ready, new Promise(r => setTimeout(() => r(null), 8000))]);
+    if (!ok || !run.st) return { state: 'late' };   // the start of the match never reached the server
+    const least = PB_SEC * (w.a + w.b), since = (Date.now() - run.heard) / 1000;
+    const g = Math.round(Math.max(least, Math.min(w.g, since)));
+    if (since < least - 1) return { state: 'late' };
+    const a = auth; if (!a) return { state: 'late' };
+    pbKeep(pbList().concat([{ r: run.id, st: run.st, u: a.uid, n: cleanName(name), w: { f: w.f, a: w.a, b: w.b, to: w.to, p: w.p, g } }]));
+    const r = await pbFlush(run.id);
+    if (r.state === 'sent') r.rank = await pbRank(r.month, nameKey(name)).catch(() => 0);
+    return r;
+  }
+  // month: a month such as '202701', or '' for all time.
+  async function pbTop(month, n = 25) { return bestPerName(await query(pbCol(month), null, 100)).slice(0, n); }
+  async function pbRank(month, k) {
+    const rows = bestPerName(await query(pbCol(month), null, 60));
+    for (let i = 0; i < rows.length; i++) if (rows[i].k === k) return i + 1;
+    return 0;
+  }
+  // This phone's own two totals for a name. Nothing is made or signed in for it when the phone has never sent anything.
+  async function pbMine(name) {
+    if (!enabled() || !auth) return { s: 0, all: 0 };
+    const id = auth.uid + '_' + nameKey(name);
+    const r = await Promise.all([getDoc(pbCol(pbMonth(Date.now() + skew)), id), getDoc(COL.pickle, id)]);
+    return { s: r[0] ? r[0].s : 0, all: r[1] ? r[1].s : 0 };
+  }
+  // For the check page: a mark goes on the player's total and on their rows in this month and the month before.
+  async function pbMark(id, marks) {
+    const cols = ['', pbMonth(Date.now()), pbMonth(Date.now(), 1)].map(pbCol), there = await Promise.all(cols.map(c => getDoc(c, id)));
+    return commit(cols.filter((c, i) => there[i]).map(c => ({ update: { name: docName(c, id), fields: fields(marks) }, updateMask: { fieldPaths: Object.keys(marks) }, currentDocument: { exists: true } })));
+  }
+  const pbRows = month => query(pbCol(month), null, 60);
+  const itsMe = name => markMine(nameKey(name));
+  const pbDrop = () => pbKeep([]);
+
   async function myCode() { const a = await token(); return a.uid; }
 
   // ---------- score checks (soft flags for the check page) ----------
@@ -276,6 +394,16 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
   const sum = (a, i, j) => a.slice(i, j).reduce((x, y) => x + y, 0);
   function flags(game, r) {
     const out = [];
+    if (game === 'pickle') {
+      // The rules refuse a win that is worth too much or came too fast, so these look at many wins together.
+      // Pretend players who win every match, measured in January 2027: 1,200 points an hour at best, and 10 seconds a point in the quickest match.
+      const hour = r.s / Math.max(r.gs, 1) * 3600, per = r.gs / Math.max(r.it, 1);
+      if (hour > 2400 && r.it > 2) out.push(['bad', 'Points come in faster than anyone can play (' + Math.round(hour).toLocaleString('en-US') + ' an hour)']);
+      else if (hour > 1400 && r.it > 2) out.push(['warn', 'Points come in very fast (' + Math.round(hour).toLocaleString('en-US') + ' an hour)']);
+      if (per < 45 && r.it > 2) out.push(['bad', 'Matches are over too soon (' + Math.round(per) + ' seconds each)']);
+      if (r.g < 8 * (r.a + r.b)) out.push(['warn', 'The last match was quicker than usual for its score']);
+      return out;
+    }
     const el = r.at && r.st ? (r.at - r.st) / 1000 : null;
     if (el != null && r.gs > el + 5) out.push(['bad', 'Game time is longer than the real time since the game began']);
     if (game === 'run') {
@@ -300,5 +428,5 @@ window.FM_FIREBASE = window.FM_FIREBASE || {
     return out;
   }
 
-  window.FMLB = { checkName, nameGate, bestPerName, enabled, startRun, submit, top, topAll, byDevice, setMarks, myCode, flags, nameOk, cleanName, nameKey, runDist };
+  window.FMLB = { PB_RANKS, pbMonth, pbStart, pbWin, pbFlush, pbDrop, pbTop, pbRows, pbMine, pbMark, itsMe, checkName, nameGate, bestPerName, enabled, startRun, submit, top, topAll, byDevice, setMarks, myCode, flags, nameOk, cleanName, nameKey, runDist };
 })();

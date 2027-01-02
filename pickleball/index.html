@@ -93,6 +93,10 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
 .go{display:flex}.go .big{flex:1}.go .shopb{flex:none;width:31%;margin-left:8px;margin-top:14px;padding:0;line-height:1.1}
 .shopb small{display:block;font-size:15px;font-weight:700;margin-top:2px}.shopb .coin{width:13px;height:13px;border-width:2px;vertical-align:-1px}
 .earn{background:#fff6d6;border-radius:10px;padding:7px 12px;line-height:1.25}.earn b{font-size:22px;font-weight:800}.earn b:empty{display:none}
+.earn.pts{background:#e8f0fb}.earn.pts .lbjoin{display:block;width:100%;min-height:44px;margin:7px 0 3px;border:0;border-radius:11px;background:var(--nv);color:#fff;font-weight:800;font-size:17px;padding:2px 8px}
+.tally{display:flex;justify-content:space-between;margin:10px 0}.tally div{width:49%;background:#e8f0fb;border-radius:12px;padding:8px 6px 6px;text-align:center;line-height:1.1}
+.tally b{display:block;font-size:30px;font-weight:800;color:var(--nv);font-variant-numeric:tabular-nums}.tally small{font-size:14px;color:#4b4f63}
+.worth{margin:0;padding:0;list-style:none}.worth li{display:flex;justify-content:space-between;border-top:1px solid #dde3ec;padding:6px 0;line-height:1.25}.worth b{flex:none;padding-left:12px;font-weight:800}
 .till{display:flex;align-items:center;justify-content:space-between}.till p{margin:0;font-size:18px}.till b{font-size:24px;font-weight:800}
 .items{display:flex;flex-wrap:wrap;justify-content:space-between}
 .item{width:49%;display:flex;align-items:center;min-height:84px;margin-top:8px;padding:5px;border:2px solid #d5deea;border-radius:14px;background:#fff;color:var(--ink);text-align:left}
@@ -112,7 +116,7 @@ h3{margin:16px 0 4px;font-size:19px;line-height:1.2;font-weight:800}
 .fb{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.15;padding:4px 10px;background:#fff !important;box-shadow:inset 0 0 0 2px var(--or)}
 .card a:focus-visible{outline:3px solid #16142b;outline-offset:2px}
 .card button:focus-visible{outline-color:#16142b}
-#start .duo{display:flex;flex-wrap:wrap;justify-content:space-between}#start .duo .big{width:49%}
+#start .duo{display:flex;flex-wrap:wrap;justify-content:space-between}#start .duo .big{width:49%}#start .duo .fb{width:auto;flex:1 1 49%}
 .steps{margin:8px 0;padding-left:24px;line-height:1.35}.steps li{padding:4px 0}.steps b{font-weight:800}
 .fin{display:flex;align-items:baseline;font-size:60px;line-height:1;font-weight:800;margin:10px 0 4px;font-variant-numeric:tabular-nums}
 .fin em{font-style:normal;color:#8d95a8;margin:0 10px;font-size:26px}
@@ -143,7 +147,7 @@ button[disabled]{opacity:.6}
   #start{padding:8px}#start .card{padding:12px 16px}#start .pic{width:88px;height:100px;margin:-4px 4px 0 -8px}#start #me{margin-top:5px}#start h1{font-size:27px}
   #start .opt{margin-top:6px}#start .seg,#start .pick{padding:3px}#start .seg button{min-height:40px}#start .pick button{min-height:44px}
   #start .hint{font-size:15px;line-height:1.25;min-height:38px}#start .big{min-height:50px;margin-top:10px}#start .big.alt{min-height:44px;margin-top:8px;font-size:17px}#start .go .shopb{margin-top:10px}
-  .duo{display:flex;justify-content:space-between;flex-wrap:wrap}.duo .big{width:49%}#start .duo .big{width:49%}#start .duo .fb,#over .duo .fb{font-size:15px}
+  .duo{display:flex;justify-content:space-between;flex-wrap:wrap}.duo .big{width:49%}#start .duo .big{width:49%}#start .duo .fb{width:auto}#start .duo .fb,#over .duo .fb{font-size:15px}
 }
 /* sideways on a phone the first screen goes two across, so the ranks and Play show together */
 @media (max-height:480px) and (min-width:600px){
@@ -152,8 +156,9 @@ button[disabled]{opacity:.6}
   #start .card{max-width:780px;padding:10px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
   #start .top,#start .hint,#start #err{width:100%}#start h1{font-size:25px}
   #start .opt{width:49%;margin-top:6px}#start .hint{min-height:0;margin:4px 0 0 !important}
-  #start .big{width:24%;margin-top:8px;min-height:48px}#start .go{width:39%}#start .go .big{width:auto}#start .go .shopb{width:42%;margin-top:8px}#start .duo{width:60%;flex-wrap:nowrap}#paused .rest{display:flex;flex-wrap:wrap;justify-content:space-between}#paused .rest .big{width:49%}#paused #pCam[hidden]~#quit{width:100%}#fsHow .card{max-width:640px;padding:12px 20px}#fsHow .steps li{padding:2px 0}.item{width:24.4%}.duo{display:flex;justify-content:space-between}.duo .big{width:49%}#start .duo .big{width:21.5%;font-size:14px;line-height:1.1;padding:2px}#start .duo #friend{width:24%}#start .duo #howBtn{width:19%}#start .duo .fb{width:31%;padding:2px 4px}#over .fb{font-size:16px}
+  #start .big{width:24%;margin-top:8px;min-height:48px}#start .go{width:38.5%}#start .go .big{width:auto}#start .go .shopb{width:42%;margin-top:8px}#start .duo{width:60.5%;flex-wrap:nowrap}#paused .rest{display:flex;flex-wrap:wrap;justify-content:space-between}#paused .rest .big{width:49%}#paused #pCam[hidden]~#quit{width:100%}#fsHow .card{max-width:640px;padding:12px 20px}#fsHow .steps li{padding:2px 0}.item{width:24.4%}.duo{display:flex;justify-content:space-between}.duo .big{width:49%}#start .duo .big{width:17%;font-size:14px;line-height:1.05;padding:2px}#start .duo #friend{width:20%}#start .duo #topBtn{width:23.5%}#start .duo #howBtn{width:14%}#start .duo .fb{flex:none;width:23%;padding:2px}#lb .card{max-width:640px;padding:12px 20px}#over .fb{font-size:16px}
 }
+@media (max-height:480px) and (min-width:600px) and (max-width:759px){#start .duo .big,#start .duo .fb{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#call,#knob{transition:none}}
 </style>
 </head>
@@ -200,6 +205,7 @@ button[disabled]{opacity:.6}
       <div class="go"><button class="big" id="play" type="button">Play</button><button class="big alt shopb" id="shopStart" type="button">Shop<small><i class="coin"></i><span id="purseStart">0</span></small></button></div>
       <button class="big alt" id="rejoin" type="button" hidden>Back to your match</button>
       <div class="duo"><button class="big alt" id="friend" type="button">Play a friend online</button>
+      <button class="big alt" id="topBtn" type="button">Leaderboard</button>
       <button class="big alt" id="howBtn" type="button">How to play</button>
       <button class="big alt" id="fsStart" type="button">Full screen</button>
         <a class="big alt fb" id="fbStart" href="https://www.facebook.com/profile.php?id=61597619168941" target="_blank" rel="noopener">Follow FitMarino on Facebook</a></div>
@@ -245,6 +251,7 @@ button[disabled]{opacity:.6}
         <li><b>Where to stand:</b> up to the Bosun, the Fitter and the Chief Cook, an orange spot shows a good place to meet the ball.</li>
         <li><b>Camera:</b> with First person picked, tap the camera button beside it, or Camera on the pause screen. Set the height, the zoom, the tilt and how much the view turns with the ball. You see each change on the court behind.</li>
         <li><b>Credits:</b> every match against the computer pays some, and winning against a harder rank pays more. Spend them in the shop on paddle designs, outfits and courts. They change only the look, and they never cost money.</li>
+        <li><b>Points:</b> only wins against the computer earn points, and harder ranks pay more. Tap Leaderboard on the first screen to put your name on the board at fitmarino.com. Without that, your points stay on this device.</li>
         <li><b>Your character:</b> play as Yanjee or anyone in the crew. It changes how you look, not how you play. If you meet yourself, the far player wears other colours.</li>
         <li><b>Opponents:</b> pick Deck, Engine or Galley, then use the arrows beside the rank. Each rank is harder than the one before it. Yanjee comes last, after the Captain and the Chief Engineer.</li>
         <li><b>Paddles:</b> Power hits faster drives, but they are harder to keep in. Control puts dinks and lobs where you want them, but its drives are slower. Long reach gets to wider balls and is a little less exact. The All-rounder has no weak side.</li>
@@ -274,6 +281,25 @@ button[disabled]{opacity:.6}
       <div class="items"><button class="item" id="it0" type="button"><canvas class="thing" id="picIt0" aria-hidden="true"></canvas><span><b id="itn0"></b><small id="itt0"></small></span></button><button class="item" id="it1" type="button"><canvas class="thing" id="picIt1" aria-hidden="true"></canvas><span><b id="itn1"></b><small id="itt1"></small></span></button><button class="item" id="it2" type="button"><canvas class="thing" id="picIt2" aria-hidden="true"></canvas><span><b id="itn2"></b><small id="itt2"></small></span></button><button class="item" id="it3" type="button"><canvas class="thing" id="picIt3" aria-hidden="true"></canvas><span><b id="itn3"></b><small id="itt3"></small></span></button><button class="item" id="it4" type="button"><canvas class="thing" id="picIt4" aria-hidden="true"></canvas><span><b id="itn4"></b><small id="itt4"></small></span></button><button class="item" id="it5" type="button"><canvas class="thing" id="picIt5" aria-hidden="true"></canvas><span><b id="itn5"></b><small id="itt5"></small></span></button><button class="item" id="it6" type="button"><canvas class="thing" id="picIt6" aria-hidden="true"></canvas><span><b id="itn6"></b><small id="itt6"></small></span></button><button class="item" id="it7" type="button"><canvas class="thing" id="picIt7" aria-hidden="true"></canvas><span><b id="itn7"></b><small id="itt7"></small></span></button></div>
       <button class="big" id="shopBack" type="button">Done</button>
       <p class="fine">You earn credits by winning, and harder ranks pay more. They can't be bought with money. Extras change only how things look. Your credits and extras are kept on this device, so clearing your browser's data removes them.</p>
+    </div>
+  </div>
+
+  <div class="screen" id="lb" hidden>
+    <div class="card">
+      <h2>Leaderboard</h2>
+      <p>Beat the computer to earn points. Harder ranks and bigger wins pay more.</p>
+      <div class="tally"><div><b id="lbMonth">0</b><small id="lbMonthT">points this month</small></div><div><b id="lbAll">0</b><small>points in all</small></div></div>
+      <p id="lbState"></p>
+      <label class="fld" for="lbName">Your name on the board</label>
+      <div class="join"><input id="lbName" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Everyone sees this"><button id="lbSave" type="button">Join</button></div>
+      <p class="msg" id="lbMsg" role="alert" hidden></p>
+      <button class="big alt" id="lbMine" type="button" hidden>That is me</button>
+      <p class="fine">Everyone can see your name and points at fitmarino.com, so a nickname is fine. The game sends that name, the result of each match you win and a random code for this device, nothing else.</p>
+      <div class="two"><a class="big alt fb" id="lbSee" href="../leaderboard/#pickleball">See the top players</a><button class="big" id="lbBack" type="button">Done</button></div>
+      <h3>Points for a win</h3>
+      <ul class="worth" id="lbWorth"></ul>
+      <p class="fine">That is for a game to 11. A game to 5 pays two fifths. A clear win, like 11 to 5, pays a quarter more, and a very big one, like 11 to 2, pays half more. Matches against a friend don’t count.</p>
+      <button class="big alt" id="lbStop" type="button" hidden>Stop sending my points</button>
     </div>
   </div>
 
@@ -318,6 +344,7 @@ button[disabled]{opacity:.6}
       <p id="oSub"></p>
       <div class="fin"><span id="o0">11</span><em>to</em><span id="o1">0</span></div></div></div>
       <p class="earn" role="status"><b id="oCred"></b> <span id="oWhy"></span></p>
+      <div class="earn pts" id="oPts" role="status" hidden><b id="oPoints"></b> <span id="oBoard"></span><button class="lbjoin" id="oJoin" type="button" hidden>Join the leaderboard</button></div>
       <div class="stats" id="oStats"></div>
       <p id="oTip"></p>
       <div class="go"><button class="big" id="again" type="button">Play again</button><button class="big alt shopb" id="shopOver" type="button">Shop<small><i class="coin"></i><span id="purseOver">0</span></small></button></div>
@@ -1266,6 +1293,23 @@ function payFor(r, won, points, to) {
   if (first) b.beat.push(r.id); b.c = Math.min(99999, b.c + base + (first ? 25 : 0)); saveBank(b);
   return { base: base, first: first ? 25 : 0 };
 }
+// ---------- Points ----------
+// Credits are for the shop. Points are for the leaderboard: only a win against the computer earns them.
+// What an 11-point win pays at each step of difficulty. lb.js and the leaderboard rules hold the same numbers by rank: change all three together, also when a rank is added.
+const WORTH = { 0: 5, 1: 10, 2: 20, 3: 35, 3.5: 45, 4: 55, 5: 80, 6: 110, 7: 150, 8: 200 };
+// A short game pays two fifths. Winning by 9 or more (5 to 0 in a short game) pays half more, by 6 to 8 (5 to 1) a quarter more.
+function pointsFor(at, a, b, to) {
+  const lead = a - b, big = to < 11 ? (lead >= 5 ? 1.5 : lead >= 4 ? 1.25 : 1) : (lead >= 9 ? 1.5 : lead >= 6 ? 1.25 : 1), base = (WORTH[at] || 0) * (to < 11 ? 0.4 : 1);
+  return { p: Math.round(base * big), base: Math.round(base), big: big };
+}
+// The month in Manila, so everyone starts a new one together.
+const monthNow = () => { const d = new Date(Date.now() + 8 * 3600000); return String(d.getUTCFullYear() * 100 + d.getUTCMonth() + 1); };
+// Every win on this device, whether it goes to the leaderboard or not.
+function tally(add) {
+  const s = store.get('-points') || {}, n = v => typeof v === 'number' && v > 0 && isFinite(v) ? Math.floor(v) : 0, m = monthNow(), t = { m: m, s: s.m === m ? n(s.s) : 0, all: n(s.all) };
+  if (add) { t.s += add; t.all += add; store.set('-points', t); }
+  return t;
+}
 // Two of the same on court: the far one wears other colours.
 const away = L => L === CREW.yanjee ? Object.assign({}, L, { suit: '#1c3f7c', shade: '#122c5a', leg: '#1c3f7c', collar: OR, cuff: OR, belt: OR, cap: OR, seam: '#b5490d', brim: '#1c3f7c', sole: '#1c3f7c', pad: '#ffd23f', edge: '#7a5a00' })
   : Object.assign({}, L, { suit: '#ec6aa6', shade: '#c24580', leg: L.plain ? L.leg : '#ec6aa6', cuff: '#fff', cap: L.hat === 'officer' ? '#ffd9e8' : '#ec6aa6', brim: L.hat === 'officer' ? L.brim : '#c24580', apron: L.apron && '#c24580', pad: '#ffffff', edge: '#c24580' });
@@ -1768,7 +1812,7 @@ const LEVEL_HINT = [
   'Full speed and very few mistakes. Win here to meet Yanjee.',
   'The last match: the quickest feet and the fewest mistakes of all.'
 ];
-const screens = ['start', 'how', 'cam', 'shop', 'paused', 'fsHow', 'over', 'online', 'wait'];
+const screens = ['start', 'how', 'cam', 'shop', 'paused', 'fsHow', 'over', 'online', 'wait', 'lb'];
 let N = null;                          // the match with a friend, or null against the crew
 const them = () => N ? N.you : foe().the;
 let howFrom = 'start';
@@ -1784,6 +1828,7 @@ function begin(saved) {
     M = PB.Match({ remote: true, front: S.view ? 2.4 : 0, arm: S.view ? 4.2 : 0, paddle: S.paddle, auto: !!S.run, to: N.to, score: saved && saved.score, server: saved ? saved.server : (N.first + N.game + N.side) % 2, send: tell });
     netLag();
   } else M = PB.Match({ level: foe().at, front: S.view ? 2.4 : 0, arm: S.view ? 4.2 : 0, paddle: S.paddle, auto: !!S.run, to: S.to, score: saved && saved.score, server: saved && saved.server });
+  boardStart(!!saved);
   $('myName').textContent = N ? N.me : myLabel(); $('oppName').textContent = N ? N.you : foe().name; $('hud').hidden = false; controls(true); show('');
   board(); events();
 }
@@ -1808,10 +1853,11 @@ function finish() {
   $('oStats').innerHTML = [['Longest rally', d.longest + ' shots'], ['Your best rally so far', best + ' shots'], ['Perfectly timed shots', d.perfect]].map(r => '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('');
   $('oTip').textContent = k ? TIPS[k] : '';
   $('shopOver').hidden = !!N;
-  if (N) { $('oCred').textContent = ''; $('oWhy').textContent = 'Matches against a friend don\u2019t earn credits.'; }
+  if (N) { $('oCred').textContent = ''; $('oWhy').textContent = 'Matches against a friend don\u2019t earn credits or points.'; $('oPts').hidden = true; }
   else {
     const q = payFor(foe(), won, M.score[0], M.to); $('oCred').textContent = q.base + q.first ? '+' + (q.base + q.first) + ' credits' : '';
     $('oWhy').textContent = !(q.base + q.first) ? 'Win points to earn credits, even when you lose.' : q.first ? q.base + ' for the win and ' + q.first + ' for your first win against ' + foe().the.replace('The', 'the') + '.' : won ? 'Harder ranks pay more.' : 'For the points you won.';
+    boardEnd(won);
   }
   paintPurse(); portrait('picOver', won ? 'wink' : 'sad'); show('over'); if (won) snd.win(); else snd.bad();
 }
@@ -1834,7 +1880,7 @@ function events() {
       const mine = e.who === 1, scorer = e.point ? e.server : -1;
       say(e.point ? (scorer === 0 ? 'Your point' : 'Their point') : (mine ? 'Your serve' : 'Side out'), WHY[e.why][e.who], 2.2);
       if (mine) snd.good(); else snd.bad();
-      board();
+      board(); boardAgain();
     }
     if (e.k === 'over') finish();
   });
@@ -2096,6 +2142,74 @@ const PROBLEM = {
 const WAIT_MIN = 15, LOST_SEC = 180;
 let netTimer = null, netBusy = false;
 const cleanName = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 16), goodName = /^[A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF .'_-]+$/;
+// ---------- The leaderboard ----------
+// Kept at fitmarino.com by lb.js, which the other FitMarino games use too. Nothing goes there until the player types a name and presses Join.
+// The server stamps the start of each match, so a win counts only if the start got through. Without internet the game plays the same.
+const LB = () => { const b = window.FMLB; return b && b.pbWin && b.enabled() ? b : null; };
+const lbMe = () => { const s = store.get('-board') || {}, n = typeof s.n === 'string' ? cleanName(s.n) : ''; return { n: n, on: s.on === true && lbGood(n) }; };
+const lbGood = n => n.length >= 2 && goodName.test(n) && /[A-Za-z0-9\u00C0-\u00FF]/.test(n);
+const many = n => n + (n === 1 ? ' point' : ' points');
+let lbRun = null, lbFrom = 'start', lbTry = 0, lbPlay = 0, lbSeq = 0, lbBusy = false;
+function boardStart(carried) { lbRun = null; lbTry = 0; lbPlay = Date.now(); const b = LB(); if (!b || N || carried || !lbMe().on) return; lbRun = b.pbStart(); b.pbFlush(); }
+// The start didn't get through: try again between points, a few times.
+function boardAgain() { const b = LB(); if (b && !N && mode === 'play' && lbRun && lbRun.err && M.winner < 0 && lbTry < 8) { lbTry++; lbRun = b.pbStart(); } }
+function boardEnd(won) {
+  const q = won ? pointsFor(foe().at, M.score[0], M.score[1], M.to) : null, me = lbMe(), b = LB(), seq = ++lbSeq, t = q && tally(q.p), run = lbRun; lbRun = null;
+  $('oPts').hidden = !q; if (!q) return;
+  const said = x => { if (seq === lbSeq) $('oBoard').textContent = x; }, big = q.big > 1 ? (q.p - q.base > 0 ? 'That includes ' + (q.p - q.base) + ' for a big win. ' : '') : '';
+  $('oPoints').textContent = '+' + many(q.p); $('oJoin').hidden = me.on;
+  if (!me.on) return said(big + 'You have ' + t.s + ' this month on this device.');
+  const wait = big + 'No connection to the leaderboard now. These points wait here and go in with your next match.', late = big + 'The leaderboard couldn\u2019t be reached when this match began, so it stays off the board.';
+  if (!b) return said(late);
+  said(big + 'Sending to the leaderboard.');
+  let done = false; setTimeout(() => { if (!done) said(wait); }, 20000);
+  b.pbWin(run, me.n, { f: foe().id, a: M.score[0], b: M.score[1], to: M.to, p: q.p, g: (Date.now() - lbPlay) / 1000 }).then(r => {
+    done = true;
+    if (r.state === 'sent') said(big + 'You have ' + r.s + ' this month' + (r.rank && r.rank <= 25 ? ', number ' + r.rank + ' on the leaderboard.' : ' on the leaderboard.'));
+    else said(r.state === 'waiting' ? wait : r.state === 'late' ? late : big + 'The leaderboard didn\u2019t take this match.');
+  }, () => { done = true; said(wait); });
+}
+const LBSAY = {
+  short: 'Use 2 to 16 letters or numbers.', bad: 'Use letters, numbers, spaces and . \' _ - in your name.',
+  away: 'Your name is saved, but the leaderboard can\u2019t be reached now. Wins count once it can.',
+  taken: 'Someone on another phone already plays with that name. Pick another one, unless that is you.'
+};
+function lbSay(k, ok) { const el = $('lbMsg'); el.hidden = !k; el.className = 'msg' + (ok ? ' ok' : ''); el.textContent = LBSAY[k] || k || ''; $('lbMine').hidden = k !== 'taken'; }
+function paintLb() {
+  const me = lbMe(), t = tally();
+  $('lbSave').textContent = me.on ? 'Change' : 'Join'; $('lbStop').hidden = !me.on;
+  $('lbState').textContent = me.on ? 'You are on the leaderboard as ' + me.n + '. A new name starts from zero.' : 'These are your points on this device. Join, and the matches you start from then on count on the leaderboard.';
+  if (!me.on) { $('lbMonth').textContent = t.s; $('lbAll').textContent = t.all; return; }
+  $('lbMonth').textContent = $('lbAll').textContent = '\u2013';
+  const b = LB(), none = () => { if (lbMe().n === me.n) $('lbState').textContent = 'You are joining as ' + me.n + '. The leaderboard can\u2019t be reached now.'; }; if (!b) return none();
+  b.pbMine(me.n).then(r => { if (lbMe().n !== me.n || !lbMe().on) return; $('lbMonth').textContent = r.s; $('lbAll').textContent = r.all; }, none);
+}
+function openLb(from) { lbFrom = from; $('lbName').value = lbMe().n || store.get('-name') || ''; lbSay(''); paintLb(); show('lb'); }
+function lbJoin(mine) {
+  if (lbBusy) return;
+  const n = cleanName($('lbName').value), b = LB();
+  if (n.length < 2) return lbSay('short'); if (!lbGood(n) || (b && !b.nameOk(n))) return lbSay('bad');
+  const save = k => { store.set('-board', { n: n, on: true }); $('lbName').value = n; paintLb(); lbSay(k || 'Saved. Your next win as ' + n + ' goes on the leaderboard.', !k); if (b) b.pbFlush(); };
+  if (!b) return save('away');
+  if (mine) { b.itsMe(n); return save(''); }
+  if (lbMe().on && lbMe().n === n) return save('');
+  lbBusy = true; $('lbSave').disabled = true; lbSay('Checking the name.', true);
+  b.checkName('pickle', n).then(r => { lbBusy = false; $('lbSave').disabled = false; if (r === 'taken') lbSay('taken'); else save(r === 'unknown' ? 'away' : ''); });
+}
+[['topBtn', 'start'], ['oJoin', 'over']].forEach(k => $(k[0]).addEventListener('click', () => openLb(k[1])));
+$('lbSave').addEventListener('click', () => lbJoin(false)); $('lbMine').addEventListener('click', () => lbJoin(true));
+$('lbName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lbJoin(false); } });
+$('lbName').addEventListener('input', () => lbSay(''));
+$('lbStop').addEventListener('click', () => {
+  const b = LB(); store.set('-board', { n: lbMe().n, on: false }); if (b) b.pbDrop(); paintLb();
+  lbSay('Stopped. Points you already sent stay on the board. To have your name taken off, message FitMarino on Facebook.', true);
+});
+$('lbBack').addEventListener('click', () => { $('oJoin').hidden = lbMe().on; show(lbFrom); });
+DEPTS[0].ranks.map(r => r[2]).concat(3.5).sort((a, b) => b - a).forEach((at, i, l) => {
+  const names = RANKS.filter(r => r.at === at).map(r => r.name).filter((k, j, all) => all.indexOf(k) === j);
+  $('lbWorth').innerHTML += '<li><span>' + names.join(', ') + '</span><b>' + WORTH[at] + '</b></li>';
+});
+
 function netSay(k, ok) { const el = $('netMsg'); el.hidden = !k; el.className = 'msg' + (ok ? ' ok' : ''); el.textContent = PROBLEM[k] || k || ''; }
 function netBusyOn(on) { netBusy = on; $('make').disabled = on; $('join').disabled = on; }
 function netOpen(code) {
@@ -2282,7 +2396,7 @@ function netEnd(why) {
   else {
     mode = 'over'; $('hud').hidden = true; controls(false); $('call').className = '';
     $('oTitle').textContent = why === 'left' ? n.you + ' left' : 'Match stopped'; $('oSub').textContent = why === 'left' ? 'The match ends here.' : (why === 'lost' ? 'There was no signal from ' + n.you + ' for 3 minutes.' : 'The match is no longer online.');
-    $('o0').textContent = M.score[0]; $('o1').textContent = M.score[1]; $('oStats').innerHTML = ''; $('oTip').textContent = $('oCred').textContent = $('oWhy').textContent = ''; $('shopOver').hidden = true; portrait('picOver', 'wink'); show('over');
+    $('o0').textContent = M.score[0]; $('o1').textContent = M.score[1]; $('oStats').innerHTML = ''; $('oTip').textContent = $('oCred').textContent = $('oWhy').textContent = ''; $('oPts').hidden = true; $('shopOver').hidden = true; portrait('picOver', 'wink'); show('over');
   }
   $('again').hidden = true; $('menu').textContent = 'Done';
   N = null; netStop(); if (why === 'left') n.link.remove(); else n.link.close(true);
@@ -2303,8 +2417,8 @@ window.addEventListener('hashchange', netLink);
 // On a screen: up and down move between rows, left and right change a choice, A presses, B goes back, Menu starts or resumes.
 // Every connected device is read, because some phones list a sensor or a remote as a controller. Whoever holds one plays as
 // the owner of this phone. Written for older phone browsers too.
-const SHOTPAD = { A: 'drive', X: 'dink', Y: 'lob' }, FIRST = { start: 'play', shop: 'it0', cam: 'camHM', how: 'howBack', paused: 'resume', fsHow: 'fsBack', over: 'again', online: 'make', wait: 'share' };
-const PADROWS = { start: ['me', 'segDept', 'rank', 'paddle', 'segView', 'camBtn', 'segRun', 'segTo', 'play shopStart', 'rejoin', 'friend', 'howBtn fsStart fbStart'], how: ['howBack'], cam: ['camH', 'camZ', 'camT', 'camR', 'camReset camDone'], paused: ['resume', 'pCam', 'fsPause', 'pHow', 'quit'], fsHow: ['fsBack'], over: ['again shopOver', 'menu fbOver'], online: ['nick', 'segTo2', 'make', 'code join', 'onBack'], wait: ['share', 'waitBack'] };
+const SHOTPAD = { A: 'drive', X: 'dink', Y: 'lob' }, FIRST = { start: 'play', shop: 'it0', cam: 'camHM', how: 'howBack', paused: 'resume', fsHow: 'fsBack', over: 'again', online: 'make', wait: 'share', lb: 'lbSave' };
+const PADROWS = { start: ['me', 'segDept', 'rank', 'paddle', 'segView', 'camBtn', 'segRun', 'segTo', 'play shopStart', 'rejoin', 'friend topBtn', 'howBtn fsStart fbStart'], how: ['howBack'], cam: ['camH', 'camZ', 'camT', 'camR', 'camReset camDone'], paused: ['resume', 'pCam', 'fsPause', 'pHow', 'quit'], fsHow: ['fsBack'], over: ['oJoin', 'again shopOver', 'menu fbOver'], online: ['nick', 'segTo2', 'make', 'code join', 'onBack'], wait: ['share', 'waitBack'], lb: ['lbName lbSave', 'lbMine', 'lbSee lbBack', 'lbStop'] };
 const PADS = {}, gp = { x: 0, y: 0, aim: 0, held: '', from: null };
 let padUsed = false, padWait = 0, padAtScreen = '', padRow = 0, padCol = 0, padSaid = '', typing = null;
 const unhid = el => !!el && !el.hidden && !el.disabled;
@@ -2338,10 +2452,10 @@ function padMenu(hit, now, dt) {
   else if (hit.L || hit.R) { const c = clamp(padCol + (hit.R ? 1 : -1), 0, r.els.length - 1); if (c !== padCol) { padCol = c; padFocus(rows); if (r.seg) r.els[c].click(); } }
   if (padWait > 0) return;
   if (hit.Menu) { audio(); if (id === 'paused') resume(); else if (id === 'start') $('play').click(); return; }
-  if (hit.B) { const back = { how: 'howBack', cam: 'camDone', fsHow: 'fsBack', shop: 'shopBack', paused: 'resume', online: 'onBack' }[id]; if (back) $(back).click(); return; }
+  if (hit.B) { const back = { how: 'howBack', cam: 'camDone', fsHow: 'fsBack', shop: 'shopBack', paused: 'resume', online: 'onBack', lb: 'lbBack' }[id]; if (back) $(back).click(); return; }
   if (hit.A) {
     const el = r.els[clamp(padCol, 0, r.els.length - 1)]; audio();
-    if (el.id === 'nick' || el.id === 'code') { typing = { el: el, set: el.id === 'code' ? '0123456789' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ', max: el.id === 'code' ? 6 : 16, v: el.id === 'code' ? el.value.replace(/\D/g, '') : el.value.toUpperCase() }; if (!typing.v) typing.v = typing.set[0]; padTyped(); netSay('Up and down change the last one. A adds another, left takes one away, B is done.', true); }
+    if (el.id === 'nick' || el.id === 'code' || el.id === 'lbName') { typing = { el: el, set: el.id === 'code' ? '0123456789' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ', max: el.id === 'code' ? 6 : 16, v: el.id === 'code' ? el.value.replace(/\D/g, '') : el.value.toUpperCase() }; if (!typing.v) typing.v = typing.set[0]; padTyped(); (el.id === 'lbName' ? lbSay : netSay)('Up and down change the last one. A adds another, left takes one away, B is done.', true); }
     else el.click();
   }
 }
@@ -2352,7 +2466,7 @@ function padType(hit) {
   if (hit.U) turn(1); else if (hit.D) turn(i < 0 ? 0 : -1);
   else if (hit.L && n > 1) t.v = t.v.slice(0, -1);
   else if ((hit.A || hit.R) && n < t.max) t.v += t.set[0];
-  else if (hit.B || hit.Menu || hit.A) { typing = null; netSay(''); if (t.el.id === 'code') { padCol = 1; padFocus(padRows(padAtScreen)); } return; }
+  else if (hit.B || hit.Menu || hit.A) { typing = null; if (t.el.id === 'lbName') lbSay(''); else netSay(''); if (t.el.id !== 'nick') { padCol = 1; padFocus(padRows(padAtScreen)); } return; }
   else return;
   padTyped();
 }
@@ -2449,6 +2563,7 @@ if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 window.pbDebug = { get M() { return M; }, get mode() { return mode; }, get N() { return N; }, get friend() { return CREW.friend; } };
 }
 </script>
+<script src="../leaderboard/lb.js?v=pb1" defer></script>
 <script data-goatcounter="https://fitmarino.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
